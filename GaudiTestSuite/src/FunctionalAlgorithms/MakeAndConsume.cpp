@@ -353,8 +353,8 @@ namespace Gaudi::TestSuite {
 
   struct FrExpTransformer final
       : Gaudi::Functional::MultiScalarTransformer<
-            FrExpTransformer, std::tuple<std::vector<double>, std::vector<int>>( const std::vector<double>& ),
-            BaseClass_t> {
+            std::tuple<std::vector<double>, std::vector<int>>( const std::vector<double>& ),
+            Gaudi::Functional::Traits::use_<BaseClass_t, Gaudi::Functional::Traits::DerivedClass_t<FrExpTransformer>>> {
     FrExpTransformer( const std::string& name, ISvcLocator* svcLoc )
         : MultiScalarTransformer( name, svcLoc, { "InputDoubles", "/Event/MyVectorOfDoubles" },
                                   { { "OutputFractions", "/Event/MyVectorOfFractions" },
@@ -371,6 +371,7 @@ namespace Gaudi::TestSuite {
   };
   DECLARE_COMPONENT( FrExpTransformer )
 
+  // Retain the legacy spelling here to exercise its compatibility adapter.
   struct OptFrExpTransformer final
       : Gaudi::Functional::MultiScalarTransformer<
             OptFrExpTransformer, std::tuple<std::vector<double>, std::vector<int>>( const std::vector<double>& ),
@@ -397,7 +398,8 @@ namespace Gaudi::TestSuite {
 
   struct LdExpTransformer final
       : Gaudi::Functional::ScalarTransformer<
-            LdExpTransformer, std::vector<double>( const std::vector<double>&, const std::vector<int>& ), BaseClass_t> {
+            std::vector<double>( const std::vector<double>&, const std::vector<int>& ),
+            Gaudi::Functional::Traits::use_<BaseClass_t, Gaudi::Functional::Traits::DerivedClass_t<LdExpTransformer>>> {
     LdExpTransformer( const std::string& name, ISvcLocator* svcLoc )
         : ScalarTransformer(
               name, svcLoc,
@@ -414,6 +416,7 @@ namespace Gaudi::TestSuite {
   };
   DECLARE_COMPONENT( LdExpTransformer )
 
+  // Retain the legacy spelling here to exercise its compatibility adapter.
   struct OptLdExpTransformer final
       : Gaudi::Functional::ScalarTransformer<OptLdExpTransformer,
                                              std::vector<double>( const std::vector<double>&, const std::vector<int>& ),

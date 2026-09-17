@@ -27,7 +27,7 @@ namespace Gaudi::Functional {
       constexpr static std::size_t N = sizeof...( Args );
       using KeyValue                 = LocationSpec::KeyValue;
       using KeyValues                = LocationSpec::KeyValues;
-      using InputSpecTuple           = LocationSpecs_t<Args...>;
+      using InputSpecTuple           = HandleSpecs_t<details::InputHandle_t<Traits, Args>...>;
       using InputSpecs               = LocationSpecs<InputSpecTuple>;
       using Creator                  = Gaudi::Interface::Bind::Box<IFace> ( * )( void const*, Args const&... );
 

@@ -66,6 +66,7 @@ gaudi_add_module(GaudiTestSuiteComponents
                          src/FSMCallback/FSMCallbackTestAlgo.cpp
                          src/FunctionalAlgorithms/EventCounter.cpp
                          src/FunctionalAlgorithms/MakeAndConsume.cpp
+                         src/FunctionalAlgorithms/ConfigurableProviders.cpp
                          src/FunctionalAlgorithms/merging_transformer.cpp
                          src/FunctionalAlgorithms/Prescaler.cpp
                          src/FunctionalAlgorithms/selector.cpp
@@ -98,6 +99,9 @@ gaudi_add_module(GaudiTestSuiteComponents
                          src/Properties/PropertyProxy.cpp
                          src/QueueingEventProcessor/QueueingEventLoopMgr.cpp
                          src/QueueingEventProcessor/QueueingApplication.cpp
+                         src/RandomNumber/ConfiguredRandomConsumer.cpp
+                         src/RandomNumber/RandomServiceConsumer.cpp
+                         src/RandomNumber/RandomPoolChecks.cpp
                          src/ReEntAlg/ReEntAlg.cpp
                          src/StringKeys/StringKeyEx.cpp
                          src/SvcInitLoop/LoopAlg.cpp
@@ -174,7 +178,35 @@ set_target_properties(ToolVisitorTest_test PROPERTIES ENABLE_EXPORTS TRUE)
 gaudi_generate_confuserdb()
 
 # Tests
+gaudi_add_executable(FunctionalTraits_test
+                    SOURCES src/FunctionalAlgorithms/Traits_test.cpp
+                    LINK Gaudi::Functional GaudiKernel
+                    TEST)
 gaudi_add_pytest(tests/pytest)
+
+# Reuse the positive control's compiler command for the negative tests, without
+# invoking the build tool or writing into the build tree during CTest.
+add_library(FunctionalTraits_compile_control OBJECT src/FunctionalAlgorithms/Traits_compile_test.cpp)
+target_link_libraries(FunctionalTraits_compile_control PRIVATE Gaudi::Functional GaudiKernel)
+target_compile_definitions(FunctionalTraits_compile_control PRIVATE TRAIT_FAILURE=0)
+foreach(case RANGE 0 8)
+    if(case EQUAL 0)
+        set(diagnostic "")
+    elseif(case LESS 5)
+        set(diagnostic "Conflicting functional trait selections")
+    else()
+        set(descriptors BaseClass InputHandle OutputHandle SelfDerivedType)
+        math(EXPR index "${case} - 5")
+        list(GET descriptors ${index} descriptor)
+        set(diagnostic "Invalid or ambiguous functional ${descriptor} trait")
+    endif()
+    add_test(NAME GaudiTestSuite.FunctionalTraits.compile_${case}
+             COMMAND Python::Interpreter
+                     ${CMAKE_CURRENT_SOURCE_DIR}/tests/functional_traits_compile_test.py
+                     ${CMAKE_BINARY_DIR}/compile_commands.json
+                     $<TARGET_OBJECTS:FunctionalTraits_compile_control>
+                     ${case} "${diagnostic}")
+endforeach()
 
 # Some tests depend on configuration options
 set(tests_to_disable)
@@ -200,6 +232,12 @@ if(NOT GAUDI_USE_CUDA OR NOT _nvsmi_code EQUAL 0)
        GaudiTestSuite.pytest.test_nvtx_auditor
        GaudiTestSuite.pytest.test_nvtx_auditor_hive
      )
+endif()
+
+if(NOT GAUDI_USE_CLHEP)
+    list(APPEND tests_to_disable
+        GaudiTestSuite.pytest.functional_algorithms.test_service_random_provider
+    )
 endif()
 
 if(NOT GAUDI_USE_AIDA)

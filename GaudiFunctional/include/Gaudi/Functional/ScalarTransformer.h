@@ -20,14 +20,30 @@ namespace Gaudi::Functional {
     }
   } // namespace details
 
+  // Compatibility with ScalarTransformer<ScalarOp, Signature, Traits>.
+  // New code selects ScalarOp through DerivedClass_t in the traits descriptor.
+  template <typename ScalarOp, typename SignatureOrTraits = Traits::useDefaults,
+            typename LegacyTraits = Traits::useDefaults>
+  class ScalarTransformer
+      : public ScalarTransformer<SignatureOrTraits, Traits::use_<LegacyTraits, Traits::DerivedClass_t<ScalarOp>>> {
+    using Base = ScalarTransformer<SignatureOrTraits, Traits::use_<LegacyTraits, Traits::DerivedClass_t<ScalarOp>>>;
+
+  public:
+    using Base::Base;
+  };
+
   // Scalar->Vector adapted N->1 algorithm
-  template <typename ScalarOp, typename TransformerSignature, typename Traits_ = Traits::useDefaults>
-  class ScalarTransformer;
-  template <typename ScalarOp, typename Out, typename... In, typename Traits_>
-  class ScalarTransformer<ScalarOp, Out( const In&... ), Traits_> : public Transformer<Out( const In&... ), Traits_> {
+  template <typename Out, typename... In, typename Traits_>
+  class ScalarTransformer<Out( const In&... ), Traits_, Traits::useDefaults>
+      : public Transformer<Out( const In&... ), Traits_> {
 
     /// Access the scalar operator
-    const ScalarOp& scalarOp() const { return static_cast<const ScalarOp&>( *this ); }
+    decltype( auto ) scalarOp() const {
+      static_assert(
+          requires { Traits::use_<Traits_>::asDerived( *this ); },
+          "ScalarTransformer requires DerivedClass_t in its traits" );
+      return Traits::use_<Traits_>::asDerived( *this );
+    }
 
   public:
     using Transformer<Out( const In&... ), Traits_>::Transformer;
@@ -49,15 +65,30 @@ namespace Gaudi::Functional {
     }
   };
 
+  // Compatibility with MultiScalarTransformer<ScalarOp, Signature, Traits>.
+  template <typename ScalarOp, typename SignatureOrTraits = Traits::useDefaults,
+            typename LegacyTraits = Traits::useDefaults>
+  class MultiScalarTransformer
+      : public MultiScalarTransformer<SignatureOrTraits, Traits::use_<LegacyTraits, Traits::DerivedClass_t<ScalarOp>>> {
+    using Base =
+        MultiScalarTransformer<SignatureOrTraits, Traits::use_<LegacyTraits, Traits::DerivedClass_t<ScalarOp>>>;
+
+  public:
+    using Base::Base;
+  };
+
   // Scalar->Vector adapted N->M algorithm
-  template <typename ScalarOp, typename TransformerSignature, typename Traits_ = Traits::useDefaults>
-  class MultiScalarTransformer;
-  template <typename ScalarOp, typename... Out, typename... In, typename Traits_>
-  class MultiScalarTransformer<ScalarOp, std::tuple<Out...>( const In&... ), Traits_>
+  template <typename... Out, typename... In, typename Traits_>
+  class MultiScalarTransformer<std::tuple<Out...>( const In&... ), Traits_, Traits::useDefaults>
       : public MultiTransformer<std::tuple<Out...>( const In&... ), Traits_> {
 
     /// Access the scalar operator
-    const ScalarOp& scalarOp() const { return static_cast<const ScalarOp&>( *this ); }
+    decltype( auto ) scalarOp() const {
+      static_assert(
+          requires { Traits::use_<Traits_>::asDerived( *this ); },
+          "MultiScalarTransformer requires DerivedClass_t in its traits" );
+      return Traits::use_<Traits_>::asDerived( *this );
+    }
 
   public:
     using MultiTransformer<std::tuple<Out...>( const In&... ), Traits_>::MultiTransformer;

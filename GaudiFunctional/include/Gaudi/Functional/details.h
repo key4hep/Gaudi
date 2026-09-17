@@ -10,6 +10,7 @@
 \***********************************************************************************/
 #pragma once
 #include <Gaudi/Algorithm.h>
+#include <Gaudi/Functional/utilities.h>
 #include <GaudiKernel/Algorithm.h>
 #include <GaudiKernel/DataObjectHandle.h>
 #include <GaudiKernel/FunctionalFilterDecision.h>
@@ -527,38 +528,37 @@ namespace Gaudi::Functional::details {
     operator KeyValues() const { return value; }
   };
 
-  template <typename Arg>
-  struct LocationSpecFor {
+  // Configuration belongs to the selected handle, not to the argument type.
+  // TES/tool handles retain their string keys; other providers can supply a
+  // typed configuration without specializing argument-to-location machinery.
+  template <typename Handle>
+  struct HandleSpec {
     using type = LocationSpec::KeyValue;
   };
+  template <typename Handle>
+    requires requires { typename Handle::configuration_type; }
+  struct HandleSpec<Handle> {
+    using type = std::pair<std::string, typename Handle::configuration_type>;
+  };
+  template <template <typename> typename Handle, typename T>
+  struct HandleSpec<Gaudi::DataHandleVector<Handle, T>> {
+    using type = LocationSpec::KeyValues;
+  };
   template <>
-  struct LocationSpecFor<EventContext> {
+  struct HandleSpec<EventContextHandle> {
     using type = std::tuple<>;
   };
-  template <typename T>
-  struct LocationSpecFor<vector_of_input_<T>> {
-    using type = LocationSpec::KeyValues;
-  };
-  template <typename T>
-  struct LocationSpecFor<vector_of_output_<T>> {
-    using type = LocationSpec::KeyValues;
-  };
-  template <typename Arg>
-  using LocationSpec_t = typename LocationSpecFor<std::remove_cvref_t<Arg>>::type;
+  template <typename... Handles>
+  using HandleSpecs_t = std::tuple<typename HandleSpec<Handles>::type...>;
 
-  template <typename... Args>
-  using LocationSpecs_t = std::tuple<LocationSpec_t<Args>...>;
-
-  template <typename... Args>
-  struct TailLocationSpecs {
+  template <typename Tuple>
+  struct TupleTail {
     using type = std::tuple<>;
   };
   template <typename First, typename... Rest>
-  struct TailLocationSpecs<First, Rest...> {
-    using type = LocationSpecs_t<Rest...>;
+  struct TupleTail<std::tuple<First, Rest...>> {
+    using type = std::tuple<Rest...>;
   };
-  template <typename... Args>
-  using TailLocationSpecs_t = typename TailLocationSpecs<Args...>::type;
 
   template <typename Tuple>
   struct first_or_empty {
@@ -603,7 +603,11 @@ namespace Gaudi::Functional::details {
   }
 
   template <typename Tuple>
-  class LocationSpecs {
+  class LocationSpecs;
+
+  template <typename... Specs>
+  class LocationSpecs<std::tuple<Specs...>> {
+    using Tuple = std::tuple<Specs...>;
     using First = first_or_empty_t<Tuple>;
 
   public:
@@ -612,11 +616,14 @@ namespace Gaudi::Functional::details {
     LocationSpecs()
       requires( std::tuple_size_v<Tuple> == 0 )
     = default;
-    LocationSpecs( Tuple specs ) : m_specs{ std::move( specs ) } {}
-    template <typename... Specs>
-    LocationSpecs( Specs&&... specs )
-      requires( sizeof...( Specs ) > 0 && std::constructible_from<Tuple, Specs...> )
-        : m_specs{ std::forward<Specs>( specs )... } {}
+    // Concrete parameter types allow braced specifications, including mixed providers.
+    LocationSpecs( Specs... specs )
+      requires( sizeof...( Specs ) > 0 )
+        : m_specs{ std::move( specs )... } {}
+    // Preserve explicit/deduced tuples and single converting specifications.
+    template <typename Arg>
+      requires std::constructible_from<Tuple, Arg>
+    LocationSpecs( Arg&& arg ) : m_specs{ std::forward<Arg>( arg ) } {}
     template <typename... Args>
     LocationSpecs( Args&&... args )
       requires( sizeof...( Args ) > 1 && std::tuple_size_v<Tuple> == 1 && std::constructible_from<First, Args...> )
@@ -628,7 +635,8 @@ namespace Gaudi::Functional::details {
       requires( std::tuple_size_v<Tuple> == 1 && std::constructible_from<First, std::string, std::vector<std::string>> )
         : LocationSpecs{ First{ std::move( name ), std::move( locs ) } } {}
     LocationSpecs( std::initializer_list<First> specs )
-      requires( std::tuple_size_v<Tuple> > 0 && tuple_elements_are_v<Tuple, First> )
+      requires( std::tuple_size_v<Tuple> > 0 && tuple_elements_are_v<Tuple, First> &&
+                std::default_initializable<First> )
         : m_specs{ location_specs_tuple<Tuple>( specs, indices, "Gaudi::Functional::details::LocationSpecs" ) } {}
     LocationSpecs( std::initializer_list<LocationSpec> specs )
       requires( std::tuple_size_v<Tuple> > 0 && !tuple_elements_are_v<Tuple, First> &&
@@ -711,11 +719,11 @@ namespace Gaudi::Functional::details {
 
     using InputHandles                                     = std::tuple<details::InputHandle_t<Traits_, In>...>;
     using OutputHandles                                    = std::tuple<details::OutputHandle_t<Traits_, Out>...>;
-    using InputSpecTuple                                   = LocationSpecs_t<In...>;
-    using LegacyInputSpecTuple                             = TailLocationSpecs_t<In...>;
+    using InputSpecTuple                                   = HandleSpecs_t<details::InputHandle_t<Traits_, In>...>;
+    using LegacyInputSpecTuple                             = typename TupleTail<InputSpecTuple>::type;
     using InputSpecs                                       = details::LocationSpecs<InputSpecTuple>;
     using LegacyInputSpecs                                 = details::LocationSpecs<LegacyInputSpecTuple>;
-    using OutputSpecTuple                                  = LocationSpecs_t<Out...>;
+    using OutputSpecTuple                                  = HandleSpecs_t<details::OutputHandle_t<Traits_, Out>...>;
     using OutputSpecs                                      = details::LocationSpecs<OutputSpecTuple>;
     constexpr static bool        starts_with_event_context = first_is_event_context_v<In...>;
     constexpr static std::size_t input_location_offset     = starts_with_event_context ? 1 : 0;
@@ -740,6 +748,21 @@ namespace Gaudi::Functional::details {
     using KeyValue  = LocationSpec::KeyValue;
     using KeyValues = LocationSpec::KeyValues;
 
+    StatusCode initialize() override {
+      return BaseClass_t<Traits_>::initialize().andThen( [this] {
+        if constexpr ( requires { typename Traits_::SelfDerivedType; } ) {
+          using Derived = typename Traits_::SelfDerivedType;
+          static_assert( std::derived_from<Derived, DataHandleMixin> );
+          // Validate once on the fully constructed object; invocation needs
+          // only a static_cast and no per-event RTTI check.
+          if ( !dynamic_cast<Derived const*>( this ) ) {
+            throw GaudiException{ "DerivedClass_t does not match the algorithm's dynamic type", this->name(),
+                                  StatusCode::FAILURE };
+          }
+        }
+      } );
+    }
+
     // 0 -> 0, with the historic optional empty tuple arguments.
     DataHandleMixin( std::string name, ISvcLocator* locator, std::tuple<> = {}, std::tuple<> = {} )
       requires( N_in == 0 && N_out == 0 )
@@ -758,7 +781,7 @@ namespace Gaudi::Functional::details {
         : DataHandleMixin( std::move( name ), locator, inputs.tuple(), inputs.indices, std::tuple<>{},
                            OutputSpecs::indices ) {}
 
-    // Context-first backwards compatibility: the EventContext slot used to consume no input location argument.
+    // EventContext needs no configuration: callers specify only the remaining inputs.
     DataHandleMixin( std::string name, ISvcLocator* locator, LegacyInputSpecs const& inputs )
       requires( starts_with_event_context && N_in > 1 && N_out == 0 )
         : DataHandleMixin( std::move( name ), locator, inputs.with_context(), InputSpecs::indices, std::tuple<>{},
@@ -863,7 +886,14 @@ namespace Gaudi::Functional::details {
     template <typename Algorithm>
     decltype( auto ) invoke( const Algorithm& algo, const EventContext& ctx ) const {
       return std::apply(
-          [&]( const auto&... handle ) -> decltype( auto ) { return algo( get( handle, algo, ctx )... ); }, m_inputs );
+          [&]( const auto&... handle ) -> decltype( auto ) {
+            if constexpr ( requires { Traits::use_<Traits_>::asDerived( algo ); } ) {
+              return algo( get( handle, Traits::use_<Traits_>::asDerived( algo ), ctx )... );
+            } else {
+              return algo( get( handle, algo, ctx )... );
+            }
+          },
+          m_inputs );
     }
 
   protected:

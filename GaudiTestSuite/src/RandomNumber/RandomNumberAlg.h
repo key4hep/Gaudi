@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -17,6 +17,11 @@
 
 /** @class RandomNumberAlg
     A small algorithm class using the random number service
+
+    Sequential legacy-interface example: retains direct generator access,
+    local/member Rndm::Numbers, histogram and NTuple coverage. For concurrent,
+    reproducible functional execution, see RandomServiceConsumer.cpp and
+    ConfiguredRandomConsumer.cpp in this directory.
 
     @author M.Frank
     @date 1999
