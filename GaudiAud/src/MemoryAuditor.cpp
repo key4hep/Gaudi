@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -37,10 +37,16 @@ protected:
 DECLARE_COMPONENT( MemoryAuditor )
 
 void MemoryAuditor::before( std::string const& evt, std::string const& caller, EventContext const& ) {
+  if ( evt == Gaudi::IAuditor::Suspension ) {
+    return; // do not monitor memory usage before asynchronous algorithm suspension
+  }
   i_printinfo( "Memory usage before", evt, caller );
 }
 
 void MemoryAuditor::after( std::string const& evt, std::string const& caller, EventContext const&, const StatusCode& ) {
+  if ( evt == Gaudi::IAuditor::Suspension ) {
+    return; // do not monitor memory usage after asynchronous algorithm resumption
+  }
   i_printinfo( "Memory usage has changed after", evt, caller );
 }
 
