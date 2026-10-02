@@ -8,8 +8,11 @@
 * granted to it by virtue of its status as an Intergovernmental Organization        *
 * or submit itself to any jurisdiction.                                             *
 \***********************************************************************************/
+
+// Local includes
 #include "AvalancheSchedulerSvc.h"
 #include "AlgTask.h"
+#include "AlgsExecutionStates.h"
 #include "FiberManager.h"
 #include "GraphDumper.h"
 #include "ThreadPoolSvc.h"
@@ -23,7 +26,7 @@
 #include <GaudiKernel/SerializeSTL.h>
 #include <GaudiKernel/ThreadLocalContext.h>
 
-// C++
+// STL includes
 #include <algorithm>
 #include <fstream>
 #include <map>
@@ -34,11 +37,6 @@
 #include <string_view>
 #include <thread>
 #include <unordered_set>
-
-// External libs
-#include <boost/algorithm/string.hpp>
-#include <boost/thread.hpp>
-#include <boost/tokenizer.hpp>
 
 // Instantiation of a static factory class used by clients to create instances of this service
 DECLARE_COMPONENT( AvalancheSchedulerSvc )
@@ -173,9 +171,7 @@ StatusCode AvalancheSchedulerSvc::initialize() {
 
   DataObjIDColl globalInp, globalOutp;
 
-  auto hasAsynchronousAlgorithms = false;
-
-  // figure out all outputs and check for asynchronous algorithms
+  // figure out all outputs
   std::map<std::string, DataObjIDColl> algosOutputDependenciesMap;
   for ( IAlgorithm* ialgoPtr : algos ) {
     Gaudi::Algorithm* algoPtr = dynamic_cast<Gaudi::Algorithm*>( ialgoPtr );
@@ -190,14 +186,6 @@ StatusCode AvalancheSchedulerSvc::initialize() {
       algoOutputs.insert( id );
     }
     algosOutputDependenciesMap[algoPtr->name()] = algoOutputs;
-
-    hasAsynchronousAlgorithms = hasAsynchronousAlgorithms || algoPtr->isAsynchronous();
-  }
-
-  if ( m_numOffloadThreads <= 0 && hasAsynchronousAlgorithms ) {
-    fatal() << "Found asynchronous algorithms, but NumOffloadThreads is " << m_numOffloadThreads
-            << "; no fiber pool threads will be available to execute them." << endmsg;
-    return StatusCode::FAILURE;
   }
 
   std::ostringstream ostdd;
@@ -719,8 +707,7 @@ StatusCode AvalancheSchedulerSvc::iterate() {
     }
 
     // Perform DR->SCHEDULED
-    const auto& drAlgs = thisAlgsStates.algsInState( AState::DATAREADY );
-    for ( uint algIndex : drAlgs ) {
+    thisAlgsStates.forEachInState( AState::DATAREADY, [this, &thisSlot, iSlot, &partial_sc]( uint algIndex ) {
       const std::string& algName{ index2algname( algIndex ) };
       unsigned int       rank{ m_optimizationMode.empty() ? 0 : m_precSvc->getPriority( algName ) };
       bool               asynchronous{ m_precSvc->isAsynchronous( algName ) };
@@ -731,18 +718,17 @@ StatusCode AvalancheSchedulerSvc::iterate() {
       ON_VERBOSE if ( partial_sc.isFailure() ) verbose()
           << "Could not apply transition from " << AState::DATAREADY << " for algorithm " << algName
           << " on processing slot " << iSlot << endmsg;
-    }
+    } );
 
     // Check for algorithms ready in sub-slots
     for ( auto& subslot : thisSlot.allSubSlots ) {
-      const auto& drAlgsSubSlot = subslot.algsStates.algsInState( AState::DATAREADY );
-      for ( uint algIndex : drAlgsSubSlot ) {
+      subslot.algsStates.forEachInState( AState::DATAREADY, [this, &subslot, iSlot, &partial_sc]( uint algIndex ) {
         const std::string& algName{ index2algname( algIndex ) };
         unsigned int       rank{ m_optimizationMode.empty() ? 0 : m_precSvc->getPriority( algName ) };
         bool               asynchronous{ m_precSvc->isAsynchronous( algName ) };
         partial_sc =
             schedule( TaskSpec( nullptr, algIndex, algName, rank, asynchronous, iSlot, subslot.eventContext.get() ) );
-      }
+      } );
     }
 
     if ( m_dumpIntraEventDynamics ) {
@@ -904,19 +890,14 @@ void AvalancheSchedulerSvc::dumpSchedulerState( int iSlot ) {
     // Figure optimal printout layout
     size_t indt( 0 );
     for ( auto& slot : m_eventSlots ) {
-
-      const auto& schedAlgs = slot.algsStates.algsInState( AState::SCHEDULED );
-      for ( uint algIndex : schedAlgs ) {
+      slot.algsStates.forEachInState( AState::SCHEDULED, [this, &indt]( uint algIndex ) {
         if ( index2algname( algIndex ).length() > indt ) indt = index2algname( algIndex ).length();
-      }
+      } );
     }
 
     // Figure the last running schedule across all slots
     for ( auto& slot : m_eventSlots ) {
-
-      const auto& schedAlgs = slot.algsStates.algsInState( AState::SCHEDULED );
-      for ( uint algIndex : schedAlgs ) {
-
+      slot.algsStates.forEachInState( AState::SCHEDULED, [this, &outputMS, indt, &slot, &timelineSvc]( uint algIndex ) {
         const std::string& algoName{ index2algname( algIndex ) };
 
         outputMS << "  task: " << std::setw( indt ) << algoName << " evt/slot: " << slot.eventContext->evt() << "/"
@@ -929,7 +910,7 @@ void AvalancheSchedulerSvc::dumpSchedulerState( int iSlot ) {
           te.slot      = slot.eventContext->slot();
           te.event     = slot.eventContext->evt();
 
-          if ( timelineSvc->getLastMatching( te ) )
+          if ( timelineSvc->getTimelineEvent( te ) )
             outputMS << " thread.id: 0x" << std::hex << te.thread << std::dec;
           else
             outputMS << " thread.id: [unknown]"; // this means a task has just
@@ -938,10 +919,9 @@ void AvalancheSchedulerSvc::dumpSchedulerState( int iSlot ) {
                                                  // (i.e., not running yet)
         }
         outputMS << " state: [" << m_algExecStateSvc->algExecState( algoName, *( slot.eventContext ) ) << "]\n";
-      }
+      } );
     }
   }
-
   //===========================================================================
 
   outputMS << "\n---------------------------- Task/CF/FSM Mapping "
@@ -969,12 +949,11 @@ void AvalancheSchedulerSvc::dumpSchedulerState( int iSlot ) {
       // If an alg has thrown an error then it's not a failure of the CF/DF graph
       if ( wasAlgError ) {
         outputMS << "ERROR alg(s):";
-        int         errorCount = 0;
-        const auto& errorAlgs  = slot.algsStates.algsInState( AState::ERROR );
-        for ( uint algIndex : errorAlgs ) {
+        int errorCount = 0;
+        slot.algsStates.forEachInState( AState::ERROR, [&]( uint algIndex ) {
           outputMS << " " << index2algname( algIndex );
           ++errorCount;
-        }
+        } );
         if ( errorCount == 0 ) outputMS << " in subslot(s)";
         outputMS << "\n\n";
       } else {
@@ -994,8 +973,8 @@ void AvalancheSchedulerSvc::dumpSchedulerState( int iSlot ) {
                    << " ]:\n\n";
           if ( wasAlgError ) {
             outputMS << "ERROR alg(s):";
-            const auto& errorAlgs = ss.algsStates.algsInState( AState::ERROR );
-            for ( uint algIndex : errorAlgs ) { outputMS << " " << index2algname( algIndex ); }
+            ss.algsStates.forEachInState( AState::ERROR,
+                                          [&]( uint algIndex ) { outputMS << " " << index2algname( algIndex ); } );
             outputMS << "\n\n";
           } else {
             // Snapshot of the Control Flow and FSM states in sub slot

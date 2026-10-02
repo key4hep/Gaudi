@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,18 +10,19 @@
 \***********************************************************************************/
 #pragma once
 
-// Framework include files
+// Framework includes
 #include <GaudiKernel/MsgStream.h>
 #include <GaudiKernel/Service.h>
 
-// C++ include files
+// STL includes
 #include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
 #include <initializer_list>
+#include <ostream>
 #include <string>
 #include <vector>
-
-// Boost include files
-#include <boost/container/flat_set.hpp>
 
 //---------------------------------------------------------------------------
 
@@ -51,10 +52,8 @@ public:
   };
 
   AlgsExecutionStates( unsigned int algsNumber, SmartIF<IMessageSvc> MS )
-      : m_states( algsNumber, INITIAL ), m_algsInState( MAXVALUE ), m_MS( std::move( MS ) ) {
-
-    m_algsInState[INITIAL].reserve( algsNumber );
-    for ( unsigned int i = 0; i < algsNumber; ++i ) m_algsInState[INITIAL].insert( i );
+      : m_states( algsNumber, INITIAL ), m_MS( std::move( MS ) ) {
+    m_countInState[INITIAL] = algsNumber;
   }
 
   StatusCode set( unsigned int iAlgo, State newState );
@@ -62,35 +61,35 @@ public:
   void reset() {
     std::fill( m_states.begin(), m_states.end(), INITIAL );
 
-    for ( auto& algs : m_algsInState ) algs.clear();
-    m_algsInState[INITIAL].reserve( m_states.size() );
-    for ( unsigned int i = 0; i < m_states.size(); ++i ) m_algsInState[INITIAL].insert( i );
+    m_countInState.fill( 0 );
+    m_countInState[INITIAL] = m_states.size();
   }
 
   /// check if the collection contains at least one state of requested type
-  bool contains( State state ) const { return m_algsInState[state].size() > 0; }
+  bool contains( State state ) const { return m_countInState[state] > 0; }
 
   /// check if the collection contains at least one state of any listed types
   bool containsAny( std::initializer_list<State> l ) const {
-    for ( auto state : l )
-      if ( m_algsInState[state].size() > 0 ) return true;
-    return false;
+    return std::any_of( l.begin(), l.end(), [this]( State s ) { return m_countInState[s] > 0; } );
   }
 
-  // copy the current set of algs in a particular state
-  // states change during scheduler loop over set, so cannot return reference
-  const boost::container::flat_set<int> algsInState( State state ) const { return m_algsInState[state]; }
+  /// invoke f for every algorithm currently in the given state  template <typename F>
+  template <typename F>
+  void forEachInState( State state, F&& f ) const {
+    for ( unsigned int i = 0; i < m_states.size(); ++i )
+      if ( m_states[i] == state ) f( i );
+  }
 
   const State& operator[]( unsigned int i ) const { return m_states.at( i ); }
 
   size_t size() const { return m_states.size(); }
 
-  size_t sizeOfSubset( State state ) const { return m_algsInState[state].size(); }
+  size_t sizeOfSubset( State state ) const { return m_countInState[state]; }
 
 private:
-  std::vector<State>                           m_states;
-  std::vector<boost::container::flat_set<int>> m_algsInState;
-  SmartIF<IMessageSvc>                         m_MS;
+  std::vector<State>                m_states;
+  std::array<std::size_t, MAXVALUE> m_countInState{}; ///< count per state, kept in sync by set()/reset()
+  SmartIF<IMessageSvc>              m_MS;
 
   MsgStream log() { return { m_MS, "AlgsExecutionStates" }; }
 };
