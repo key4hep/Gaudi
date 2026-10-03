@@ -11,6 +11,7 @@
 #pragma once
 
 #include <Gaudi/Algorithm.h>
+#include <Gaudi/Functional/utilities.h>
 #include <Gaudi/Interfaces/IOptionsSvc.h>
 #include <Gaudi/Property.h>
 #include <GaudiKernel/EventContext.h>
@@ -20,10 +21,13 @@
 #include <GaudiKernel/RndmGenerators.h>
 #include <GaudiKernel/SmartIF.h>
 #include <atomic>
+#include <climits>
 #include <concepts>
 #include <cstddef>
+#include <cstdint>
 #include <deque>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -53,6 +57,68 @@ namespace Gaudi::Functional::Random {
 
     template <typename>
     friend class PooledRandom;
+  };
+
+  /**
+   * Seed policy for examples and diagnostic algorithms without an event
+   * identity object. It deliberately derives the seed from the scheduler's
+   * event number, algorithm name, and named random stream. Production jobs
+   * should instead compose a policy using their run/event identity.
+   */
+  template <typename Base>
+  class EventContextRandomSeeds : public Base {
+  public:
+    using Base::Base;
+
+    std::vector<long> getSeeds( EventContext const& context, RandomStream stream ) const {
+      return { randomSeed( context.evt(), this->name(), this->randomStreamName( stream ) ), 0 };
+    }
+
+  protected:
+    static long randomSeed( std::size_t event, std::string_view algorithm, std::string_view stream ) {
+      std::uint64_t result = 14695981039346656037ULL; // FNV-1a offset basis
+      for ( auto const part : { algorithm, std::string_view{ "/" }, stream } )
+        for ( const unsigned char character : part ) result = ( result ^ character ) * 1099511628211ULL;
+      for ( auto shift = 0u; shift != sizeof event * CHAR_BIT; shift += CHAR_BIT )
+        result = ( result ^ ( event >> shift & UCHAR_MAX ) ) * 1099511628211ULL;
+      return 1 + result % 900000000ULL;
+    }
+  };
+
+  /** Adapt Gaudi's flat random engine to the C++ UniformRandomBitGenerator interface. */
+  class BitGenerator {
+  public:
+    using result_type = std::uint32_t;
+
+    explicit BitGenerator( IRndmEngine const& engine ) : m_engine{ &engine } {}
+    // Compatibility adaptor for callers which already own a Rndm::Numbers.
+    explicit BitGenerator( Rndm::Numbers const& numbers ) : m_numbers{ &numbers } {}
+    static constexpr result_type min() { return 0; }
+    static constexpr result_type max() { return std::numeric_limits<result_type>::max(); }
+    result_type                  operator()() const {
+      auto const random = m_engine ? m_engine->rndm() : m_numbers->shoot();
+      return static_cast<result_type>( random * max() );
+    }
+
+  private:
+    IRndmEngine const*   m_engine  = nullptr;
+    Rndm::Numbers const* m_numbers = nullptr;
+  };
+
+  /** Own a standard-library distribution together with its random engine. */
+  template <typename Distribution>
+    requires requires( Distribution& distribution, BitGenerator& generator ) { distribution( generator ); }
+  class Sampler {
+  public:
+    using result_type = typename Distribution::result_type;
+
+    Sampler( BitGenerator generator, Distribution distribution )
+        : m_generator{ std::move( generator ) }, m_distribution{ std::move( distribution ) } {}
+    result_type operator()() const { return m_distribution( m_generator ); }
+
+  private:
+    mutable BitGenerator m_generator;
+    mutable Distribution m_distribution;
   };
 
   namespace detail {
@@ -154,29 +220,30 @@ namespace Gaudi::Functional::Random {
 
     // The framework directly calls algo(get(handle, algo, ctx)...). Conversion
     // does not shorten this temporary's full-expression lifetime: it outlives
-    // operator(), including unwinding. Destroy Numbers before returning its
-    // engine; never copy Numbers (copies share and finalize the same generator).
+    // operator(), including unwinding. Destroy the adapted argument before
+    // returning its engine; never copy Numbers (copies share and finalize the
+    // same generator).
     //
     // Keep the lease separate from the generator-owning argument: m_lease is
     // already constructed when the factory seeds the engine and creates Numbers.
     // If either operation throws, member destruction returns the engine even
     // though Argument's construction never completes. On normal destruction,
-    // declaration order ensures m_numbers is destroyed before m_lease.
+    // declaration order ensures m_argument is destroyed before m_lease.
     // Parameterizing the lease also lets alternative owners supply their own
     // acquisition/release mechanism, without depending on ServicePool.
-    template <typename Lease>
+    template <typename Lease, typename T>
     class Argument {
-      Lease         m_lease;
-      Rndm::Numbers m_numbers;
+      Lease m_lease;
+      T     m_argument;
 
     public:
       template <typename Factory>
       Argument( Lease lease, Factory&& factory )
           : m_lease{ std::move( lease ) }
-          , m_numbers{ std::invoke( std::forward<Factory>( factory ), m_lease.get() ) } {}
+          , m_argument{ std::invoke( std::forward<Factory>( factory ), m_lease.get() ) } {}
       Argument( Argument const& )            = delete;
       Argument& operator=( Argument const& ) = delete;
-      operator Rndm::Numbers const&() const noexcept { return m_numbers; }
+      operator T const&() const noexcept { return m_argument; }
     };
   } // namespace detail
 
@@ -360,6 +427,29 @@ namespace Gaudi::Functional::Random {
       }
     };
     using PropertyConfiguration = std::function<DistributionProperties( Gaudi::Algorithm& )>;
+
+    template <typename D>
+    struct StandardDistributionProperties {
+      std::vector<std::unique_ptr<Gaudi::Details::PropertyBase>> properties;
+      std::function<D()>                                         make;
+
+      D operator()() const { return make(); }
+
+      template <typename T>
+      Gaudi::Property<T> const* add( Gaudi::Algorithm& owner, PropertyBuilder<T> const& specification ) {
+        auto property =
+            std::make_unique<Gaudi::Property<T>>( &owner, specification.name, specification.value, specification.doc );
+        auto* result = property.get();
+        properties.push_back( std::move( property ) );
+        return result;
+      }
+    };
+
+    template <typename D>
+    using StandardDistributionConfiguration = std::function<StandardDistributionProperties<D>( Gaudi::Algorithm& )>;
+
+    template <typename T>
+    struct InputHandleFor;
   } // namespace detail
 
   // Explicit value types determine the property types, independently of defaults.
@@ -385,6 +475,28 @@ namespace Gaudi::Functional::Random {
               return Rndm::Numbers{ service, D{ property->value()... } };
             },
             properties );
+      };
+      return result;
+    };
+  }
+
+  // Standard-library distributions use the same property recipe. Their random
+  // engine is provided separately by the handle, so no Rndm distribution is
+  // constructed as an implementation detail.
+  template <typename D, typename... T>
+    requires( !std::derived_from<D, IRndmGen::Param> &&
+              requires( D& distribution, BitGenerator& generator ) { distribution( generator ); } &&
+              std::constructible_from<D, T const&...> && ( std::copy_constructible<T> && ... ) )
+  detail::StandardDistributionConfiguration<D>
+  configurable( std::type_identity_t<detail::PropertyBuilder<T>>... parameters ) {
+    return [specifications = std::tuple{ std::move( parameters )... }]( Gaudi::Algorithm& owner ) {
+      detail::StandardDistributionProperties<D> result;
+      result.properties.reserve( sizeof...( T ) );
+      auto properties = std::apply(
+          [&]( auto const&... specification ) { return std::tuple{ result.add( owner, specification )... }; },
+          specifications );
+      result.make = [properties] {
+        return std::apply( []( auto const*... property ) { return D{ property->value()... }; }, properties );
       };
       return result;
     };
@@ -428,19 +540,123 @@ namespace Gaudi::Functional::Random {
       { owner.getSeeds( ctx, stream ) } -> std::convertible_to<std::vector<long>>;
     }
   auto get( RandomServiceHandle const& handle, Owner const& owner, EventContext const& ctx ) {
-    return detail::Argument{ owner.acquireRandomService( handle.stream ), [&]( IRndmGenSvc* service ) {
-                              auto* engine = service->engine();
-                              if ( !engine )
-                                throw GaudiException{ "No random-number engine", owner.name(), StatusCode::FAILURE };
-                              engine->setSeeds( owner.getSeeds( ctx, handle.stream ) )
-                                  .orThrow( "Cannot seed the random-number service", owner.name() );
-                              return std::visit( [service]( auto const& configured ) { return configured( service ); },
-                                                 handle.distribution );
-                            } };
+    using Lease = decltype( owner.acquireRandomService( handle.stream ) );
+    return detail::Argument<Lease, Rndm::Numbers>{
+        owner.acquireRandomService( handle.stream ), [&]( IRndmGenSvc* service ) {
+          auto* engine = service->engine();
+          if ( !engine ) throw GaudiException{ "No random-number engine", owner.name(), StatusCode::FAILURE };
+          engine->setSeeds( owner.getSeeds( ctx, handle.stream ) )
+              .orThrow( "Cannot seed the random-number service", owner.name() );
+          return std::visit( [service]( auto const& configured ) { return configured( service ); },
+                             handle.distribution );
+        } };
+  }
+
+  struct RandomEngineHandle {
+    // Functional input specifications carry a name and a configuration value.
+    // A raw engine has no configuration, so use the standard empty value.
+    using configuration_type = std::monostate;
+    RandomStream stream;
+
+    template <typename Owner>
+    RandomEngineHandle( std::tuple<Owner, std::string, configuration_type> args )
+        : stream{ std::get<0>( args )->registerRandomStream( std::get<1>( args ) ) } {}
+  };
+
+  template <typename Owner>
+    requires requires( Owner const& owner, EventContext const& ctx, RandomStream stream ) {
+      { owner.getSeeds( ctx, stream ) } -> std::convertible_to<std::vector<long>>;
+    }
+  auto get( RandomEngineHandle const& handle, Owner const& owner, EventContext const& ctx ) {
+    using Lease = decltype( owner.acquireRandomService( handle.stream ) );
+    return detail::Argument<Lease, BitGenerator>{
+        owner.acquireRandomService( handle.stream ), [&]( IRndmGenSvc* service ) {
+          auto* engine = service->engine();
+          if ( !engine ) throw GaudiException{ "No random-number engine", owner.name(), StatusCode::FAILURE };
+          engine->setSeeds( owner.getSeeds( ctx, handle.stream ) )
+              .orThrow( "Cannot seed the random-number service", owner.name() );
+          return BitGenerator{ *engine };
+        } };
+  }
+
+  template <typename D>
+    requires requires( D& distribution, BitGenerator& generator ) { distribution( generator ); }
+  struct StandardDistributionHandle {
+    using configuration_type = std::variant<D, detail::StandardDistributionConfiguration<D>>;
+    std::variant<D, detail::StandardDistributionProperties<D>> distribution;
+    RandomStream                                               stream;
+
+    template <typename Owner>
+    StandardDistributionHandle( std::tuple<Owner, std::string, configuration_type> args )
+        : distribution{ std::visit(
+              [owner = std::get<0>( args )]( auto&& specification ) -> decltype( distribution ) {
+                if constexpr ( std::same_as<std::remove_cvref_t<decltype( specification )>, D> )
+                  return std::move( specification );
+                else
+                  return specification( *owner );
+              },
+              std::move( std::get<2>( args ) ) ) }
+        , stream{ std::get<0>( args )->registerRandomStream( std::get<1>( args ) ) } {}
+  };
+
+  template <typename D, typename Owner>
+    requires requires( D& distribution, BitGenerator& generator ) { distribution( generator ); } &&
+             requires( Owner const& owner, EventContext const& ctx, RandomStream stream ) {
+               { owner.getSeeds( ctx, stream ) } -> std::convertible_to<std::vector<long>>;
+             }
+  auto get( StandardDistributionHandle<D> const& handle, Owner const& owner, EventContext const& ctx ) {
+    using Lease = decltype( owner.acquireRandomService( handle.stream ) );
+    return detail::Argument<Lease, Sampler<D>>{
+        owner.acquireRandomService( handle.stream ), [&]( IRndmGenSvc* service ) {
+          auto* engine = service->engine();
+          if ( !engine ) throw GaudiException{ "No random-number engine", owner.name(), StatusCode::FAILURE };
+          engine->setSeeds( owner.getSeeds( ctx, handle.stream ) )
+              .orThrow( "Cannot seed the random-number service", owner.name() );
+          auto distribution = std::visit(
+              []( auto const& configured ) -> D {
+                if constexpr ( std::same_as<std::remove_cvref_t<decltype( configured )>, D> )
+                  return configured;
+                else
+                  return configured();
+              },
+              handle.distribution );
+          return Sampler<D>{ BitGenerator{ *engine }, std::move( distribution ) };
+        } };
   }
 
   struct RandomServiceArguments {
-    template <std::same_as<Rndm::Numbers> T>
-    using InputHandle = RandomServiceHandle;
+    template <typename T>
+    using InputHandle = typename detail::InputHandleFor<std::remove_cvref_t<T>>::type;
   };
+
+  /** Compose random-service arguments with a deterministic seed provider.
+   *
+   * SeedProvider is a CRTP-style mixin defining
+   * `getSeeds(EventContext const&, RandomStream) const`.
+   */
+  template <template <typename> class SeedProvider>
+  using usesSeededRndmNumbers =
+      Gaudi::Functional::Traits::use_<RandomServiceArguments,
+                                      Gaudi::Functional::Traits::ExtendBaseClass_t<PooledRandom>,
+                                      Gaudi::Functional::Traits::ExtendBaseClass_t<SeedProvider>>;
+
+  /// Default for examples and diagnostics without a domain event-identity object.
+  template <template <typename> class SeedProvider = EventContextRandomSeeds>
+  using usesEventContextRndmNumbers = usesSeededRndmNumbers<SeedProvider>;
+
+  namespace detail {
+    template <>
+    struct InputHandleFor<Rndm::Numbers> {
+      using type = RandomServiceHandle;
+    };
+    template <>
+    struct InputHandleFor<BitGenerator> {
+      using type = RandomEngineHandle;
+    };
+    template <typename D>
+      requires requires( D& distribution, BitGenerator& generator ) { distribution( generator ); }
+    struct InputHandleFor<Sampler<D>> {
+      using type = StandardDistributionHandle<D>;
+    };
+  } // namespace detail
 } // namespace Gaudi::Functional::Random

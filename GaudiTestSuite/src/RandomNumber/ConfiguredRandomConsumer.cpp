@@ -14,22 +14,24 @@
 #include <Gaudi/Functional/Consumer.h>
 #include <algorithm>
 #include <array>
+#include <random>
 #include <thread>
 #include <vector>
 
 namespace Gaudi::TestSuite::Providers {
   using namespace Gaudi::Functional;
 
-  // Ordinary TES input plus differently configured Numbers
-  // arguments, histograms, and stream-aware seeds supplied by the final algorithm.
+  // Ordinary TES input plus legacy and standard-library distribution arguments,
+  // histograms, and stream-aware seeds supplied by the final algorithm.
   struct ConfiguredRandomConsumer final
       : Consumer<void( EventContext const&, int const&, Rndm::Numbers const&, Rndm::Numbers const&,
-                       Rndm::Numbers const&, Rndm::Numbers const&, Rndm::Numbers const& ),
+                       Rndm::Numbers const&, Rndm::Numbers const&, Rndm::Numbers const&,
+                       Random::Sampler<std::normal_distribution<>> const& ),
                  Traits::use_<Random::RandomServiceArguments, Traits::ExtendBaseClass_t<Random::PooledRandom>,
                               Traits::ExtendBaseClass_t<SyntheticRandomSeeds>,
                               Traits::DerivedClass_t<ConfiguredRandomConsumer>>> {
     static constexpr std::size_t events = 2048, draws = 17;
-    using Samples = std::array<std::array<double, draws>, 5>;
+    using Samples = std::array<std::array<double, draws>, 6>;
     std::vector<Samples>                            m_expected;
     mutable Gaudi::Accumulators::Counter<>          m_events{ this, "Verified mixed RNG events" };
     mutable Gaudi::Accumulators::StaticHistogram<1> m_flat{ this, "FlatHisto", "Flat", { 10, 0., 1. } };
@@ -38,19 +40,23 @@ namespace Gaudi::TestSuite::Providers {
     mutable Gaudi::Accumulators::StaticHistogram<1> m_exp{ this, "ExpHisto", "Exponential", { 10, 0., 2. } };
 
     ConfiguredRandomConsumer( std::string const& name, ISvcLocator* locator )
-        : Consumer{ name,
-                    locator,
-                    { { "Input", "/Event/RandomInput" },
-                      { "Flat", Rndm::Flat{ 0., 1. } },
-                      { "Poisson", Random::configurable<Rndm::Poisson, double>(
-                                       { "PoissonMean", 0.5, "Poisson expected value" } ) },
-                      // Demonstrates property-driven configuration: in practice,
-                      // shifting/scaling standard normal draws would be simpler.
-                      { "Gauss", Random::configurable<Rndm::Gauss, double, double>(
-                                     { "GaussMean", 0.5, "Gaussian mean" },
-                                     { "GaussWidth", 0.2, "Gaussian standard deviation" } ) },
-                      { "Exponential", Rndm::Exponential{ 0.2 } },
-                      { "OtherFlat", Rndm::Flat{ 0., 1. } } } } {}
+        : Consumer{
+              name,
+              locator,
+              { { "Input", "/Event/RandomInput" },
+                { "Flat", Rndm::Flat{ 0., 1. } },
+                { "Poisson",
+                  Random::configurable<Rndm::Poisson, double>( { "PoissonMean", 0.5, "Poisson expected value" } ) },
+                // Demonstrates property-driven configuration: in practice,
+                // shifting/scaling standard normal draws would be simpler.
+                { "Gauss",
+                  Random::configurable<Rndm::Gauss, double, double>(
+                      { "GaussMean", 0.5, "Gaussian mean" }, { "GaussWidth", 0.2, "Gaussian standard deviation" } ) },
+                { "Exponential", Rndm::Exponential{ 0.2 } },
+                { "OtherFlat", Rndm::Flat{ 0., 1. } },
+                { "StandardGauss", Random::configurable<std::normal_distribution<>, double, double>(
+                                       { "StandardGaussMean", 0.5, "Standard Gaussian mean" },
+                                       { "StandardGaussWidth", 0.2, "Standard Gaussian standard deviation" } ) } } } {}
 
     std::vector<long> getSeeds( EventContext const& ctx, Random::RandomStream stream ) const {
       // Deliberately distinct from SyntheticRandomSeeds: the regression checks
@@ -84,20 +90,27 @@ namespace Gaudi::TestSuite::Providers {
             reference.shootArray( scratch, draws ).orThrow( "Cannot draw mixed reference", name() );
             std::copy_n( scratch.begin(), draws, m_expected[event][stream].begin() );
           }
+          referenceSvc->engine()
+              ->setSeeds( { 1 + ( randomSeed( event, name(), "StandardGauss" ) + 12345 ) % 900000000, 0 } )
+              .orThrow( "Cannot seed standard-distribution reference", name() );
+          std::normal_distribution<> standard{ parameter( "StandardGaussMean" ), parameter( "StandardGaussWidth" ) };
+          Random::BitGenerator       generator{ *referenceSvc->engine() };
+          for ( auto& value : m_expected[event][5] ) value = standard( generator );
         }
         return StatusCode::SUCCESS;
       } );
     }
 
     void operator()( EventContext const& ctx, int const& input, Rndm::Numbers const& flat, Rndm::Numbers const& poisson,
-                     Rndm::Numbers const& gauss, Rndm::Numbers const& exponential,
-                     Rndm::Numbers const& otherFlat ) const override {
+                     Rndm::Numbers const& gauss, Rndm::Numbers const& exponential, Rndm::Numbers const& otherFlat,
+                     Random::Sampler<std::normal_distribution<>> const& standardGauss ) const override {
       if ( input != 42 ) throw GaudiException{ "Missing or incorrect TES input", name(), StatusCode::FAILURE };
       auto const& expected        = m_expected.at( ctx.evt() );
       bool        distinctStreams = false;
       for ( std::size_t i = 0; i < draws; ++i ) {
         std::this_thread::yield();
-        std::array actual{ flat.shoot(), poisson.shoot(), gauss.shoot(), exponential.shoot(), otherFlat.shoot() };
+        std::array actual{ flat.shoot(),        poisson.shoot(),   gauss.shoot(),
+                           exponential.shoot(), otherFlat.shoot(), standardGauss() };
         distinctStreams |= actual.front() != actual.back();
         for ( std::size_t stream = 0; stream < actual.size(); ++stream )
           if ( actual[stream] != expected[stream][i] )

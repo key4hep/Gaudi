@@ -12,39 +12,12 @@
 
 // Synthetic seeding policy for examples of the public RNG handle.
 #include <Gaudi/Functional/RandomServiceHandle.h>
-#include <GaudiKernel/EventContext.h>
-#include <GaudiKernel/RndmGenerators.h>
-#include <array>
-#include <concepts>
-#include <cstdint>
-#include <ranges>
-#include <string>
-#include <string_view>
-#include <vector>
 
 namespace Gaudi::TestSuite::Providers {
   using namespace Gaudi::Functional::Random;
-  // Test-only event identity and named-stream seeding. Service ownership comes
-  // from the independently composed public PooledRandom base extension.
+  // Test-only name retained for the examples. The seed specification is the
+  // public event-context policy, so references cannot drift from it.
   template <typename Base>
-  class SyntheticRandomSeeds : public Base {
-  public:
-    using Base::Base;
-    std::vector<long> getSeeds( EventContext const& ctx, RandomStream stream ) const {
-      return { randomSeed( ctx.evt(), this->name(), this->randomStreamName( stream ) ), 0 };
-    }
-
-  protected:
-    // Pure helper shared with derived policies and their serial references.
-    static long randomSeed( std::size_t event, std::string_view algorithm, std::string_view stream ) {
-      // Stable hashing, unlike std::hash. A production seed policy should use
-      // run/event identity; ctx.evt() suffices for this synthetic event source.
-      std::uint64_t seed = 14695981039346656037ULL;
-      for ( auto          parts = std::array{ algorithm, std::string_view{ "/" }, stream };
-            unsigned char c : parts | std::views::join )
-        seed = ( seed ^ c ) * 1099511628211ULL;
-      return 1 + ( seed + event * 104729ULL ) % 900000000ULL;
-    }
-  };
+  using SyntheticRandomSeeds = EventContextRandomSeeds<Base>;
 
 } // namespace Gaudi::TestSuite::Providers

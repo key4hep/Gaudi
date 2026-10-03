@@ -210,8 +210,9 @@ namespace Gaudi::TestSuite::Providers {
               require( nestedRejected && busyRejected, "Thread-local storage accepted live-engine reuse" );
             }
             try {
-              Random::detail::Argument failing{ local->acquireRandomService( firstStream ),
-                                                []( IRndmGenSvc* ) -> Rndm::Numbers { throw 42; } };
+              using Lease = decltype( local->acquireRandomService( firstStream ) );
+              Random::detail::Argument<Lease, Rndm::Numbers> failing{
+                  local->acquireRandomService( firstStream ), []( IRndmGenSvc* ) -> Rndm::Numbers { throw 42; } };
             } catch ( int ) {}
             {
               auto reused = local->acquireRandomService( firstStream );
