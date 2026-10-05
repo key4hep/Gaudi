@@ -17,11 +17,14 @@
 // STL includes
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
 #include <ostream>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 //---------------------------------------------------------------------------
@@ -54,14 +57,16 @@ public:
   AlgsExecutionStates( unsigned int algsNumber, SmartIF<IMessageSvc> MS )
       : m_states( algsNumber, INITIAL ), m_MS( std::move( MS ) ) {
     m_countInState[INITIAL] = algsNumber;
+    const std::size_t word  = ( algsNumber + 63 ) / 64;
+    for ( auto& bits : m_trackedBits ) bits.assign( word, 0 );
   }
 
   StatusCode set( unsigned int iAlgo, State newState );
 
   void reset() {
     std::fill( m_states.begin(), m_states.end(), INITIAL );
-
     m_countInState.fill( 0 );
+    for ( auto& bits : m_trackedBits ) std::fill( bits.begin(), bits.end(), uint64_t{ 0 } );
     m_countInState[INITIAL] = m_states.size();
   }
 
@@ -73,11 +78,25 @@ public:
     return std::any_of( l.begin(), l.end(), [this]( State s ) { return m_countInState[s] > 0; } );
   }
 
-  /// invoke f for every algorithm currently in the given state  template <typename F>
   template <typename F>
   void forEachInState( State state, F&& f ) const {
-    for ( unsigned int i = 0; i < m_states.size(); ++i )
-      if ( m_states[i] == state ) f( i );
+    const int idx = trackedIndex( state );
+    if ( idx < 0 ) { throw std::invalid_argument( "forEachInState only supports DATAREADY, SCHEDULED, ERROR" ); }
+
+    const std::size_t total = m_countInState[state];
+    if ( total == 0 ) return;
+
+    const auto& bits    = m_trackedBits[idx];
+    std::size_t visited = 0;
+    for ( std::size_t wordIdx = 0; wordIdx < bits.size(); ++wordIdx ) {
+      uint64_t word = bits[wordIdx];
+      while ( word ) {
+        const int bit = std::countr_zero( word );
+        word &= word - 1;
+        f( static_cast<unsigned int>( wordIdx * 64 + bit ) );
+        if ( ++visited == total ) return; // found everything that was there at the start
+      }
+    }
   }
 
   const State& operator[]( unsigned int i ) const { return m_states.at( i ); }
@@ -87,11 +106,41 @@ public:
   size_t sizeOfSubset( State state ) const { return m_countInState[state]; }
 
 private:
-  std::vector<State>                m_states;
-  std::array<std::size_t, MAXVALUE> m_countInState{}; ///< count per state, kept in sync by set()/reset()
-  SmartIF<IMessageSvc>              m_MS;
+  /// States for which we maintain a fast, bitmask-backed index for forEachInState.
+  /// These are the only states ever passed to forEachInState by the scheduler.
+  enum class TrackedState : uint8_t { DataReady = 0, Scheduled = 1, Error = 2, NumTracked = 3 };
+
+  /// Map a State to its slot in m_trackedBits, or -1 if that state isn't tracked.
+  static constexpr int trackedIndex( State s ) {
+    switch ( s ) {
+    case DATAREADY:
+      return static_cast<int>( TrackedState::DataReady );
+    case SCHEDULED:
+      return static_cast<int>( TrackedState::Scheduled );
+    case ERROR:
+      return static_cast<int>( TrackedState::Error );
+    default:
+      return -1;
+    }
+  }
+
+  std::vector<State>                                                                 m_states;
+  std::array<std::vector<uint64_t>, static_cast<size_t>( TrackedState::NumTracked )> m_trackedBits;
+  std::array<std::size_t, MAXVALUE>                                                  m_countInState{};
+  SmartIF<IMessageSvc>                                                               m_MS;
 
   MsgStream log() { return { m_MS, "AlgsExecutionStates" }; }
+
+  void moveBit( unsigned int iAlgo, State from, State to ) {
+    const int f = trackedIndex( from );
+    const int t = trackedIndex( to );
+    if ( f < 0 && t < 0 ) return; // neither is tracked, nothing to do
+
+    const std::size_t word = iAlgo / 64;
+    const uint64_t    mask = uint64_t{ 1 } << ( iAlgo % 64 );
+    if ( f >= 0 ) m_trackedBits[f][word] &= ~mask;
+    if ( t >= 0 ) m_trackedBits[t][word] |= mask;
+  }
 };
 
 /// Streaming of State values

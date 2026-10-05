@@ -13,6 +13,7 @@
 #include "AlgsExecutionStates.h"
 
 // STL includes
+#include <cstddef>
 #include <cstdint>
 
 namespace {
@@ -53,6 +54,7 @@ StatusCode AlgsExecutionStates::set( unsigned int iAlgo, State newState ) {
     m_states[iAlgo] = newState;
     --m_countInState[oldState];
     ++m_countInState[newState];
+    moveBit( iAlgo, oldState, newState );
     return StatusCode::SUCCESS;
   default:
     log() << MSG::ERROR << "[AlgIndex " << iAlgo << "] Transition from " << m_states[iAlgo] << " to " << newState
@@ -60,6 +62,7 @@ StatusCode AlgsExecutionStates::set( unsigned int iAlgo, State newState ) {
     m_states[iAlgo] = ERROR;
     --m_countInState[oldState];
     ++m_countInState[ERROR];
+    moveBit( iAlgo, oldState, ERROR );
     return StatusCode::FAILURE;
   }
 }
