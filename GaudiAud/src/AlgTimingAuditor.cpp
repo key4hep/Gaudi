@@ -13,8 +13,10 @@
 #include <GaudiKernel/IIncidentSvc.h>
 #include <GaudiKernel/SmartIF.h>
 #include <chrono>
+#include <cstdint>
 #include <format>
 #include <mutex>
+#include <ranges>
 #include <string>
 #include <type_traits>
 #include <unordered_map>
@@ -22,9 +24,6 @@
 
 struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
   using base_class::base_class;
-
-  using Auditor::after;
-  using Auditor::before;
 
   StatusCode initialize() override {
     return base_class::initialize().andThen( [&]() {
@@ -47,6 +46,8 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
       ++m_currentDepth;
     } else if ( evt == Gaudi::IAuditor::Execute ) {
       stats( alg ).start();
+    } else if ( evt == Gaudi::IAuditor::Suspension ) {
+      stats( alg ).suspend();
     }
   }
 
@@ -56,6 +57,8 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
       --m_currentDepth;
     } else if ( evt == Gaudi::IAuditor::Execute ) {
       stats( alg ).stop();
+    } else if ( evt == Gaudi::IAuditor::Suspension ) {
+      stats( alg ).resume();
     }
   }
 
@@ -71,31 +74,38 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
   StatusCode finalize() override {
     using ms = std::chrono::duration<float, std::milli>;
     using s  = std::chrono::duration<float>;
-    info() << "-------------------------------------------------------------------" << endmsg;
-    info() << "Algorithm                      | exec (ms) |   count   | total (s)" << endmsg;
-    info() << "-------------------------------------------------------------------" << endmsg;
+    // clang-format off
+    info() << "----------------------------------------------------------------------------------------------------|" << endmsg;
+    info() << "Algorithm                      | exec (ms) |   count   | total (s) | active (ms) | active total (s) " << endmsg;
+    info() << "----------------------------------------------------------------------------------------------------|" << endmsg;
+    // clang-format on
     {
       auto lock = std::scoped_lock{ m_mutex };
       if ( m_incSvc ) {
         const auto count      = m_eventLoopStats.count;
         const auto total_time = m_eventLoopStats.total_time;
-        info() << std::format( "{:<30.30} | {:9.4} | {:9} | {:9.4}", "EVENT LOOP",
-                               count ? ms( total_time ).count() / count : 0.f, count, s( total_time ).count() )
+
+        info() << std::format( "{:<30.30} | {:9.4} | {:9} | {:9.4} | {:11} | {:16}", "EVENT LOOP",
+                               count ? ms( total_time ).count() / count : 0.f, count, s( total_time ).count(), "-",
+                               "-" )
                << endmsg;
       }
       std::vector<std::pair<std::string, std::size_t>> offsets{ begin( m_offsets ), end( m_offsets ) };
-      std::sort( begin( offsets ), end( offsets ), []( auto& a, auto& b ) { return a.second < b.second; } );
+      std::ranges::sort( offsets, []( auto& a, auto& b ) { return a.second < b.second; } );
       for ( const auto& [name, offset] : offsets ) {
         std::string indented_name = std::string( m_depths[offset], ' ' ) + name;
         const auto  count         = m_stats[offset].count;
         const auto  total_time    = m_stats[offset].total_time;
-        info() << std::format( "{:<30.30} | {:9.4} | {:9} | {:9.4}", indented_name,
-                               count ? ms( total_time ).count() / count : 0.f, count, s( total_time ).count() )
+        const auto  active_time   = m_stats[offset].active_time();
+        info() << std::format( "{:<30.30} | {:9.4} | {:9} | {:9.4} | {:11.4} | {:16.4}", indented_name,
+                               count ? ms( total_time ).count() / count : 0.f, count, s( total_time ).count(),
+                               count ? ms( active_time ).count() / count : 0.f, s( active_time ).count() )
                << endmsg;
       }
     }
-    info() << "-------------------------------------------------------------------" << endmsg;
-
+    // clang-format off
+    info() << "----------------------------------------------------------------------------------------------------" << endmsg;
+    // clang-format on
     if ( m_incSvc ) {
       m_incSvc->removeListener( this, IncidentType::BeginEvent );
       m_incSvc->removeListener( this, IncidentType::EndEvent );
@@ -111,12 +121,17 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
     clock_t::duration   total_time{};
     std::size_t         count{};
     clock_t::time_point started{};
+    clock_t::duration   total_inactive_time{};
+    clock_t::time_point suspended{};
 
     void start() { started = clock_t::now(); }
+    void suspend() { suspended = clock_t::now(); }
+    void resume() { total_inactive_time += clock_t::now() - suspended; }
     void stop() {
       total_time += clock_t::now() - started;
       ++count;
     }
+    clock_t::duration active_time() const { return total_time - total_inactive_time; }
   };
 
   stats_t& stats( std::string const& alg ) {
