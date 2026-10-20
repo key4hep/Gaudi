@@ -36,8 +36,8 @@ def config():
     return [app] + list(app.TopAlg)
 
 
-def block_sigquit():
-    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGQUIT})
+def block_signals():
+    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGQUIT, signal.SIGABRT})
 
 
 @pytest.mark.skipif(
@@ -46,13 +46,13 @@ def block_sigquit():
 )
 class Test(GaudiExeTest):
     """
-    The watchdog must abort the process even if SIGQUIT is blocked
-    in the signal mask inherited from the parent process.
+    The watchdog must abort the process even if SIGQUIT and SIGABRT are
+    blocked in the signal mask inherited from the parent process.
     """
 
     command = ["gaudirun.py", f"{__file__}:config"]
-    popen_kwargs = {"preexec_fn": block_sigquit}
-    returncode = -3
+    popen_kwargs = {"preexec_fn": block_signals}
+    returncode = -6
 
     def test_stdout(self, stdout):
         assert (

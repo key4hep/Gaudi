@@ -19,7 +19,6 @@
 
 #include <algorithm>
 #include <chrono>
-#include <csignal>
 #include <cstdlib>
 #include <format>
 #include <mutex>
@@ -97,15 +96,9 @@ namespace Gaudi {
           }
           if ( abortOnTimeout ) {
             log << MSG::FATAL << std::format( "too much time on a single event ({}): aborting process", ctx ) << endmsg;
-            // SIGQUIT may be blocked in the signal mask inherited from the parent process
-            // (see https://gitlab.cern.ch/gaudi/Gaudi/-/work_items/428), in which case
-            // raising it would have no effect, so we unblock it in this thread first
-            sigset_t sigquit;
-            sigemptyset( &sigquit );
-            sigaddset( &sigquit, SIGQUIT );
-            pthread_sigmask( SIG_UNBLOCK, &sigquit, nullptr );
-            std::raise( SIGQUIT );
-            // if SIGQUIT is ignored or handled without terminating, make sure we stop anyway
+            // std::abort() terminates the process even if SIGABRT is blocked or handled,
+            // unlike raising a signal that may be blocked in the signal mask inherited
+            // from the parent process (see https://gitlab.cern.ch/gaudi/Gaudi/-/work_items/428)
             std::abort();
           }
         }
