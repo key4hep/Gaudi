@@ -154,6 +154,12 @@ public:
   /// Forward constructor to base class constructor
   using add_serviceLocator<add_name<BASE>>::add_serviceLocator;
 
+  /// Reinitialize internal states.
+  MSG::Level resetMessaging() {
+    m_commonMessagingReady = false;
+    return setUpMessaging();
+  }
+
 private:
   // out-of-line 'cold' functions -- put here so as to not blow up the inline 'hot' functions
   void create_msgStream() const override final { m_msgStream.reset( new MsgStream( msgSvc(), this->name() ) ); }
@@ -177,11 +183,6 @@ protected:
     return m_level;
   }
 
-  /// Reinitialize internal states.
-  MSG::Level resetMessaging() {
-    m_commonMessagingReady = false;
-    return setUpMessaging();
-  }
   /// Update the output level of the cached MsgStream.
   /// This function is meant to be called by the update handler of the OutputLevel property.
   void updateMsgStreamOutputLevel( int level ) {

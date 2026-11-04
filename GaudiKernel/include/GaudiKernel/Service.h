@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -27,7 +27,6 @@
 
 class IMessageSvc;
 class ISvcManager;
-class ServiceManager;
 
 /** @class Service GaudiKernel/Service.h
  *
@@ -39,8 +38,6 @@ class ServiceManager;
 class GAUDI_API Service : public PropertyHolder<CommonMessaging<implements<IService, IProperty, IStateful>>> {
 public:
   using Factory = Gaudi::PluginService::Factory<IService*( const std::string&, ISvcLocator* )>;
-
-  friend class ServiceManager;
 
   /** Retrieve name of the service               */
   const std::string& name() const override;
@@ -136,6 +133,8 @@ public:
 
   const std::vector<IAlgTool*>& tools() const;
 
+  void setServiceManager( ISvcManager* ism ) override;
+
 protected:
   std::vector<IAlgTool*>& tools();
 
@@ -169,8 +168,6 @@ private:
   /** Service Locator reference                  */
   mutable SmartIF<ISvcLocator> m_svcLocator;
   SmartIF<ISvcManager>         m_svcManager;
-
-  void setServiceManager( ISvcManager* ism ) override;
 
   // AlgTools used by Service
   mutable std::vector<IAlgTool*>             m_tools;
