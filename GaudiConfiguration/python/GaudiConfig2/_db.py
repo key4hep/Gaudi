@@ -9,6 +9,7 @@
 # or submit itself to any jurisdiction.                                             #
 #####################################################################################
 # Classes and functions to work with Configurables Database
+import copy
 import logging
 import os
 import sys
@@ -93,16 +94,41 @@ def split_namespace(typename):
 
 class ConfigurablesDB:
     """
-    Helper to expose Configurables classes (from Configurables database) as
-    a tree of subpackages, each mapped to a namespace.
+    Expose component records as a tree of namespace modules. By default the
+    records are represented by Configurable classes.
     """
 
-    def __init__(self, modulename, root=None):
+    def __init__(self, modulename, root=None, *, factory=None):
         """
         @param modulename: name of the module
         @param root: name of the root modules (that pointing to the root C++
-                     namespace), None is ewuivalent to pass modulename as root
+                     namespace), None is equivalent to pass modulename as root
+        @param factory: optional callable building a component from its database
+                        record. The default builds a Configurable class.
+
+        The callable receives the local component name as a positional argument,
+        and __module__, __qualname__, __cpp_type__, and the database record as
+        keyword arguments. Records include component kind, interfaces and
+        documentation when declared, and a properties mapping. Each property
+        record contains (cpp_type, default[, documentation[, semantics]]), as
+        accepted by GaudiConfig2.Property, including explicit semantics overrides.
+        Custom factories receive a deep copy of the record and may return arbitrary
+        objects. Construction exceptions propagate and failed lookups are not
+        cached.
+
+        Results are constructed lazily and cached in this namespace view;
+        separate views have separate caches. Use distinct module names for
+        separate views, since each view registers itself in sys.modules.
         """
+        if factory is not None and not callable(factory):
+            raise TypeError("factory must be callable or None")
+        self._copy_records = factory is not None
+        if factory is None:
+            from ._configurables import makeConfigurableClass
+
+            self._factory = makeConfigurableClass
+        else:
+            self._factory = factory
         self._log = logging.getLogger(modulename)
         self._log.debug("initializing module %r (with root %r)", modulename, root)
 
@@ -134,7 +160,11 @@ class ConfigurablesDB:
             setattr(
                 self,
                 submodule,
-                ConfigurablesDB(".".join([self.__name__, submodule]), self._root),
+                ConfigurablesDB(
+                    ".".join([self.__name__, submodule]),
+                    self._root,
+                    factory=factory,
+                ),
             )
 
     def _getEntries(self):
@@ -163,19 +193,23 @@ class ConfigurablesDB:
 
     def __getattr__(self, name):
         """
-        Helper to instantiate on demand Configurable classes.
+        Construct and cache component representations on demand.
         """
         if name in self._classes:
             fullname = "::".join([self._namespace, name]) if self._namespace else name
-            from ._configurables import makeConfigurableClass
+            record = _DB[fullname]
+            # makeConfigurableClass reads records without mutating them;
+            # custom factories receive detached records to protect the database.
+            if self._copy_records:
+                record = copy.deepcopy(record)
 
             self._log.debug("generating %r (%s)", name, fullname)
-            entry = makeConfigurableClass(
+            entry = self._factory(
                 name,
                 __module__=self.__name__,
                 __qualname__=name,
                 __cpp_type__=fullname,
-                **_DB[fullname],
+                **record,
             )
         elif name.replace(" ", "") in self._alt_names:
             entry = getattr(self, self._alt_names[name.replace(" ", "")])

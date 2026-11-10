@@ -85,6 +85,38 @@ The database can be extended to record all kind of information we want to access
 from Python.  For example, we record the list of interfaces implemented by the
 components, so that they can be used in the type checking of property values.
 
+#### Alternative component representations
+
+`GaudiConfig2.ConfigurablesDB` accepts a keyword-only `factory` callable to build
+alternative representations from the same component records:
+
+```python
+from types import SimpleNamespace
+
+from GaudiConfig2 import ConfigurablesDB
+
+
+def describe(local_name, **record):
+    return SimpleNamespace(name=local_name, **record)
+
+
+components = ConfigurablesDB("MyPackage.Components", factory=describe)
+description = components.getByType("SomeNamespace::SomeComponent")
+```
+
+The factory receives the local name as a positional argument, plus `__module__`,
+`__qualname__`, `__cpp_type__`, and the component's database record as keyword
+arguments. Records include `properties` and, when declared, `__component_type__`,
+`__interfaces__` and `__doc__`. Property declarations contain
+`(cpp_type, default[, documentation[, semantics]])`, as accepted by `Property`.
+Each custom factory call receives a deep copy of the record, including defaults.
+The default factory builds `Configurable` classes and reads records directly.
+
+The factory is shared by child namespace views. Component construction is lazy;
+successful results and aliases are cached within each view. Exceptions propagate,
+and failed constructions can be retried. Separate views have separate caches and
+must use distinct module names, since views register themselves in `sys.modules`.
+
 ### Stacking configuration files
 A typical use case for the configuration of a Gaudi application is to start from
 a predefined configuration and change some parameters (for examples the

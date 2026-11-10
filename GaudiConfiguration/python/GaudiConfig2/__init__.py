@@ -9,10 +9,9 @@
 # or submit itself to any jurisdiction.                                             #
 #####################################################################################
 # recursively install wrapper modules for Configurables
-from GaudiConfig2._db import ConfigurablesDB
+from GaudiConfig2._db import ConfigurablesDB  # noqa: F401
 
 Configurables = ConfigurablesDB(__name__ + ".Configurables")
-del ConfigurablesDB  # no need to use this class after this point
 
 import re
 
