@@ -1,5 +1,5 @@
 /*****************************************************************************\
-* (c) Copyright 2020-2025 CERN for the benefit of the LHCb Collaboration      *
+* (c) Copyright 2020-2026 CERN for the benefit of the LHCb Collaboration      *
 *                                                                             *
 * This software is distributed under the terms of the GNU General Public      *
 * Licence version 3 (GPL Version 3), copied verbatim in the file "COPYING".   *
@@ -21,22 +21,14 @@ namespace Gaudi::Monitoring {
 
   namespace details {
 
-    // type trait checking whether a given type has a friend method reset
-    template <typename Arg, typename = void> // this 3rd parameter defaults to void
-    struct has_reset_method : std::false_type {};
+    // checks whether a given type has a friend method reset
     template <typename Arg>
-    struct has_reset_method<Arg, std::void_t<decltype( reset( std::declval<Arg&>() ) )>> : std::true_type {};
-    template <typename Arg>
-    constexpr bool has_reset_method_v = has_reset_method<Arg>::value;
+    constexpr bool has_reset_method_v = requires { reset( std::declval<Arg&>() ); };
 
-    // type trait checking whether a given type has a friend method mergeAndReset
-    template <typename Arg, typename = void> // this 3rd parameter defaults to void
-    struct has_mergeAndReset_method : std::false_type {};
+    // checks whether a given type has a friend method mergeAndReset
     template <typename Arg>
-    struct has_mergeAndReset_method<
-        Arg, std::void_t<decltype( mergeAndReset( std::declval<Arg&>(), std::declval<Arg&>() ) )>> : std::true_type {};
-    template <typename Arg>
-    constexpr bool has_mergeAndReset_method_v = has_mergeAndReset_method<Arg>::value;
+    constexpr bool has_mergeAndReset_method_v =
+        requires { mergeAndReset( std::declval<Arg&>(), std::declval<Arg&>() ); };
 
   } // namespace details
 
