@@ -645,8 +645,7 @@ StatusCode EvtStoreSvc::addPreLoadItem( const DataStoreItem& item ) {
   return StatusCode::SUCCESS;
 }
 StatusCode EvtStoreSvc::removePreLoadItem( const DataStoreItem& item ) {
-  auto i = std::remove( m_preLoads.begin(), m_preLoads.begin(), item );
-  m_preLoads.erase( i, m_preLoads.end() );
+  std::erase( m_preLoads, item );
   return StatusCode::SUCCESS;
 }
 StatusCode EvtStoreSvc::preLoad() {
