@@ -298,7 +298,7 @@ void Gaudi::Monitoring::MessageSvcSink::flush( bool ) {
           nlohmann::json const j = ent;
           // do we have an histogram ?
           const auto type = j.at( "type" ).get<std::string>();
-          if ( type.find( "histogram" ) == 0 ) {
+          if ( type.starts_with( "histogram" ) ) {
             if ( !j.at( "empty" ).template get<bool>() ) {
               unsigned int d       = j.at( "dimension" ).get<int>();
               auto         subtype = std::string_view( type ).substr( 10 ); // remove "histogram:" in front

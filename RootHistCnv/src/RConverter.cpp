@@ -63,7 +63,7 @@ StatusCode RootHistCnv::RConverter::createDirectory( const std::string& loc )
   }
   lpath.push_back( full.substr( i ) );
 
-  if ( full.compare( 0, 1, "/" ) == 0 ) gDirectory->cd( "/" );
+  if ( full.starts_with( "/" ) ) gDirectory->cd( "/" );
 
   for ( const auto& litr : lpath ) {
     cur = litr;

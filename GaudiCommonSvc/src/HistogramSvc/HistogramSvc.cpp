@@ -46,7 +46,7 @@ namespace {
   }
 
   size_t removeLeading( HistogramSvc::Histo1DMap& m, const string& lead = "/stat/" ) {
-    auto it = std::find_if( m.begin(), m.end(), [&lead]( const auto& i ) { return 0 == i.first.find( lead ); } );
+    auto it = std::find_if( m.begin(), m.end(), [&lead]( const auto& i ) { return i.first.starts_with( lead ); } );
     if ( it == m.end() ) return 0;
     string            addr = string( it->first, lead.size() );
     Gaudi::Histo1DDef hdef = it->second;

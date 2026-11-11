@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -28,8 +28,7 @@ struct FileReadTool : extends<AlgTool, IFileAccess> {
   std::unique_ptr<std::istream> open( std::string const& url ) override {
     // remove the optional "file://" from the beginning of the url
     constexpr auto prefix = std::string_view{ "file://" };
-    return std::make_unique<std::ifstream>( url.compare( 0, prefix.size(), prefix ) == 0 ? url.substr( prefix.size() )
-                                                                                         : url );
+    return std::make_unique<std::ifstream>( url.starts_with( prefix ) ? url.substr( prefix.size() ) : url );
   }
 
   /// Protocols supported by the instance.

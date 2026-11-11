@@ -264,7 +264,7 @@ StatusCode HistorySvc::captureState() {
     bool foundAppMgr( false );
     for ( const auto& item : serviceLocator()->getOptsSvc().items() ) {
       m_jobHistory->addProperty( std::get<0>( item ), std::get<1>( item ) );
-      foundAppMgr |= std::get<0>( item ).compare( 0, 15, "ApplicationMgr." ) == 0;
+      foundAppMgr |= std::get<0>( item ).starts_with( "ApplicationMgr." );
     }
 
     if ( !foundAppMgr ) {

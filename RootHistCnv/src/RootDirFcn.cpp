@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -60,7 +60,7 @@ namespace RootHistCnv {
     }
     lpath.push_back( full.substr( i ) );
 
-    if ( full.compare( 0, 1, "/" ) == 0 ) gDirectory->cd( "/" );
+    if ( full.starts_with( "/" ) ) gDirectory->cd( "/" );
 
     for ( const auto& lp : lpath ) {
       if ( !gDirectory->GetKey( lp.c_str() ) ) { gDirectory->mkdir( lp.c_str() ); }
@@ -85,7 +85,7 @@ namespace RootHistCnv {
   //-----------------------------------------------------------------------------
   {
 
-    if ( dir.compare( 0, 1, "/" ) != 0 ) { dir.insert( 0, "/" ); }
+    if ( !dir.starts_with( "/" ) ) { dir.insert( 0, "/" ); }
 
     if ( dir.compare( dir.length() - 1, 1, "/" ) != 0 ) { dir += "/"; }
 

@@ -477,7 +477,7 @@ int configGenerator::genConfig( const Strings_t& libs, const string& userModule 
   // iterate over all the requested libraries
   for ( const auto& iLib : libs ) {
     std::string lib = fs::path( iLib ).stem().string();
-    if ( lib.compare( 0, 3, "lib" ) == 0 ) {
+    if ( lib.starts_with( "lib" ) ) {
       lib = lib.substr( 3 ); // For *NIX remove "lib"
     }
     LOG_INFO << ":::: processing library: " << iLib << "...";
