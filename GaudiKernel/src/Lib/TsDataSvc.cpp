@@ -756,8 +756,7 @@ StatusCode TsDataSvc::addPreLoadItem( const DataStoreItem& item ) {
 
 /// Remove an item from the preload list
 StatusCode TsDataSvc::removePreLoadItem( const DataStoreItem& item ) {
-  auto i = std::remove( m_preLoads.begin(), m_preLoads.end(), item );
-  m_preLoads.erase( i, m_preLoads.end() );
+  std::erase( m_preLoads, item );
   return StatusCode::SUCCESS;
 }
 

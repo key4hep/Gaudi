@@ -199,7 +199,7 @@ public:
    */
   template <class PREDICATE>
   void erase( const PREDICATE& cut ) {
-    m_data.erase( std::remove_if( begin(), end(), cut ), end() );
+    std::erase_if( m_data, cut );
   }
   /** erase the first occurance of the certain element
    *

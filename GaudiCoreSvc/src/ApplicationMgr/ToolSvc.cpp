@@ -126,7 +126,7 @@ private:
 
   public:
     void remove( IAlgTool* tool ) {
-      m_tools.erase( std::remove( std::begin( m_tools ), std::end( m_tools ), tool ), std::end( m_tools ) );
+      std::erase( m_tools, tool );
       auto range = m_map.equal_range( tool->name() );
       auto itm   = std::find_if( range.first, range.second, [&]( auto const& p ) { return p == tool; } );
       if ( itm != range.second ) m_map.erase( itm );

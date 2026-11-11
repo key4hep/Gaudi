@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -62,16 +62,9 @@ public:
   }
 
   bool renounceInput( const DataObjID& id ) override {
-    bool renounced = false;
-    // TODO: C++20: use std::erase_if
-    for ( auto i = m_handles.begin(), last = m_handles.end(); i != last; ) {
-      if ( ( *i )->mode() == Gaudi::DataHandle::Reader && ( *i )->fullKey() == id ) {
-        i         = m_handles.erase( i );
-        renounced = true;
-      } else {
-        ++i;
-      }
-    }
+    bool renounced = std::erase_if( m_handles, [&id]( Gaudi::DataHandle* h ) {
+                       return h->mode() == Gaudi::DataHandle::Reader && h->fullKey() == id;
+                     } ) > 0;
     if ( auto elm = m_inputDataObjs.find( id ); elm != m_inputDataObjs.end() ) {
       m_inputDataObjs.erase( elm );
       renounced = true;
