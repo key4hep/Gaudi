@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -38,10 +38,10 @@ namespace Gaudi::TestSuite::Conditions {
     const std::set<IAlgorithm*>& condAlgs() const override { return m_condAlgs; };
 
     /// query if a specific Algorithm is a registered condition Algorithm
-    bool isRegistered( IAlgorithm* alg ) const override { return ( m_condAlgs.find( alg ) != m_condAlgs.end() ); };
+    bool isRegistered( IAlgorithm* alg ) const override { return ( m_condAlgs.contains( alg ) ); };
 
     /// query if a condition Object ID is registered
-    bool isRegistered( const DataObjID& id ) const override { return ( m_condData.find( id ) != m_condData.end() ); };
+    bool isRegistered( const DataObjID& id ) const override { return ( m_condData.contains( id ) ); };
 
     /// get collection of all registered condition Object IDs
     const DataObjIDColl& conditionIDs() const override { return m_condData; }

@@ -252,7 +252,7 @@ void ChronoStatSvc::merge( const ChronoStatSvc& css ) {
   for ( auto& item : css.m_chronoEntities ) {
     const IChronoStatSvc::ChronoTag& key = item.first;
     const ChronoEntity&              val = item.second;
-    if ( m_chronoEntities.count( key ) )
+    if ( m_chronoEntities.contains( key ) )
       m_chronoEntities[key] += val;
     else
       m_chronoEntities.insert( std::pair<IChronoStatSvc::ChronoTag, ChronoEntity>( key, val ) );
@@ -262,7 +262,7 @@ void ChronoStatSvc::merge( const ChronoStatSvc& css ) {
   for ( auto& item : css.m_statEntities ) {
     const IChronoStatSvc::StatTag& key = item.first;
     const StatEntity&              val = item.second;
-    if ( m_statEntities.count( key ) )
+    if ( m_statEntities.contains( key ) )
       m_statEntities[key] += val;
     else
       m_statEntities.emplace( key, val );

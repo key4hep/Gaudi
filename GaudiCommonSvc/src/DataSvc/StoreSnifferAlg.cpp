@@ -167,7 +167,7 @@ public:
 
         c = m_links.find( nam );
         if ( c == m_links.end() ) c = m_links.emplace( nam, std::map<int, int>{} ).first;
-        if ( m_curr.find( nam ) == m_curr.end() ) continue;
+        if ( !m_curr.contains( nam ) ) continue;
 
         SmartDataPtr<DataObject> obj( eventSvc(), nam );
         if ( !obj ) continue;

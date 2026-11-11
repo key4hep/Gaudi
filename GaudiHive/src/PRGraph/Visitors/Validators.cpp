@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2019 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -218,7 +218,7 @@ namespace concurrency {
       // add remaining conditional violations to the report
       for ( const auto& cpr : m_conditionalProducers ) {
 
-        if ( m_unconditionalProducers.find( cpr.first ) != m_unconditionalProducers.end() ) continue;
+        if ( m_unconditionalProducers.contains( cpr.first ) ) continue;
 
         status << " (C): " << cpr.first->name() << " <---- |";
         for ( const auto& algo : cpr.second )
@@ -262,7 +262,7 @@ namespace concurrency {
 
     // If an SCC is found, book-keep it and take it off the stack
     if ( lowlink_init == lowlink ) {
-      if ( m_scc.find( lowlink ) == m_scc.end() ) m_scc.insert( { lowlink, {} } );
+      if ( !m_scc.contains( lowlink ) ) m_scc.insert( { lowlink, {} } );
 
       for ( auto stackNodeRIter = m_stack.rbegin(); stackNodeRIter != m_stack.rend(); ++stackNodeRIter ) {
 

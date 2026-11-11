@@ -565,7 +565,7 @@ StatusCode RootNTupleCnv::createRep( DataObject* pObj, IOpaqueAddress*& pAddr ) 
           return makeError( "Create item[FAIL]: " + it->name() );
         }
         os << '}';
-        if ( branches.find( n ) == branches.end() ) {
+        if ( !branches.contains( n ) ) {
           string tmp;
           char   text[32];
           switch ( it->ndim() ) {

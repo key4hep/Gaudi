@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -74,7 +74,7 @@ namespace AIDA {
 } // namespace AIDA
 
 inline bool AIDA::Annotation::addItem( const std::string& key, const std::string& value, bool sticky ) {
-  if ( m_identifiers.find( key ) != m_identifiers.end() ) return false;
+  if ( m_identifiers.contains( key ) ) return false;
   m_annotationItems.emplace_back( key, value, sticky );
   m_identifiers.emplace( key, m_annotationItems.size() - 1 );
   return true;

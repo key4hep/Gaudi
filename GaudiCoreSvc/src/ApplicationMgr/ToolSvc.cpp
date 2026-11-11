@@ -136,7 +136,7 @@ private:
       m_map.emplace( tool );
     }
 
-    bool contains( std::string_view name ) const { return m_map.find( name ) != m_map.end(); }
+    bool contains( std::string_view name ) const { return m_map.contains( name ); }
     bool contains( IAlgTool const* tool ) const {
       return m_tools.rend() != std::find( m_tools.rbegin(), m_tools.rend(), tool );
       // return tool == find( tool->name(), tool->parent() ); //FIXME: is this faster?

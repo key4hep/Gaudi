@@ -104,7 +104,7 @@ SmartIF<IAlgorithm>& AlgorithmManager::algorithm( const Gaudi::Utils::TypeNameSt
 }
 
 bool AlgorithmManager::existsAlgorithm( std::string_view name ) const {
-  return m_algsMap.find( std::string( name ) ) != m_algsMap.end();
+  return m_algsMap.contains( std::string( name ) );
 }
 
 std::vector<IAlgorithm*> AlgorithmManager::getAlgorithms() const {

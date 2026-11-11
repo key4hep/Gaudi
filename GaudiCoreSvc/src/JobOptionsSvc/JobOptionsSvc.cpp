@@ -72,7 +72,7 @@ protected:
     }
     return result;
   }
-  bool has( const std::string& key ) const override { return m_options.find( key ) != m_options.end(); }
+  bool has( const std::string& key ) const override { return m_options.contains( key ); }
   std::vector<std::tuple<std::string, std::string>> items() const override {
     std::vector<std::tuple<std::string, std::string>> v;
     v.reserve( m_options.size() );

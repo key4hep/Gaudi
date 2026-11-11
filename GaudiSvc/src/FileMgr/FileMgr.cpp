@@ -187,7 +187,7 @@ StatusCode FileMgr::regHandler( FileHdlr fh ) {
 
   IoTech tech = fh.tech;
 
-  if ( m_handlers.find( tech ) != m_handlers.end() ) {
+  if ( m_handlers.contains( tech ) ) {
     warning() << "Handler for IoTech " << tech << " already registered. Ignoring." << endmsg;
     return StatusCode::SUCCESS;
   }

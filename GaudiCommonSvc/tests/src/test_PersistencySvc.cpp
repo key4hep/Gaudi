@@ -50,9 +50,7 @@ namespace {
       return servicesList;
     }
 
-    bool existsService( std::string_view name ) const override {
-      return serviceMap.find( std::string{ name } ) != serviceMap.end();
-    }
+    bool existsService( std::string_view name ) const override { return serviceMap.contains( std::string{ name } ); }
 
     void const* i_cast( const InterfaceID& iid ) const override {
       if ( iid == IMessageSvc::interfaceID() ) {

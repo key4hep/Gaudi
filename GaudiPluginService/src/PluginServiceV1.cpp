@@ -239,7 +239,7 @@ namespace Gaudi {
           if ( f != facts.end() ) {
 #ifdef GAUDI_REFLEX_COMPONENT_ALIASES
             const Properties& props = f->second.properties;
-            if ( props.find( "ReflexName" ) != props.end() )
+            if ( props.contains( "ReflexName" ) )
               logger().warning( "requesting factory via old name '" + id +
                                 "'"
                                 "use '" +

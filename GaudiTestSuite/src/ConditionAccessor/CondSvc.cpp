@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2020 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -21,7 +21,7 @@ namespace Gaudi::TestSuite::Conditions {
     // Get conditions alg pointers
     m_algResourcePool = serviceLocator()->service( "AlgResourcePool" );
     for ( auto& alg : m_algResourcePool->getFlatAlgList() ) {
-      if ( algNameSet.find( alg->name() ) != algNameSet.end() ) { m_condAlgs.insert( alg ); }
+      if ( algNameSet.contains( alg->name() ) ) { m_condAlgs.insert( alg ); }
     }
 
     // Get conditions data ids

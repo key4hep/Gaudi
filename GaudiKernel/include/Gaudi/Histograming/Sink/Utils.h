@@ -283,7 +283,7 @@ namespace Gaudi::Histograming::Sink {
       // in case we have sums, overwrite them in the histogram with our more precise values
       // FIXME This is only supporting regular histograms. It won't work in case of weighted histograms
       if constexpr ( sizeof...( index ) == 1 ) {
-        if ( j.find( "sum" ) != j.end() ) {
+        if ( j.contains( "sum" ) ) {
           double s[13];
           s[0] = j.at( "nTotEntries" ).get<double>();
           s[1] = j.at( "nTotEntries" ).get<double>();
@@ -292,7 +292,7 @@ namespace Gaudi::Histograming::Sink {
           histo.PutStats( s );
         }
       } else {
-        if ( j.find( "sumx" ) != j.end() ) {
+        if ( j.contains( "sumx" ) ) {
           double s[13];
           s[0] = j.at( "nTotEntries" ).get<double>();
           s[1] = j.at( "nTotEntries" ).get<double>();

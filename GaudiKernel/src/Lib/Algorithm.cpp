@@ -135,7 +135,7 @@ namespace Gaudi {
       if ( !h->objKey().empty() ) out.emplace( h->fullKey() );
     }
     for ( auto& h : inputHandles() ) {
-      if ( !h->objKey().empty() && out.find( h->fullKey() ) != out.end() ) {
+      if ( !h->objKey().empty() && out.contains( h->fullKey() ) ) {
         // TODO: this case leads to a segfault as the SC, seemingly, is not propagated up properly
         error() << "Explicit circular data dependency detected for id " << h->fullKey() << endmsg;
         sc = StatusCode::FAILURE;

@@ -1595,7 +1595,7 @@ StatusCode THistSvc::connect( const std::string& ident ) {
     return StatusCode::FAILURE;
   }
 
-  if ( m_files.find( stream ) != m_files.end() ) {
+  if ( m_files.contains( stream ) ) {
     error() << "in JobOption \"" << ident << "\":\n stream \"" << stream << "\" already connected to file: \""
             << m_files[stream].first->GetName() << "\"" << endmsg;
     return StatusCode::FAILURE;
@@ -1608,7 +1608,7 @@ StatusCode THistSvc::connect( const std::string& ident ) {
   }
 
   // Is this file already connected to another stream?
-  if ( m_fileStreams.find( filename ) != m_fileStreams.end() ) {
+  if ( m_fileStreams.contains( filename ) ) {
     auto fitr = m_fileStreams.equal_range( filename );
 
     const std::string& oldstream = fitr.first->second;
@@ -1864,7 +1864,7 @@ void THistSvc::setupInputFile() {
     StatusCode sc = StatusCode::SUCCESS;
 
     for ( const auto& itr : m_inputfile.value() ) {
-      if ( m_alreadyConnectedInFiles.end() != m_alreadyConnectedInFiles.find( itr ) ) { continue; }
+      if ( m_alreadyConnectedInFiles.contains( itr ) ) { continue; }
       if ( connect( itr ).isFailure() ) {
         sc = StatusCode::FAILURE;
       } else {
@@ -1884,7 +1884,7 @@ void THistSvc::setupOutputFile() {
   } else {
     StatusCode sc = StatusCode::SUCCESS;
     for ( const auto& itr : m_outputfile.value() ) {
-      if ( m_alreadyConnectedOutFiles.end() != m_alreadyConnectedOutFiles.find( itr ) ) { continue; }
+      if ( m_alreadyConnectedOutFiles.contains( itr ) ) { continue; }
       if ( connect( itr ).isFailure() ) {
         sc = StatusCode::FAILURE;
       } else {

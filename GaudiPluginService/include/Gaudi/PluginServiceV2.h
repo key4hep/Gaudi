@@ -134,7 +134,7 @@ namespace Gaudi {
                         [[maybe_unused]] source_location src_loc = source_location::current() ) {
           using Details::Registry;
 
-          if ( props.find( "ClassName" ) == end( props ) ) props.emplace( "ClassName", Details::demangle<T>() );
+          if ( !props.contains( "ClassName" ) ) props.emplace( "ClassName", Details::demangle<T>() );
           // keep only the file name
           std::string_view fn  = src_loc.file_name();
           auto             pos = fn.rfind( '/' );
