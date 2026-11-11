@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 2019-2022 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 2019-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -14,8 +14,8 @@
 #include <GaudiKernel/Kernel.h>
 #include <boost/container/small_vector.hpp>
 #include <cstddef>
-#include <gsl/span>
 #include <numeric>
+#include <span>
 #include <utility>
 
 namespace Gaudi::Arena {
@@ -60,7 +60,7 @@ namespace Gaudi::Arena {
     std::byte* m_current_end{ nullptr };
 
     /// All memory blocks owned by this arena.
-    boost::container::small_vector<gsl::span<std::byte>, 1> m_all_blocks;
+    boost::container::small_vector<std::span<std::byte>, 1> m_all_blocks;
 
     /// Approximate factor by which each block is larger than its predecessor.
     static constexpr std::size_t growth_factor = 2;

@@ -25,9 +25,9 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
-#include <gsl/span>
 #include <nlohmann/json.hpp>
 #include <ranges>
+#include <span>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -440,7 +440,7 @@ namespace Gaudi::Histograming::Sink {
         }
         return j;
       } else {
-        return gsl::span{ h.GetArray(), (unsigned long)h.GetSize() };
+        return std::span{ h.GetArray(), (unsigned long)h.GetSize() };
       }
     }
 
