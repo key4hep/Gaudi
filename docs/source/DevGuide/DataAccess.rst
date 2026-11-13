@@ -41,6 +41,41 @@ Anyway the stores are opaque to user code. All access goes through **data
 handles**. They may even not be used by certain schedulers implementing
 alternative ways of dealing with data.
 
+Tuning EvtStoreSvc
+^^^^^^^^^^^^^^^^^
+
+``EvtStoreSvc`` uses a hash table per event slot. Its ``StoreMaxLoadFactor``
+property controls the maximum number of entries per bucket:
+
+* ``0.5`` (default) balances lookup speed and bucket memory.
+* ``0.25`` is useful for large, lookup-heavy stores when more bucket memory
+  is available. Measure with the expected number of entries and hit rate;
+  a lower value does not always improve performance.
+* ``1.0`` uses fewer buckets when memory matters more than lookup speed.
+
+For example:
+
+.. code-block:: python
+
+    from Configurables import EvtStoreSvc
+
+    EvtStoreSvc("EventDataSvc", StoreMaxLoadFactor=0.25)
+
+The value must be finite and positive. It is applied when each store is
+created or reset, so changing it does not rehash a populated store.
+``StoreBuckets`` sets the initial bucket count; choosing it near the expected
+entry count divided by the load factor reduces rehashing and discarded
+bucket arrays retained by the event arena. Bucket memory is needed for each
+of the ``EventSlots`` stores.
+
+Enable ``PrintPoolStats`` on a representative job to get finalization advice
+for ``StoreBuckets`` at the configured load factor. The starting point is
+``ceil(largest sampled entry count / StoreMaxLoadFactor)``, with headroom for
+larger events. Samples are taken from populated stores before reset and at
+finalization. This estimates capacity; compare job time and memory at different
+load factors to choose between them. Statistics add no work to lookups.
+
+
 Data handles
 ------------
 
