@@ -98,6 +98,11 @@ namespace details {
     using type = std::optional<Gaudi::NamedRange_<T>>;
   };
 
+  template <typename T, std::size_t Extent, typename U>
+  struct Payload_helper<Gaudi::DataHandle::Reader, std::span<const T, Extent>, U> {
+    using type = std::span<const T, Extent>;
+  };
+
   template <Gaudi::DataHandle::Mode mode, typename T, typename U = T>
   using Payload_t = typename Payload_helper<mode, T, U>::type;
 
@@ -330,6 +335,41 @@ auto DataObjectHandle<std::optional<Gaudi::NamedRange_<ValueType>>>::get( const 
   if ( !dataObj ) return std::nullopt;
   return ::details::convert_range<ValueType>( dataObj, m_converter, objKey() );
 }
+
+//---------------------------------------------------------------------------
+/// Read-only spans hide the payload's container and allocator types from readers.
+template <typename T, std::size_t Extent>
+class DataObjectHandle<std::span<const T, Extent>> : public DataObjectHandleBase {
+public:
+  using DataObjectHandleBase::DataObjectHandleBase;
+  using View = std::span<const T, Extent>;
+
+  View get( const EventContext& ctx ) const {
+    auto view = getIfExists( ctx );
+    if ( !view ) {
+      throw GaudiException( "Cannot retrieve '" + objKey() + "' from transient store.",
+                            m_owner ? owner()->name() : "no owner", StatusCode::FAILURE );
+    }
+    return *view;
+  }
+
+  std::optional<View> getIfExists( const EventContext& ctx ) const {
+    auto object = fetch( ctx );
+    if ( !object ) return std::nullopt;
+    if ( auto storage = dynamic_cast<const ContiguousView<T>*>( object ) ) {
+      auto view = storage->view();
+      if ( Extent == std::dynamic_extent || view.size() == Extent ) return View{ view.data(), view.size() };
+    }
+    ::details::throwRangeConversionError( objKey(), typeid( View ), *object );
+  }
+
+  bool exist( const EventContext& ctx ) const { return getIfExists( ctx ).has_value(); }
+
+  std::string pythonRepr() const override {
+    return ::details::replace_all( DataObjectHandleBase::pythonRepr(), default_type,
+                                   System::typeinfoName( typeid( View ) ) );
+  }
+};
 
 //---------------------------------------------------------------------------
 /// specialization for AnyDataWrapper
