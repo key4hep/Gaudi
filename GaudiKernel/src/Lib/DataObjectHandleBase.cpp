@@ -10,7 +10,7 @@
 \***********************************************************************************/
 #include <Gaudi/Algorithm.h>
 #include <GaudiKernel/AlgTool.h>
-#include <GaudiKernel/DataObjectHandleBase.h>
+#include <GaudiKernel/DataObjectHandle.h>
 #include <GaudiKernel/IDataProviderSvc.h>
 #include <GaudiKernel/SerializeSTL.h>
 #include <GaudiKernel/ServiceLocatorHelper.h>
@@ -114,4 +114,12 @@ std::ostream& operator<<( std::ostream& str, const DataObjectHandleBase& d ) {
   str << d.fullKey() << "  m: " << d.mode();
   if ( d.owner() ) str << "  o: " << d.owner()->name();
   return str;
+}
+
+void details::throwRangeConversionError( std::string_view key, const std::type_info& requested,
+                                         const DataObject& object ) {
+  throw GaudiException( "The type requested for " + std::string{ key } + " (" + System::typeinfoName( requested ) +
+                            ") cannot be obtained from object in event store (" +
+                            System::typeinfoName( typeid( object ) ) + ").",
+                        "Wrong DataObjectType", StatusCode::FAILURE );
 }
