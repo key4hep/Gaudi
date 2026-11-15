@@ -78,6 +78,9 @@ if(BUILD_TESTING)
                              LINK GaudiKernel Boost::unit_test_framework TEST)
     endforeach()
 
+    gaudi_add_executable(test_IncidentSvc SOURCES tests/src/test_IncidentSvc.cpp
+                         LINK GaudiKernel Boost::unit_test_framework TEST)
+
     gaudi_add_executable(JOS_benchmark SOURCES tests/src/test_JOS/benchmark.cpp
                          LINK GaudiKernel)
 
