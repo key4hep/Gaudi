@@ -31,6 +31,7 @@
 #include <TBranch.h>
 #include <TClass.h>
 #include <TFile.h>
+#include <TInterpreter.h>
 #include <TLeaf.h>
 #include <TMemFile.h>
 #include <TROOT.h>
@@ -228,7 +229,13 @@ RootDataConnection::Tool* RootDataConnection::makeTool() {
 
 /// Connect the file in READ mode
 StatusCode RootDataConnection::connectRead() {
-  m_file.reset( TFile::Open( m_pfn.c_str() ) );
+  {
+    // Reading the streamer infos of the file looks up a TClass for every class they mention. Classes without a
+    // dictionary (e.g. data members that were dropped from the event model) would make cling parse the complete
+    // header payload of a dictionary in a vain search for them: header parsing is suspended while opening.
+    TInterpreter::SuspendAutoParsing noAutoParsing( gInterpreter );
+    m_file.reset( TFile::Open( m_pfn.c_str() ) );
+  }
   if ( !m_file || m_file->IsZombie() ) {
     m_file.reset();
     return StatusCode::FAILURE;
