@@ -35,7 +35,7 @@ class DataObject;
 */
 class SmartDataObjectPtr {
 public:
-  using AccessFunction = DataObject* (*)( SmartDataObjectPtr* ptr );
+  using AccessFunction = DataObject* (*)( SmartDataObjectPtr * ptr );
   /// Helper class to configure smart pointer functionality
   class ObjectLoader {
   public:

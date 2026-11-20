@@ -92,7 +92,7 @@ private:
   /// Precedence analysis facilities
   std::filesystem::path        m_dumpDirName;
   Gaudi::Property<bool>        m_dumpPrecTrace{ this, "DumpPrecedenceTrace", false,
-                                         "Dump task precedence traces for each event." };
+                                                "Dump task precedence traces for each event." };
   Gaudi::Property<std::string> m_dumpPrecTraceFile{
       this, "PrecedenceTraceFile", "",
       "Override default name of the GRAPHML trace file. NOTE: if more than "
@@ -102,7 +102,7 @@ private:
   Gaudi::Property<std::string> m_dumpPrecRulesFile{ this, "PrecedenceRulesFile", "",
                                                     "Override default name of the GRAPHML precedence rules file." };
   Gaudi::Property<bool>        m_verifyRules{ this, "VerifyTaskPrecedenceRules", true,
-                                       "Verify task precedence rules for common errors." };
+                                              "Verify task precedence rules for common errors." };
   Gaudi::Property<bool>        m_showDataFlow{ this, "ShowDataFlow", false,
-                                        "Show the configuration of DataFlow between Algorithms" };
+                                               "Show the configuration of DataFlow between Algorithms" };
 };

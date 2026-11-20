@@ -286,7 +286,7 @@ class EvtStoreSvc : public extends<Service, IDataProviderSvc, IDataManagerSvc, I
   Gaudi::Property<CLID>        m_rootCLID{ this, "RootCLID", 110 /*CLID_Event*/, "CLID of root entry" };
   Gaudi::Property<std::string> m_rootName{ this, "RootName", "/Event", "name of root entry" };
   Gaudi::Property<bool>        m_forceLeaves{ this, "ForceLeaves", false,
-                                       "force creation of default leaves on registerObject" };
+                                              "force creation of default leaves on registerObject" };
   Gaudi::Property<std::string> m_loader{ this, "DataLoader", "EventPersistencySvc" };
   Gaudi::Property<size_t>      m_slots{ this, "EventSlots", 1, "number of event slots" };
   Gaudi::Property<bool>        m_printPoolStats{ this, "PrintPoolStats", false, "Print memory pool statistics" };
@@ -1303,8 +1303,8 @@ TEST_CASE( "EvtStoreSvc tuning statistics remain optional" ) {
 
 TEST_CASE( "EvtStoreSvc arena keys preserve the full view and survive reset" ) {
   const std::array  paths{ std::string{ "/Event" }, std::string{ "/Event/A" },
-                          std::string{ "/Event/APathLongerThanSmallStringStorage" },
-                          std::string{ "/Event/A\0Suffix", sizeof( "/Event/A\0Suffix" ) - 1 } };
+                           std::string{ "/Event/APathLongerThanSmallStringStorage" },
+                           std::string{ "/Event/A\0Suffix", sizeof( "/Event/A\0Suffix" ) - 1 } };
   const auto        expected = paths[GENERATE( 0, 1, 2, 3 )];
   auto              path     = expected;
   TestStore         store;

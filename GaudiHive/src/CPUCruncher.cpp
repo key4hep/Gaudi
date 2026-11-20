@@ -50,8 +50,8 @@ public:
   /// the finalization of the algorithm
   StatusCode finalize() override;
 
-  CPUCruncher( const std::string& name, // the algorithm instance name
-               ISvcLocator*       pSvc );     // the Service Locator
+  CPUCruncher( const std::string& name,   // the algorithm instance name
+               ISvcLocator*       pSvc ); // the Service Locator
 
 private:
   using CHM = tbb::concurrent_hash_map<std::string, unsigned int>;
@@ -67,7 +67,7 @@ private:
   Gaudi::Property<double>       m_avg_runtime{ this, "avgRuntime", 1., "Average runtime of the module." };
   Gaudi::Property<double>       m_var_runtime{ this, "varRuntime", 0.01, "Variance of the runtime of the module." };
   Gaudi::Property<bool>         m_local_rndm_gen{ this, "localRndm", true,
-                                          "Decide if the local random generator is to be used" };
+                                                  "Decide if the local random generator is to be used" };
   Gaudi::Property<unsigned int> m_rwRepetitions{ this, "RwRepetitions", 1, "Increase access to the WB" };
   Gaudi::Property<double>       m_sleepFraction{
       this, "SleepFraction", 0.0,

@@ -34,9 +34,8 @@ namespace Gaudi::Functional {
       template <size_t... I>
       ToolBinder( std::string type, std::string name, const IInterface* parent, InputSpecTuple const& args,
                   Creator creator, std::index_sequence<I...> )
-          : extends<details::BaseClass_t<Traits, AlgTool>, Gaudi::Interface::Bind::IBinder<IFace>>{ std::move( type ),
-                                                                                                    std::move( name ),
-                                                                                                    parent }
+          : extends<details::BaseClass_t<Traits, AlgTool>, Gaudi::Interface::Bind::IBinder<IFace>>{
+                std::move( type ), std::move( name ), parent }
           , m_handles{ std::tuple_cat( std::forward_as_tuple( this ), std::get<I>( args ) )... }
           , m_creator{ creator } {}
 

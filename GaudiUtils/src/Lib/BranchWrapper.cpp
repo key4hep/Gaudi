@@ -42,8 +42,8 @@ namespace Gaudi::details {
     auto leafListTag = getLeafListForType( m_className );
     if ( leafListTag ) {
       // Create a branch for fundamental types using the leaflist
-      m_branch         = tree->Branch( branchName.c_str(), &m_dataBuffer,
-                                       ( std::format( "{}/{}", m_className, leafListTag.value() ) ).c_str(), bufferSize );
+      m_branch = tree->Branch( branchName.c_str(), &m_dataBuffer,
+                               ( std::format( "{}/{}", m_className, leafListTag.value() ) ).c_str(), bufferSize );
       setBranchAddress = []( gsl::not_null<TBranch*> br, const void** wrappedDataPtr ) {
         br->SetAddress( const_cast<void*>( *wrappedDataPtr ) );
       };

@@ -40,7 +40,7 @@ namespace toyexp::mc::gen {
 
     Gaudi::Property<std::string> m_generator{ this, "Generator", {}, "Name of the generator used for the event" };
     Gaudi::Property<long>        m_base_seed{ this, "BaseSeed", 0,
-                                       "base seed for all events, to be set to a different value for each job" };
+                                              "base seed for all events, to be set to a different value for each job" };
   };
   DECLARE_COMPONENT( init )
 } // namespace toyexp::mc::gen

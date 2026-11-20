@@ -40,5 +40,5 @@ namespace Gaudi {
       };
       DECLARE_COMPONENT( UseObject )
     } // namespace TestObjectVersion
-  }   // namespace TestSuite
+  } // namespace TestSuite
 } // namespace Gaudi

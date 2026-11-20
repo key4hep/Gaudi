@@ -115,7 +115,7 @@ namespace {
   template <typename T>
   using HasFeature = std::bool_constant<requires { typename T::Feature; }>;
   using Wrapped    = Traits::use_<Legacy, Traits::ExtendBaseClass_t<Wrapper, HasFeature>,
-                               Traits::ExtendBaseClass_t<Wrapper, HasFeature>>;
+                                  Traits::ExtendBaseClass_t<Wrapper, HasFeature>>;
   static_assert( std::same_as<fd::BaseClass_t<Wrapped>, Wrapper<Base>> );
   static_assert( std::same_as<fd::InputHandle_t<Wrapped, int>, CustomInput<int>> );
   using RepeatedWrapped = Traits::use_<Wrapped, Traits::BaseClass_t<Wrapper<Base>>>;

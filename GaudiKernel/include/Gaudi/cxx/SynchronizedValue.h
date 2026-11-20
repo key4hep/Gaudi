@@ -25,7 +25,7 @@ namespace Gaudi::cxx {
 
   template <typename Value, typename Mutex = std::mutex,
             typename ReadLock  = std::conditional_t<std::is_same_v<std::shared_mutex, Mutex>, std::shared_lock<Mutex>,
-                                                   std::lock_guard<Mutex>>,
+                                                    std::lock_guard<Mutex>>,
             typename WriteLock = std::lock_guard<Mutex>>
     requires( !std::is_reference_v<Value> ) // Value must not be a reference
   class SynchronizedValue {

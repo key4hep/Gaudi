@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -36,7 +36,7 @@ namespace Gaudi {
         if ( !value.ok() ) throw std::invalid_argument( "bad value " + Gaudi::Utils::toString( value ) );
       }
     } // namespace Property
-  }   // namespace Details
+  } // namespace Details
 } // namespace Gaudi
 /// the actual type of "histogram property"
 typedef Gaudi::Property<Gaudi::Histo1DDef> Histo1DProperty;

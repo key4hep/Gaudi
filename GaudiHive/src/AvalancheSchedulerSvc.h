@@ -187,18 +187,18 @@ private:
   Gaudi::Property<std::string> m_optimizationMode{ this, "Optimizer", "",
                                                    "The following modes are currently available: PCE, COD, DRE,  E" };
   Gaudi::Property<bool>        m_dumpIntraEventDynamics{ this, "DumpIntraEventDynamics", false,
-                                                  "Dump intra-event concurrency dynamics to csv file" };
+                                                         "Dump intra-event concurrency dynamics to csv file" };
   Gaudi::Property<int>         m_numOffloadThreads{
       this, "NumOffloadThreads", 0,
       "Number of threads to use for CPU portion of asynchronous algorithms. Asynchronous algorithms must be flagged "
-              "and use Boost Fiber functionality to suspend while waiting for offloaded work." };
+      "and use Boost Fiber functionality to suspend while waiting for offloaded work." };
   // Defaults to 16 MiB
   Gaudi::Property<std::size_t>              m_fiberStackSize{ this, "FiberStackSize", 16ULL * 1024 * 1024,
-                                                 "Stack size for fibers (asynchronous algorithms)" };
+                                                              "Stack size for fibers (asynchronous algorithms)" };
   Gaudi::Property<bool>                     m_checkDeps{ this, "CheckDependencies", false,
-                                     "Runtime check of Algorithm Input Data Dependencies" };
+                                                         "Runtime check of Algorithm Input Data Dependencies" };
   Gaudi::Property<bool>                     m_checkOutput{ this, "CheckOutputUsage", false,
-                                       "Runtime check of Algorithm Output Data usage" };
+                                                           "Runtime check of Algorithm Output Data usage" };
   Gaudi::Property<std::vector<std::string>> m_checkOutputIgnoreList{
       this,
       "CheckOutputUsageIgnoreList",

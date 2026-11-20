@@ -297,7 +297,7 @@ StatusCode ToolSvc::finalize() {
   // Therefore, the check on non-finalised tools should happen *after* the deletion
   // of the finalized tools.
   ON_DEBUG debug() << "Deleting " << finalizedTools.size() << " finalized tools" << endmsg;
-  auto     maxLoop = totalRefCount( finalizedTools ) + 1;
+  auto maxLoop = totalRefCount( finalizedTools ) + 1;
   while ( --maxLoop > 0 && !finalizedTools.empty() ) {
     IAlgTool* pTool = finalizedTools.front();
     finalizedTools.pop_front();

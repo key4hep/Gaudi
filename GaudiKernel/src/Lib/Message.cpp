@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -326,7 +326,7 @@ void Message::sizeField( const std::string& text, bool middle ) const {
         newText.append( text, 0, frontlength );
         newText.append( 3, '.' );
         newText.append( text, iTrunc );
-      }      // else if middle
+      } // else if middle
       else { // truncate text at the end
         newText = text.substr( 0, m_width );
         for ( int i = 0, j = newText.length() - 1; i < 3 && j >= 0; ++i, --j ) newText[j] = '.';

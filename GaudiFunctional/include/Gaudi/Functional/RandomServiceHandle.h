@@ -243,7 +243,7 @@ namespace Gaudi::Functional::Random {
           , m_argument{ std::invoke( std::forward<Factory>( factory ), m_lease.get() ) } {}
       Argument( Argument const& )            = delete;
       Argument& operator=( Argument const& ) = delete;
-      operator T const&() const noexcept { return m_argument; }
+                operator T const&() const noexcept { return m_argument; }
     };
   } // namespace detail
 
@@ -471,9 +471,7 @@ namespace Gaudi::Functional::Random {
       // its parameter copy, so no intermediate Distribution clone is needed.
       result.make = [properties]( IRndmGenSvc* service ) -> Rndm::Numbers {
         return std::apply(
-            [service]( auto const*... property ) {
-              return Rndm::Numbers{ service, D{ property->value()... } };
-            },
+            [service]( auto const*... property ) { return Rndm::Numbers{ service, D{ property->value()... } }; },
             properties );
       };
       return result;

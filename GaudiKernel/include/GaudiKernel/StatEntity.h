@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -24,8 +24,8 @@ class StatEntity : public Gaudi::Accumulators::PrintableCounter,
 public:
   inline static const std::string typeString{ "statentity" };
   using AccParent         = Gaudi::Accumulators::AccumulatorSet<double, Gaudi::Accumulators::atomicity::full, double,
-                                                        Gaudi::Accumulators::StatAccumulator,
-                                                        Gaudi::Accumulators::BinomialAccumulator>;
+                                                                Gaudi::Accumulators::StatAccumulator,
+                                                                Gaudi::Accumulators::BinomialAccumulator>;
   using BinomialAccParent = Gaudi::Accumulators::BinomialAccumulator<Gaudi::Accumulators::atomicity::full, double>;
   using Gaudi::Accumulators::StatAccumulator<Gaudi::Accumulators::atomicity::full, double>::nEntries;
   using AccParent::reset;

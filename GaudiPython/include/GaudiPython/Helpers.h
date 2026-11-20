@@ -78,22 +78,11 @@ namespace GaudiPython {
         size = 0;
       }
 #  endif
-      Py_buffer bufinfo = {
-        ptr,
-        NULL,
-        size,
-        1,
-        0,
-        1,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+      Py_buffer bufinfo = { ptr,      NULL, size, 1, 0, 1, NULL, NULL, NULL, NULL,
 #  if PY_VERSION_HEX < 0x03030000
-        { 0, 0 },
+                            { 0, 0 },
 #  endif
-        NULL
-      };
+                            NULL };
       return PyMemoryView_FromBuffer( &bufinfo );
     }
 #endif
@@ -237,8 +226,8 @@ namespace GaudiPython {
       meth.sq_item   = (intargfunc)&Array_item<T>;
       meth.sq_length = (inquiry)&Array_length<T>;
 #else
-      meth.sq_item    = (ssizeargfunc)&Array_item<T>;
-      meth.sq_length  = (lenfunc)&Array_length<T>;
+      meth.sq_item   = (ssizeargfunc)&Array_item<T>;
+      meth.sq_length = (lenfunc)&Array_length<T>;
 #endif
       type.tp_as_sequence = &meth;
       PyObject* buf       = PyBuffer_FromReadWriteMemory( ptr, size * sizeof( T ) );

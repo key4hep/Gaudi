@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -86,7 +86,7 @@ namespace {
     /// destructor: restore the property
     ~Disabler() {
       if ( m_enable ) { /* no action here! */
-      }                 // no action here
+      } // no action here
       else if ( code().isSuccess() && m_old.value() != m_enable ) {
         m_code = Gaudi::Utils::setProperty( m_svc.get(), s_NAME, m_old );
       }

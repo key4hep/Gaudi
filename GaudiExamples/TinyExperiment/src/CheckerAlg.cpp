@@ -56,7 +56,7 @@ namespace Gaudi::Example::TinyExperiment {
   private:
     bool almostEqual( float a, float b ) const { return std::abs( a - b ) <= m_maxDeltaTheta; }
 
-    Gaudi::Property<float>                 m_maxDeltaTheta{ this, "DeltaThetaMax", 0.001,
+    Gaudi::Property<float> m_maxDeltaTheta{ this, "DeltaThetaMax", 0.001,
                                             "(Relative) maximum delta theta to consider 2 tracks as identical" };
     mutable Gaudi::Accumulators::Counter<> n_foundTracks{ this, "Number of Tracks properly reconstructed" };
     mutable Gaudi::Accumulators::Counter<> n_ghostTracks{ this, "Number of ghost Tracks" };

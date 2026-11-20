@@ -270,8 +270,8 @@ namespace Gaudi::TestSuite {
     std::vector<int>
     operator()( const Gaudi::Functional::vector_of_const_<std::vector<int>*>& intVectors ) const override {
       // Create a vector and pre-allocate enough space for the number of integers we have
-      auto             nelements = std::accumulate( intVectors.begin(), intVectors.end(), 0,
-                                                    []( const auto a, const auto b ) { return a + ( b ? b->size() : 0 ); } );
+      auto nelements = std::accumulate( intVectors.begin(), intVectors.end(), 0,
+                                        []( const auto a, const auto b ) { return a + ( b ? b->size() : 0 ); } );
       std::vector<int> out;
       out.reserve( nelements );
       // Concatenate the input vectors to form the output
@@ -570,7 +570,7 @@ namespace Gaudi::TestSuite {
   struct RangeProducer : Gaudi::Functional::Producer<MyDataRange()> {
 
     RangeProducer( const std::string& name, ISvcLocator* pSvcLocator )
-        : Producer( name, pSvcLocator, { "TrackLocation", "" } ){};
+        : Producer( name, pSvcLocator, { "TrackLocation", "" } ) {};
 
     MyDataRange operator()() const override { return {}; }
   };
@@ -616,7 +616,7 @@ namespace Gaudi::TestSuite {
     Foo& operator=( Foo&& )      = delete;
     Foo( const Foo& )            = delete;
     Foo& operator=( const Foo& ) = delete;
-    ~Foo(){};
+    ~Foo() {};
   };
 
   struct ShrdPtrProducer final : Gaudi::Functional::Producer<std::shared_ptr<Foo>(), BaseClass_t> {

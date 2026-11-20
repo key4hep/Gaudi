@@ -37,8 +37,7 @@ StatusCode ReEntAlg::execute( const EventContext& ctx ) const {
   // Increment concurrent executions and update max if needed
   int val = ++m_concurrentExecs;
   int max = m_maxConcurrency.load();
-  while ( val > max && !m_maxConcurrency.compare_exchange_weak( max, val ) )
-    ;
+  while ( val > max && !m_maxConcurrency.compare_exchange_weak( max, val ) );
 
   // wait a little bit to make sure the printouts are in a stable order
   std::this_thread::sleep_for( std::chrono::milliseconds( 50 * ctx.slot() ) );

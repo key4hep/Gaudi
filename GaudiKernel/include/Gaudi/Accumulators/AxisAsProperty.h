@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -57,9 +57,9 @@ namespace Gaudi {
         begin = enc::char_( '[' )[qi::_val = ']'] | enc::char_( '(' )[qi::_val = ')'];
         end   = enc::char_( qi::_r1 );
         core  = qi::int_[storeNbins( qi::_val, qi::_1 )] >> "," >> qi::double_[storeMinValue( qi::_val, qi::_1 )] >>
-               "," >> qi::double_[storeMaxValue( qi::_val, qi::_1 )] >>
-               -( "," >> title[storeTitle( qi::_val, qi::_1 )] );
-        axis = begin[qi::_a = qi::_1] >> core[qi::_val = qi::_1] >> end( qi::_a );
+                "," >> qi::double_[storeMaxValue( qi::_val, qi::_1 )] >>
+                -( "," >> title[storeTitle( qi::_val, qi::_1 )] );
+        axis  = begin[qi::_a = qi::_1] >> core[qi::_val = qi::_1] >> end( qi::_a );
       }
       qi::rule<Iterator, Axis(), qi::locals<char>, Skipper> axis;
       qi::rule<Iterator, Axis(), Skipper>                   core;

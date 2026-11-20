@@ -47,7 +47,7 @@ namespace Gaudi::TestSuite::Conditions {
     const DataObjIDColl& conditionIDs() const override { return m_condData; }
 
     /// dump the condition store
-    void dump( std::ostream& ) const override{};
+    void dump( std::ostream& ) const override {};
 
     /// retrieve all valid ranges for one Object ID
     StatusCode validRanges( std::vector<EventIDRange>&, const DataObjID& ) const override {

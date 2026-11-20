@@ -569,7 +569,7 @@ namespace Gaudi {
         //
       };
     } // namespace Histos
-  }   // namespace Utils
+  } // namespace Utils
 } // end of namespace Gaudi
 // ============================================================================
 // The END

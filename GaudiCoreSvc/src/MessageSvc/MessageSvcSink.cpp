@@ -176,8 +176,8 @@ namespace {
       using boost::algorithm::icontains;
       bool isBinomial = icontains( id, "eff" ) || icontains( id, "acc" ) || icontains( id, "filt" ) ||
                         icontains( id, "fltr" ) || icontains( id, "pass" );
-      auto nj    = j;
-      nj["type"] = isBinomial ? "counter:BinomialCounter" : "counter:StatCounter";
+      auto nj         = j;
+      nj["type"]      = isBinomial ? "counter:BinomialCounter" : "counter:StatCounter";
       return printCounter( log, id, nj );
     }
     // binomial counters are slightly different ('*' character)

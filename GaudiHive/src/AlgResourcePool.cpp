@@ -478,8 +478,8 @@ void AlgResourcePool::dumpInstanceMisses() const {
 
   out << std::right << std::setfill( ' ' );
   for ( const auto& p : sortedAlgInstanceMisses ) {
-    out << std::setw( indnt + 7 ) << std::to_string( p.first ) + " "
-        << "  " << p.second << " (" << m_n_of_allowed_instances.at( hash_function( p.second ) ) << ")\n";
+    out << std::setw( indnt + 7 ) << std::to_string( p.first ) + " " << "  " << p.second << " ("
+        << m_n_of_allowed_instances.at( hash_function( p.second ) ) << ")\n";
   }
 
   info() << out.str() << endmsg;

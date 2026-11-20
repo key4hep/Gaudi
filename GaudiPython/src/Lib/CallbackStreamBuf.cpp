@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -45,8 +45,7 @@ GaudiPython::CallbackStreamBuf::CallbackStreamBuf( PyObject* self ) : m_self( se
 int GaudiPython::CallbackStreamBuf::sync() {
   size_t length;
   char*  x;
-  for ( length = 0, x = pbase(); x < epptr(); ++x, ++length )
-    ;
+  for ( length = 0, x = pbase(); x < epptr(); ++x, ++length );
   // getting in a null terminated buffer the characters
   memcpy( m_callbackBuff.data(), pbase(), std::min( length, m_callbackBuff.size() ) );
   m_callbackBuff[std::min( length, m_callbackBuff.size() )] = '\0';

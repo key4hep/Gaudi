@@ -118,9 +118,9 @@ std::string ChronoEntity::format( const double total, const double minimal, cons
 
   auto stats = [&]() -> std::string {
     if ( number > 1 ) {
-      auto             i         = find_if( begin( tbl ), prev( end( tbl ) ),
-                                            [&]( const auto& i ) { return total < std::get<0>( i ) * std::get<1>( i ); } );
-      auto             unit      = std::get<1>( *i );
+      auto             i    = find_if( begin( tbl ), prev( end( tbl ) ),
+                                       [&]( const auto& i ) { return total < std::get<0>( i ) * std::get<1>( i ); } );
+      auto             unit = std::get<1>( *i );
       std::string_view unit_name = std::get<2>( *i );
       return std::format( stat_fmt, unit_name, (double)( mean / unit ), (double)( rms / unit ),
                           (double)( minimal / unit ), (double)( maximal / unit ) );

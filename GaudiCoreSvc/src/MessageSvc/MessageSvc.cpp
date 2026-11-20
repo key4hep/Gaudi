@@ -320,7 +320,7 @@ void MessageSvc::i_reportMessage( const Message& msg, int outputLevel ) {
       if ( nmsg == m_msgLimit[key] ) {
         std::string txt = levelNames[key] + " message limit (" + std::to_string( m_msgLimit[key].value() ) +
                           ") reached for " + msg.getSource() + ". Suppressing further output.";
-        cmsg = new Message( msg.getSource(), MSG::WARNING, std::move( txt ) );
+        cmsg            = new Message( msg.getSource(), MSG::WARNING, std::move( txt ) );
         cmsg->setFormat( msg.getFormat() );
       }
     }

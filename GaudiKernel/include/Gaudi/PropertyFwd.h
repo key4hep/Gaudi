@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2019 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "COPYING".                                            *
@@ -22,7 +22,7 @@ namespace Gaudi {
       struct NullVerifier;
       struct UpdateHandler;
     } // namespace Property
-  }   // namespace Details
+  } // namespace Details
   template <class TYPE, class VERIFIER, class HANDLERS>
   class Property;
 } // namespace Gaudi
