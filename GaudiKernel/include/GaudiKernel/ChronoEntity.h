@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -35,6 +35,10 @@ public:
   IChronoSvc::ChronoStatus start();
   /// stop the chrono
   IChronoSvc::ChronoStatus stop();
+  /// pause a running chrono; the time until resume() is excluded from the current measurement
+  void suspend();
+  /// resume a chrono paused with suspend()
+  void resume();
   /// return the last delta-time of type "type"
   IChronoSvc::ChronoTime delta( IChronoSvc::ChronoType type ) const;
   /// return the status of chrono
@@ -150,6 +154,10 @@ protected:
   System::ProcessTime m_delta;
   /// start stamp for current measurement of process times
   System::ProcessTime m_start;
+  /// time accumulated in the segments of the current measurement closed by suspend()
+  System::ProcessTime m_accumulated;
+  /// true between suspend() and resume()
+  bool m_suspended = false;
   /// the actual storage of "user" time
   StatEntity m_user; // the actual storage of "user" time
   /// the actual storage of "kernel" time
