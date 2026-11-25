@@ -507,6 +507,19 @@ cmake-install:108c:x86_64-el9-gcc15-opt:
   artifacts: {}
   cache: {}
 
+# Build the projects of GaudiExamples/toyexp one by one on top of an installed
+# Gaudi (built without the examples) and run their tests
+toyexp-stack:108c:x86_64-el9-gcc15-opt:
+  <<: *template_build
+  image: gitlab-registry.cern.ch/lhcb-docker/os-base/alma9-devel:latest
+  needs:
+    - job: "lcg:108c:x86_64-el9-gcc15-opt:no-examples"
+      artifacts: true
+  script:
+    - ci-utils/test-toyexp-stack $LCG_VERSION $platform
+  artifacts: {}
+  cache: {}
+
 cmake-downstream:108c:x86_64-el9-gcc15-opt:minimal:
   <<: *template_build
   image: gitlab-registry.cern.ch/lhcb-docker/os-base/alma9-devel:latest
