@@ -1,0 +1,36 @@
+#####################################################################################
+# (c) Copyright 2024-2026 CERN for the benefit of the LHCb and ATLAS collaborations #
+#                                                                                   #
+# This software is distributed under the terms of the Apache version 2 licence,     #
+# copied verbatim in the file "LICENSE".                                            #
+#                                                                                   #
+# In applying this licence, CERN does not waive the privileges and immunities       #
+# granted to it by virtue of its status as an Intergovernmental Organization        #
+# or submit itself to any jurisdiction.                                             #
+#####################################################################################
+cmake_minimum_required(VERSION 3.19)
+
+project(toyexp_ana
+    VERSION 0.1.0
+    DESCRIPTION "Toy Example Experiment - analysis application"
+    LANGUAGES CXX
+)
+
+if(NOT TARGET Gaudi::GaudiKernel)
+    find_package(Gaudi REQUIRED)
+endif()
+if(NOT TARGET toyexp_core::toyexp_em)
+    find_package(toyexp_core REQUIRED)
+endif()
+
+include(CTest)
+
+gaudi_add_module(toyexp_ana_components
+    SOURCES
+        src/track_counter.cpp
+    LINK
+        Gaudi::Functional
+        toyexp_core::toyexp_em
+)
+
+gaudi_add_pytest(tests/pytest)

@@ -1,0 +1,24 @@
+<!--
+    (c) Copyright 2024-2026 CERN for the benefit of the LHCb and ATLAS collaborations
+
+    This software is distributed under the terms of the Apache version 2 licence,
+    copied verbatim in the file "LICENSE".
+
+    In applying this licence, CERN does not waive the privileges and immunities
+    granted to it by virtue of its status as an Intergovernmental Organization
+    or submit itself to any jurisdiction.
+-->
+<!-- Selection of the classes to include in the dictionary. Containers (like
+         std::vector<...>) must be listed explicitly, to be able to store them. -->
+<lcgdict>
+    <class name="toyexp::mc::event"/>
+    <class name="toyexp::mc::gen_header"/>
+    <class name="toyexp::mc::hit"/>
+    <class name="toyexp::mc::particle"/>
+    <class name="toyexp::mc::vertex"/>
+    <class name="toyexp::raw::digit"/>
+    <class name="toyexp::reco::track"/>
+    <class name="std::vector<toyexp::mc::hit>"/>
+    <class name="std::vector<toyexp::raw::digit>"/>
+    <class name="std::vector<toyexp::reco::track>"/>
+</lcgdict>

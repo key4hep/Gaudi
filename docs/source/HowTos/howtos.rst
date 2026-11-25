@@ -6,3 +6,4 @@ Gaudi HowTos
    :caption: HowTos
 
    building
+   experiment_example
