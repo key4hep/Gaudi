@@ -62,6 +62,12 @@ namespace Gaudi::NTuple {
 
     StatusCode execute( const EventContext& ctx ) const override {
       std::scoped_lock lock( m_mutex );
+      // reading past the end of the tree would crash inside the generated reading code
+      if ( static_cast<Long64_t>( ctx.evt() ) >= m_tree->GetEntries() ) {
+        throw GaudiException( std::format( "event {} out of range: the TTree '{}' has only {} entries", ctx.evt(),
+                                           m_ntupleTname.value(), m_tree->GetEntries() ),
+                              name(), StatusCode::FAILURE );
+      }
       m_tree->GetEntry( ctx.evt() );
       for ( auto& [address, helper] : m_branchReadHelpers ) {
         eventSvc()
