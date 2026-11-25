@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 2023-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 2023-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -14,6 +14,7 @@
 #include <GaudiKernel/SmartIF.h>
 #include <chrono>
 #include <format>
+#include <mutex>
 #include <string>
 #include <type_traits>
 #include <unordered_map>
@@ -31,6 +32,7 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
       if ( m_incSvc ) {
         m_incSvc->addListener( this, IncidentType::BeginEvent );
         m_incSvc->addListener( this, IncidentType::EndEvent );
+        auto lock = std::scoped_lock{ m_mutex };
         ++m_currentDepth;
       } else {
         debug() << "no IncidentSvc, I cannot measure overall event processing time" << endmsg;
@@ -39,6 +41,7 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
   }
 
   void before( std::string const& evt, std::string const& alg, EventContext const& ) override {
+    auto lock = std::scoped_lock{ m_mutex };
     if ( evt == Gaudi::IAuditor::Initialize ) {
       stats( alg ); // this implicitly adds the algorithm to the list of known ones
       ++m_currentDepth;
@@ -48,6 +51,7 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
   }
 
   void after( std::string const& evt, std::string const& alg, EventContext const&, const StatusCode& ) override {
+    auto lock = std::scoped_lock{ m_mutex };
     if ( evt == Gaudi::IAuditor::Initialize ) {
       --m_currentDepth;
     } else if ( evt == Gaudi::IAuditor::Execute ) {
@@ -56,6 +60,7 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
   }
 
   void handle( const Incident& i ) override {
+    auto lock = std::scoped_lock{ m_mutex };
     if ( IncidentType::BeginEvent == i.type() ) {
       m_eventLoopStats.start();
     } else if ( IncidentType::EndEvent == i.type() ) {
@@ -69,22 +74,25 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
     info() << "-------------------------------------------------------------------" << endmsg;
     info() << "Algorithm                      | exec (ms) |   count   | total (s)" << endmsg;
     info() << "-------------------------------------------------------------------" << endmsg;
-    if ( m_incSvc ) {
-      const auto count      = m_eventLoopStats.count;
-      const auto total_time = m_eventLoopStats.total_time;
-      info() << std::format( "{:<30.30} | {:9.4} | {:9} | {:9.4}", "EVENT LOOP",
-                             count ? ms( total_time ).count() / count : 0.f, count, s( total_time ).count() )
-             << endmsg;
-    }
-    std::vector<std::pair<std::string, std::size_t>> offsets{ begin( m_offsets ), end( m_offsets ) };
-    std::sort( begin( offsets ), end( offsets ), []( auto& a, auto& b ) { return a.second < b.second; } );
-    for ( const auto& [name, offset] : offsets ) {
-      std::string indented_name = std::string( m_depths[offset], ' ' ) + name;
-      const auto  count         = m_stats[offset].count;
-      const auto  total_time    = m_stats[offset].total_time;
-      info() << std::format( "{:<30.30} | {:9.4} | {:9} | {:9.4}", indented_name,
-                             count ? ms( total_time ).count() / count : 0.f, count, s( total_time ).count() )
-             << endmsg;
+    {
+      auto lock = std::scoped_lock{ m_mutex };
+      if ( m_incSvc ) {
+        const auto count      = m_eventLoopStats.count;
+        const auto total_time = m_eventLoopStats.total_time;
+        info() << std::format( "{:<30.30} | {:9.4} | {:9} | {:9.4}", "EVENT LOOP",
+                               count ? ms( total_time ).count() / count : 0.f, count, s( total_time ).count() )
+               << endmsg;
+      }
+      std::vector<std::pair<std::string, std::size_t>> offsets{ begin( m_offsets ), end( m_offsets ) };
+      std::sort( begin( offsets ), end( offsets ), []( auto& a, auto& b ) { return a.second < b.second; } );
+      for ( const auto& [name, offset] : offsets ) {
+        std::string indented_name = std::string( m_depths[offset], ' ' ) + name;
+        const auto  count         = m_stats[offset].count;
+        const auto  total_time    = m_stats[offset].total_time;
+        info() << std::format( "{:<30.30} | {:9.4} | {:9} | {:9.4}", indented_name,
+                               count ? ms( total_time ).count() / count : 0.f, count, s( total_time ).count() )
+               << endmsg;
+      }
     }
     info() << "-------------------------------------------------------------------" << endmsg;
 
@@ -124,6 +132,7 @@ struct AlgTimingAuditor final : extends<Gaudi::Auditor, IIncidentListener> {
 
   SmartIF<IIncidentSvc> m_incSvc;
 
+  std::mutex                                   m_mutex;
   std::unordered_map<std::string, std::size_t> m_offsets;
   std::vector<std::uint16_t>                   m_depths;
   std::vector<stats_t>                         m_stats;
