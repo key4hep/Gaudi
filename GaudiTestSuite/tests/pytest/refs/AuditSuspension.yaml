@@ -55,7 +55,15 @@ stdout: |-
   Auditor               INFO Auditing before of Finalize for DoubleSleepAlg
   Auditor               INFO Auditing after of Finalize for DoubleSleepAlg
   Auditor               INFO Auditing after of Finalize for Sleepers
-  TimelineSvc           INFO Outputting timeline with 10 entries to file myAsyncTimeline.csv
+  TIMER                 INFO ----------------------------------------------------------------------------------------------------|
+  TIMER                 INFO Algorithm                      | exec (ms) |   count   | total (s) | active (ms) | active total (s)
+  TIMER                 INFO ----------------------------------------------------------------------------------------------------|
+  TIMER                 INFO EVENT LOOP                     | 0 | 0 | 0 | -           | -
+  TIMER                 INFO  Sleepers                      | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO   SingleSleepAlg               | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO   DoubleSleepAlg               | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO ----------------------------------------------------------------------------------------------------
+  ChronoStatSvc.f...    INFO  Service finalized successfully
   ApplicationMgr        INFO Application Manager Finalized successfully
   ApplicationMgr        INFO Application Manager Terminated successfully
 histos: {}
