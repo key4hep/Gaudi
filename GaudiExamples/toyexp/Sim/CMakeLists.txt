@@ -19,7 +19,7 @@ project(toyexp_sim
 # Usually we get Gaudi as a dependency via `find_package(Gaudi)`,
 # but this example code might be built as part of the Gaudi project,
 # so we check if the targets we need are already defined before trying
-# a lookup.
+# a lookup. The same applies to the toyexp_core project.
 if(NOT TARGET Gaudi::GaudiKernel)
     find_package(Gaudi REQUIRED)
 endif()

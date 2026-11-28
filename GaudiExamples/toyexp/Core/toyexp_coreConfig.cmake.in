@@ -8,6 +8,14 @@
 # granted to it by virtue of its status as an Intergovernmental Organization        #
 # or submit itself to any jurisdiction.                                             #
 #####################################################################################
+# CMake package configuration file of toyexp_core.
+#
+# It is what makes `find_package(toyexp_core)` work in the projects that
+# depend on this one (Sim, Reco, Ana): it looks for the dependencies of this
+# project, imports the exported targets (`toyexp_core::...`) and, as a
+# convenience for the tests, adds the installed libraries and headers to the
+# runtime environment. It is generated from this template by
+# `configure_package_config_file` in the CMakeLists.txt of this project.
 @PACKAGE_INIT@
 
 include(CMakeFindDependencyMacro)

@@ -91,6 +91,8 @@ def gen_elastic(nevt, threads=4, slots=4):
     )
 
     # we have to return all objects we configured
+    # FIXME: all configurables must be returned with plain GaudiConfig2,
+    # to be rewritten with a high level configuration (gaudi/Gaudi#434)
     return [app, whiteboard, scheduler, event_loop, files] + algorithms
 
 

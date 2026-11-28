@@ -52,6 +52,8 @@ def ana_tracks(nevt, threads=4, slots=4, input_file="reco_output.root"):
         EventLoop=event_loop,
         ExtSvc=[whiteboard, sink],
     )
+    # FIXME: all configurables must be returned with plain GaudiConfig2,
+    # to be rewritten with a high level configuration (gaudi/Gaudi#434)
     return [app, whiteboard, scheduler, event_loop, files, sink, reader, counter]
 
 

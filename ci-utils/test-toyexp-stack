@@ -22,12 +22,11 @@ if [ ! -e install_dirs.sh -o ! -e Gaudi-*.tar.zst ] ; then
     exit 1
 fi
 
-if [ ! -d $PWD/lcg-toolchains ] ; then
-    # Get LHCb toolchain helpers
-    git clone https://gitlab.cern.ch/lhcb-core/lcg-toolchains.git
-fi
+# Dependencies (compiler, ROOT, ...) from an LCG view
+. /cvmfs/sft.cern.ch/lcg/views/LCG_${LCG_VERSION}/${platform}/setup.sh
+export CONFIGURABLE_DB_IGNORE="/cvmfs/sft.cern.ch/lcg/views/LCG_${LCG_VERSION}/${platform}/lib/Gaudi.confdb,/cvmfs/sft.cern.ch/lcg/views/LCG_${LCG_VERSION}/${platform}/lib/Gaudi.confdb2"
 
-# Gaudi, as installed by a build without examples
+# Gaudi, as installed by the build on the LCG view (examples are not installed)
 source install_dirs.sh
 filename=$(ls Gaudi-*.tar.zst)
 tar xf $filename
@@ -52,7 +51,6 @@ for project in Core Sim Reco Ana ; do
     echo "=== toyexp/$project"
     build_dir=$PWD/build-toyexp-$project
     cmake -S GaudiExamples/toyexp/$project -B $build_dir -Wno-dev \
-        -DCMAKE_TOOLCHAIN_FILE=$PWD/lcg-toolchains/LCG_${LCG_VERSION}/${platform}.cmake \
         -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=$STACK_PREFIX
     cmake --build $build_dir
     ctest --test-dir $build_dir --output-on-failure --no-tests=ignore
