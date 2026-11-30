@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -21,10 +21,8 @@
     @author Pere Mato
 */
 class ISvcManager;
-class ServiceManager;
 
 class GAUDI_API IService : virtual public extend_interfaces<INamedInterface, IStateful> {
-  friend class ServiceManager;
 
 public:
   /// InterfaceID
@@ -43,6 +41,5 @@ public:
   /// Re-start the Service
   virtual StatusCode sysRestart() = 0;
 
-protected:
   virtual void setServiceManager( ISvcManager* ) = 0;
 };
