@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -73,18 +73,28 @@ StatusCode AlgContextAuditor::finalize() {
 }
 
 void AlgContextAuditor::before( std::string const& event, std::string const& caller, EventContext const& context ) {
-  if ( m_svc && ( event == Gaudi::IAuditor::Initialize || event == Gaudi::IAuditor::Execute ||
-                  event == Gaudi::IAuditor::Finalize ) ) {
-    SmartIF<IAlgorithm>& alg = m_algMgr->algorithm( caller, false );
-    if ( alg ) m_svc->setCurrentAlg( alg, context ).ignore();
+  if ( m_svc ) {
+    if ( event == Gaudi::IAuditor::Initialize || event == Gaudi::IAuditor::Execute ||
+         event == Gaudi::IAuditor::Finalize ) {
+      SmartIF<IAlgorithm>& alg = m_algMgr->algorithm( caller, false );
+      if ( alg ) m_svc->setCurrentAlg( alg, context ).ignore();
+    } else if ( event == Gaudi::IAuditor::Suspension ) {
+      SmartIF<IAlgorithm>& alg = m_algMgr->algorithm( caller, false );
+      if ( alg ) m_svc->unSetCurrentAlg( alg, context ).ignore();
+    }
   }
 }
 
 void AlgContextAuditor::after( std::string const& event, std::string const& caller, EventContext const& context,
                                StatusCode const& ) {
-  if ( m_svc && ( event == Gaudi::IAuditor::Initialize || event == Gaudi::IAuditor::Execute ||
-                  event == Gaudi::IAuditor::Finalize ) ) {
-    SmartIF<IAlgorithm>& alg = m_algMgr->algorithm( caller, false );
-    if ( alg ) m_svc->unSetCurrentAlg( alg, context ).ignore();
+  if ( m_svc ) {
+    if ( event == Gaudi::IAuditor::Initialize || event == Gaudi::IAuditor::Execute ||
+         event == Gaudi::IAuditor::Finalize ) {
+      SmartIF<IAlgorithm>& alg = m_algMgr->algorithm( caller, false );
+      if ( alg ) m_svc->unSetCurrentAlg( alg, context ).ignore();
+    } else if ( event == Gaudi::IAuditor::Suspension ) {
+      SmartIF<IAlgorithm>& alg = m_algMgr->algorithm( caller, false );
+      if ( alg ) m_svc->setCurrentAlg( alg, context ).ignore();
+    }
   }
 }

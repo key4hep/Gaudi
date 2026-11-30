@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -38,11 +38,25 @@ IChronoSvc::ChronoStatus ChronoEntity::start() {
   // following lines could be platform dependent!
   //
   // Store in object the measured times
-  m_start = System::getProcessTime();
+  m_start       = System::getProcessTime();
+  m_accumulated = {};
+  m_suspended   = false;
 
   m_status = IChronoSvc::RUNNING;
 
   return m_status;
+}
+// ============================================================================
+void ChronoEntity::suspend() {
+  if ( IChronoSvc::RUNNING != m_status || m_suspended ) { return; }
+  m_accumulated += System::getProcessTime() - m_start;
+  m_suspended = true;
+}
+// ============================================================================
+void ChronoEntity::resume() {
+  if ( IChronoSvc::RUNNING != m_status || !m_suspended ) { return; }
+  m_start     = System::getProcessTime();
+  m_suspended = false;
 }
 // ============================================================================
 // stop the chrono
@@ -51,7 +65,10 @@ IChronoSvc::ChronoStatus ChronoEntity::stop() {
   if ( IChronoSvc::RUNNING != m_status ) { return m_status; }
 
   // following lines could be platform dependent!
-  m_delta = System::getProcessTime() - m_start;
+  m_delta = m_accumulated;
+  if ( !m_suspended ) { m_delta += System::getProcessTime() - m_start; }
+  m_accumulated = {};
+  m_suspended   = false;
 
   // update the counters:
 

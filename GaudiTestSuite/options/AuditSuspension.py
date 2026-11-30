@@ -10,8 +10,9 @@
 #####################################################################################
 
 from Configurables import Gaudi__TestSuite__AsyncSleeperAlg as AsyncSleeperAlg
-from Configurables import TimelineSvc
 from Configurables import Gaudi__Sequencer as Sequencer
+from Configurables import ChronoAuditor, ChronoStatSvc
+from Configurables import AlgTimingAuditor
 from Configurables import (
     AvalancheSchedulerSvc,
     HiveSlimEventLoopMgr,
@@ -21,7 +22,7 @@ from Configurables import GaudiTestSuite__LoggingAuditor as LoggingAuditor
 from Configurables import AuditorSvc
 from Gaudi.Configuration import *
 
-
+# AlgTimingAuditor and ChronoAuditor are limited to single concurrent event slot
 threads = 2
 offloadThreads = 2
 evtslots = 1
@@ -64,8 +65,13 @@ app.HistogramPersistency = "NONE"
 app.EventLoop = slimeventloopmgr
 app.ExtSvc = [whiteboard]
 app.AuditAlgorithms = True
-# - Activate timeline service
-TimelineSvc(RecordTimeline=True, DumpTimeline=True, TimelineFile="myAsyncTimeline.csv")
 # - Activate auditor service
 auditor = LoggingAuditor("Auditor")
-AuditorSvc(Auditors=[auditor])
+AuditorSvc(Auditors=[auditor, ChronoAuditor(), AlgTimingAuditor("TIMER")])
+ChronoStatSvc(
+    ChronoPrintOutTable=False,
+    PrintUserTime=False,
+    PrintSystemTime=False,
+    PrintEllapsedTime=False,
+    AsciiStatsOutputFile="chrono-stats.ini",
+)

@@ -97,34 +97,34 @@ stdout: |-
   ToolSvc               INFO Removing all tools created by ToolSvc
   *****Chrono*****      INFO  The Final CPU consumption ( Chrono ) Table (ordered)
   ChronoStatSvc.f...    INFO  Service finalized successfully
-  TIMER                 INFO -------------------------------------------------------------------
-  TIMER                 INFO Algorithm                      | exec (ms) |   count   | total (s)
-  TIMER                 INFO -------------------------------------------------------------------
-  TIMER                 INFO seq_10                         | 0 | 0 | 0
-  TIMER                 INFO  seq_8                         | 0 | 0 | 0
-  TIMER                 INFO   seq_6                        | 0 | 0 | 0
-  TIMER                 INFO    seq_0                       | 0 | 0 | 0
-  TIMER                 INFO     ParentAlg                  | 0 | 0 | 0
-  TIMER                 INFO      SubAlg1                   | 0 | 0 | 0
-  TIMER                 INFO      SubAlg2                   | 0 | 0 | 0
-  TIMER                 INFO     StopperAlg                 | 0 | 0 | 0
-  TIMER                 INFO    seq_5                       | 0 | 0 | 0
-  TIMER                 INFO     seq_2                      | 0 | 0 | 0
-  TIMER                 INFO      seq_1                     | 0 | 0 | 0
-  TIMER                 INFO       Prescaler1               | 0 | 0 | 0
-  TIMER                 INFO       HelloWorld               | 0 | 0 | 0
-  TIMER                 INFO      Counter1                  | 0 | 0 | 0
-  TIMER                 INFO     seq_4                      | 0 | 0 | 0
-  TIMER                 INFO      seq_3                     | 0 | 0 | 0
-  TIMER                 INFO       Prescaler2               | 0 | 0 | 0
-  TIMER                 INFO      Counter2                  | 0 | 0 | 0
-  TIMER                 INFO   seq_7                        | 0 | 0 | 0
-  TIMER                 INFO    AND                         | 0 | 0 | 0
-  TIMER                 INFO    ANDCounter                  | 0 | 0 | 0
-  TIMER                 INFO  seq_9                         | 0 | 0 | 0
-  TIMER                 INFO   OR                           | 0 | 0 | 0
-  TIMER                 INFO   ORCounter                    | 0 | 0 | 0
-  TIMER                 INFO -------------------------------------------------------------------
+  TIMER                 INFO ----------------------------------------------------------------------------------------------------|
+  TIMER                 INFO Algorithm                      | exec (ms) |   count   | total (s) | active (ms) | active total (s)
+  TIMER                 INFO ----------------------------------------------------------------------------------------------------|
+  TIMER                 INFO seq_10                         | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO  seq_8                         | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO   seq_6                        | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO    seq_0                       | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO     ParentAlg                  | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO      SubAlg1                   | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO      SubAlg2                   | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO     StopperAlg                 | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO    seq_5                       | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO     seq_2                      | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO      seq_1                     | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO       Prescaler1               | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO       HelloWorld               | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO      Counter1                  | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO     seq_4                      | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO      seq_3                     | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO       Prescaler2               | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO      Counter2                  | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO   seq_7                        | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO    AND                         | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO    ANDCounter                  | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO  seq_9                         | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO   OR                           | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO   ORCounter                    | 0 | 0 | 0 | 0 | 0
+  TIMER                 INFO ----------------------------------------------------------------------------------------------------
   ApplicationMgr        INFO Application Manager Finalized successfully
   ApplicationMgr        INFO Application Manager Terminated successfully
 histos: {}
