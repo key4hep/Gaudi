@@ -65,6 +65,17 @@ if(GAUDI_USE_AIDA)
 endif()
 
 if(BUILD_TESTING)
+    gaudi_add_executable(test_EvtStoreSvc
+        SOURCES
+            src/DataSvc/EvtStoreSvc.cpp
+        LINK
+            Boost::headers
+            Catch2::Catch2WithMain
+            Gaudi::GaudiKernel
+        TEST
+    )
+    target_compile_definitions(test_EvtStoreSvc PRIVATE BUILD_UNIT_TESTS)
+
     gaudi_add_executable(test_AlgContextSvc
         SOURCES
             src/AlgContextSvc.cpp

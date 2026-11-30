@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -82,6 +82,9 @@ public:
    */
   virtual size_t getPartitionNumber( int eventnumber ) const = 0;
 
-  /// Get free slots number
+  /** Get the number of free slots at the time of the call.
+   *  This does not reserve a slot: another allocator may consume it before
+   *  the caller invokes allocateStore(), which can therefore still return npos.
+   */
   virtual size_t freeSlots() = 0;
 };
