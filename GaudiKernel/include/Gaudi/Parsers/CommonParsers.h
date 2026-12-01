@@ -13,12 +13,16 @@
 #include <GaudiKernel/HistoDef.h>
 #include <GaudiKernel/Map.h>
 #include <GaudiKernel/StatusCode.h>
+#include <algorithm>
+#include <concepts>
 #include <list>
 #include <map>
 #include <nlohmann/json_fwd.hpp>
 #include <set>
 #include <string>
+#include <type_traits>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #define PARSERS_DECL_FOR_SINGLE( Type ) GAUDI_API StatusCode parse( Type& result, std::string_view input );
@@ -437,6 +441,30 @@ namespace Gaudi {
         return StatusCode::FAILURE;
       }
       //
+      return StatusCode::SUCCESS;
+    }
+    namespace details {
+      template <typename E>
+      concept EnumWithEntries = std::is_enum_v<E> && requires( E e ) { enumEntries( e ); };
+    } // namespace details
+
+    template <template <typename...> typename Container, details::EnumWithEntries E>
+      requires requires( Container<std::string>& names, std::string_view input, Container<E>& values, const E& value ) {
+        { parse( names, input ) } -> std::same_as<StatusCode>;
+        values.insert( values.end(), value );
+      }
+    StatusCode parse( Container<E>& result, std::string_view input ) {
+      Container<std::string> names;
+      if ( parse( names, input ).isFailure() ) return StatusCode::FAILURE;
+      const auto&  entries = enumEntries( E{} );
+      Container<E> values;
+      for ( const auto& name : names ) {
+        // The string parser has already removed the job-option quotes.
+        const auto found = std::ranges::find( entries, name, []( const auto& entry ) { return entry.name; } );
+        if ( found == entries.end() ) return StatusCode::FAILURE;
+        values.insert( values.end(), found->value );
+      }
+      result = std::move( values );
       return StatusCode::SUCCESS;
     }
   } // namespace Parsers

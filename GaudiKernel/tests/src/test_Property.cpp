@@ -94,6 +94,25 @@ BOOST_AUTO_TEST_CASE( enum_property_accepts_only_selected_values ) {
   BOOST_CHECK( property.value() == AccessMode::Write );
 }
 
+BOOST_AUTO_TEST_CASE( enum_property_containers ) {
+  using Gaudi::Parsers::parse;
+
+  std::vector<AccessMode> modes{ AccessMode::Update };
+  BOOST_CHECK( parse( modes, "['Read', 'Unsupported']" ).isFailure() );
+  BOOST_CHECK( parse( modes, "[\"'Read'\"]" ).isFailure() );
+  BOOST_CHECK( ( modes == std::vector{ AccessMode::Update } ) );
+  BOOST_CHECK( parse( modes, "['Write', 'Read', 'Append']" ).isSuccess() );
+  BOOST_CHECK( ( modes == std::vector{ AccessMode::Write, AccessMode::Read, AccessMode::Write } ) );
+
+  std::set<AccessMode> unique{ AccessMode::Update };
+  BOOST_CHECK( parse( unique, "['Read', 'Unsupported']" ).isFailure() );
+  BOOST_CHECK( ( unique == std::set{ AccessMode::Update } ) );
+  BOOST_CHECK( parse( unique, "['Write', 'Read', 'Append']" ).isSuccess() );
+  BOOST_CHECK( ( unique == std::set{ AccessMode::Read, AccessMode::Write } ) );
+  BOOST_CHECK( parse( unique, "[]" ).isSuccess() );
+  BOOST_CHECK( unique.empty() );
+}
+
 BOOST_AUTO_TEST_CASE( value_props_constructors ) {
   {
     Gaudi::Property<std::string> p;
