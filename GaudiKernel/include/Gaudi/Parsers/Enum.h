@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <boost/preprocessor/seq/for_each.hpp>
+#include <boost/preprocessor/tuple/elem.hpp>
 #include <boost/preprocessor/variadic/to_seq.hpp>
 #include <cstddef>
 #include <iomanip>
@@ -23,6 +24,12 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <version>
+
+#if defined( __cpp_impl_reflection ) && defined( __cpp_lib_reflection )
+#  define GAUDI_USE_REFLECTIONS 1
+#  include <meta>
+#endif
 
 namespace Gaudi::Enum {
   template <typename E>
@@ -30,6 +37,20 @@ namespace Gaudi::Enum {
     E                value{};
     std::string_view name;
   };
+
+#ifdef GAUDI_USE_REFLECTIONS
+  namespace details {
+    template <typename E>
+    consteval auto reflectedEntries() {
+      std::array<Entry<E>, std::meta::enumerators_of( ^^E ).size()> entries{};
+      std::size_t                                                   index = 0;
+      for ( auto enumerator : std::meta::enumerators_of( ^^E ) ) {
+        entries[index++] = { std::meta::extract<E>( enumerator ), std::meta::identifier_of( enumerator ) };
+      }
+      return entries;
+    }
+  } // namespace details
+#endif
 
   /// Aliases are formatted using the first declared name for their value.
   template <typename E, std::size_t N>
@@ -75,9 +96,33 @@ namespace Gaudi::Enum {
 } // namespace Gaudi::Enum
 
 #define GAUDI_DETAIL_ENUM_DECLARE_ENTRY( Name, ... ) Name __VA_OPT__( = __VA_ARGS__ ),
-#define GAUDI_DETAIL_ENUM_METADATA_ENTRY( Name, ... ) ::Gaudi::Enum::Entry<Enum>{ Enum::Name, #Name },
 #define GAUDI_DETAIL_ENUM_DECLARE_EACH( R, Data, Entry ) GAUDI_DETAIL_ENUM_DECLARE_ENTRY Entry
-#define GAUDI_DETAIL_ENUM_METADATA_EACH( R, Data, Entry ) GAUDI_DETAIL_ENUM_METADATA_ENTRY Entry
+
+#define GAUDI_DETAIL_ENUM_ENTRY( Type, Name ) ::Gaudi::Enum::Entry<Type>{ Type::Name, #Name },
+#define GAUDI_DETAIL_ENUM_REGISTER_EACH( R, Type, Name ) GAUDI_DETAIL_ENUM_ENTRY( Type, Name )
+#define GAUDI_DETAIL_ENUM_METADATA_EACH( R, Type, Entry )                                                              \
+  GAUDI_DETAIL_ENUM_REGISTER_EACH( R, Type, BOOST_PP_TUPLE_ELEM( 0, Entry ) )
+#define GAUDI_DETAIL_ENUM_ENTRIES( Type, Each, ... )                                                                   \
+  std::array { BOOST_PP_SEQ_FOR_EACH( Each, Type, BOOST_PP_VARIADIC_TO_SEQ( __VA_ARGS__ ) ) }
+
+#define GAUDI_DETAIL_ENUM_REGISTER( Type, Entries )                                                                    \
+  inline constexpr auto Type##_enum_entries = Entries;                                                                 \
+  constexpr const auto& enumEntries( Type ) { return Type##_enum_entries; }                                            \
+  inline StatusCode     parse( Type& value, std::string_view name ) {                                                  \
+    return ::Gaudi::Enum::parse( value, name, Type##_enum_entries );                                               \
+  }                                                                                                                    \
+  inline std::string   toString( Type value ) { return ::Gaudi::Enum::toString( value, Type##_enum_entries ); }        \
+  inline std::ostream& toStream( Type value, std::ostream& os ) {                                                      \
+    return os << std::quoted( toString( value ), '\'' );                                                               \
+  }                                                                                                                    \
+  inline std::ostream& operator<<( std::ostream& os, Type value ) { return toStream( value, os ); }
+
+#ifdef GAUDI_USE_REFLECTIONS
+#  define GAUDI_DETAIL_ENUM_DECLARED_ENTRIES( Type, ... ) ::Gaudi::Enum::details::reflectedEntries<Type>()
+#else
+#  define GAUDI_DETAIL_ENUM_DECLARED_ENTRIES( Type, ... )                                                              \
+    GAUDI_DETAIL_ENUM_ENTRIES( Type, GAUDI_DETAIL_ENUM_METADATA_EACH, __VA_ARGS__ )
+#endif
 
 /**
  * Declare a scoped enum and its Gaudi property hooks in the enclosing namespace.
@@ -91,17 +136,16 @@ namespace Gaudi::Enum {
   enum class Type : UnderlyingType {                                                                                   \
     BOOST_PP_SEQ_FOR_EACH( GAUDI_DETAIL_ENUM_DECLARE_EACH, _, BOOST_PP_VARIADIC_TO_SEQ( __VA_ARGS__ ) )                \
   };                                                                                                                   \
-  inline constexpr auto Type##_enum_entries = [] {                                                                     \
-    using Enum = Type;                                                                                                 \
-    return std::array{                                                                                                 \
-        BOOST_PP_SEQ_FOR_EACH( GAUDI_DETAIL_ENUM_METADATA_EACH, _, BOOST_PP_VARIADIC_TO_SEQ( __VA_ARGS__ ) ) };        \
-  }();                                                                                                                 \
-  constexpr const auto& enumEntries( Type ) { return Type##_enum_entries; }                                            \
-  inline StatusCode     parse( Type& value, std::string_view name ) {                                                  \
-    return ::Gaudi::Enum::parse( value, name, Type##_enum_entries );                                               \
-  }                                                                                                                    \
-  inline std::string   toString( Type value ) { return ::Gaudi::Enum::toString( value, Type##_enum_entries ); }        \
-  inline std::ostream& toStream( Type value, std::ostream& os ) {                                                      \
-    return os << std::quoted( toString( value ), '\'' );                                                               \
-  }                                                                                                                    \
-  inline std::ostream& operator<<( std::ostream& os, Type value ) { return toStream( value, os ); }
+  GAUDI_DETAIL_ENUM_REGISTER( Type, GAUDI_DETAIL_ENUM_DECLARED_ENTRIES( Type, __VA_ARGS__ ) )
+
+/**
+ * Register selected names from an existing enum for Gaudi properties.
+ * Invoke in the enum's namespace, with an unqualified type name.
+ *
+ * @code
+ * enum class Mode { Read, Write, Internal };
+ * GAUDI_REGISTER_ENUM( Mode, Read, Write )
+ * @endcode
+ */
+#define GAUDI_REGISTER_ENUM( Type, ... )                                                                               \
+  GAUDI_DETAIL_ENUM_REGISTER( Type, GAUDI_DETAIL_ENUM_ENTRIES( Type, GAUDI_DETAIL_ENUM_REGISTER_EACH, __VA_ARGS__ ) )
