@@ -59,6 +59,19 @@ namespace Gaudi::Enum {
     throw std::invalid_argument{ "Unrecognized enum value " +
                                  std::to_string( static_cast<std::underlying_type_t<E>>( value ) ) };
   }
+
+  /// Stateless Gaudi property verifier for a subset of enum values.
+  template <auto First, decltype( First )... Rest>
+    requires std::is_enum_v<decltype( First )>
+  struct AllowedValues {
+    using E = decltype( First );
+
+    void operator()( E value ) const {
+      if ( value == First || ( ( value == Rest ) || ... ) ) return;
+      throw std::out_of_range{ "Enum value " + std::to_string( static_cast<std::underlying_type_t<E>>( value ) ) +
+                               " is not allowed for this property" };
+    }
+  };
 } // namespace Gaudi::Enum
 
 #define GAUDI_DETAIL_ENUM_DECLARE_ENTRY( Name, ... ) Name __VA_OPT__( = __VA_ARGS__ ),

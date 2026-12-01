@@ -73,6 +73,27 @@ BOOST_AUTO_TEST_CASE( enum_property_rejects_invalid_values ) {
   BOOST_CHECK( stream.str().empty() );
 }
 
+BOOST_AUTO_TEST_CASE( enum_property_accepts_only_selected_values ) {
+  using Gaudi::Details::Property::ParsingErrorPolicy;
+  using Gaudi::Details::Property::setParsingErrorPolicy;
+  using Verifier = Gaudi::Enum::AllowedValues<AccessMode::Read, AccessMode::Write>;
+  using Property = Gaudi::Property<AccessMode, Verifier>;
+  static_assert( std::is_empty_v<Verifier> );
+
+  BOOST_CHECK_THROW( ( Property{ "Mode", AccessMode::Update } ), std::out_of_range );
+  Property property{ "Mode", AccessMode::Read };
+  BOOST_REQUIRE( property.fromString( "Append" ).isSuccess() );
+  BOOST_CHECK( property.value() == AccessMode::Write );
+
+  const auto previous = setParsingErrorPolicy( ParsingErrorPolicy::Exception );
+  BOOST_CHECK_THROW( property.fromString( "Update" ).ignore(), GaudiException );
+  setParsingErrorPolicy( previous );
+  BOOST_CHECK( property.value() == AccessMode::Write );
+
+  BOOST_CHECK_THROW( property = AccessMode::Update, std::out_of_range );
+  BOOST_CHECK( property.value() == AccessMode::Write );
+}
+
 BOOST_AUTO_TEST_CASE( value_props_constructors ) {
   {
     Gaudi::Property<std::string> p;
