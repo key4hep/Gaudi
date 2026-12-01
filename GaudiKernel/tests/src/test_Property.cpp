@@ -13,10 +13,65 @@
 #include <boost/test/unit_test.hpp>
 
 #include <Gaudi/Parsers/CommonParsers.h>
+#include <Gaudi/Parsers/Enum.h>
 #include <Gaudi/Property.h>
 #include <nlohmann/json.hpp>
+#include <sstream>
 
 struct MyClass {};
+
+namespace {
+  GAUDI_DECLARE_ENUM( AccessMode, int, ( Read, 3 ), ( Write, Read + 2 ), ( Update ), ( Append, Write ) )
+  static_assert( static_cast<int>( AccessMode::Read ) == 3 );
+  static_assert( static_cast<int>( AccessMode::Write ) == 5 );
+  static_assert( static_cast<int>( AccessMode::Update ) == 6 );
+  static_assert( enumEntries( AccessMode::Read ).size() == 4 );
+  static_assert( enumEntries( AccessMode::Read )[3].value == AccessMode::Append );
+} // namespace
+
+BOOST_AUTO_TEST_CASE( enum_property_parsing_and_formatting ) {
+  auto mode = AccessMode::Read;
+  for ( auto invalid : { "", "'", "\"", "''", "'Write\"", "5", "Unknown" } ) {
+    BOOST_CHECK( parse( mode, invalid ).isFailure() );
+    BOOST_CHECK( mode == AccessMode::Read );
+  }
+  BOOST_CHECK( parse( mode, "\"Append\"" ).isSuccess() );
+  BOOST_CHECK( mode == AccessMode::Write );
+  BOOST_CHECK_EQUAL( toString( mode ), "Write" );
+  BOOST_CHECK_EXCEPTION( toString( static_cast<AccessMode>( -7 ) ), std::invalid_argument, []( const auto& error ) {
+    return std::string_view{ error.what() } == "Unrecognized enum value -7";
+  } );
+
+  Gaudi::Property<AccessMode> property{ "Mode", AccessMode::Read };
+  BOOST_CHECK( property.fromString( "'Update'" ).isSuccess() );
+  BOOST_CHECK( property.value() == AccessMode::Update );
+  BOOST_CHECK_EQUAL( property.toString(), "Update" );
+  std::ostringstream stream;
+  property.toStream( stream );
+  BOOST_CHECK_EQUAL( stream.str(), "'Update'" );
+  Gaudi::Property<AccessMode> roundtrip{ "Mode", AccessMode::Read };
+  BOOST_CHECK( roundtrip.fromString( property.toString() ).isSuccess() );
+  BOOST_CHECK( roundtrip.value() == AccessMode::Update );
+}
+
+BOOST_AUTO_TEST_CASE( enum_property_rejects_invalid_values ) {
+  using Gaudi::Details::Property::ParsingErrorPolicy;
+  using Gaudi::Details::Property::setParsingErrorPolicy;
+
+  Gaudi::Property<AccessMode> property{ "Mode", AccessMode::Update };
+  const auto                  previous = setParsingErrorPolicy( ParsingErrorPolicy::Ignore );
+  StatusCode                  status   = StatusCode::SUCCESS;
+  BOOST_CHECK_NO_THROW( status = property.fromString( "Unsupported" ) );
+  setParsingErrorPolicy( previous );
+  BOOST_CHECK( status.isFailure() );
+  BOOST_CHECK( property.value() == AccessMode::Update );
+
+  property = static_cast<AccessMode>( -7 );
+  BOOST_CHECK_THROW( property.toString(), std::invalid_argument );
+  std::ostringstream stream;
+  BOOST_CHECK_THROW( property.toStream( stream ), std::invalid_argument );
+  BOOST_CHECK( stream.str().empty() );
+}
 
 BOOST_AUTO_TEST_CASE( value_props_constructors ) {
   {
