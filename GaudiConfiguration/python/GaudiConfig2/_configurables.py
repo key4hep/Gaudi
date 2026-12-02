@@ -75,9 +75,13 @@ class Property:
             return False
 
     def __opt_value__(self, instance, owner):
-        return self.semantics.opt_value(
-            instance._properties.get(self.name, self.default)
-        )
+        semantics = self.semantics
+        options = semantics.opt_value(instance._properties.get(self.name, self.default))
+        if instance._name is not None and (
+            normalize := getattr(semantics, "_normalize_options", None)
+        ):
+            return normalize(options, instance._name)
+        return options
 
     def __merge__(self, instance, owner, value):
         """
