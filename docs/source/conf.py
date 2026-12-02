@@ -24,9 +24,9 @@ copyright = "1998-2023, CERN for the benefit of the LHCb and ATLAS collaboration
 author = "The Gaudi Developers"
 
 # The short X.Y version
-version = "41.0"
+version = "41.1"
 # The full version, including alpha/beta/rc tags
-release = "v41r0"
+release = "v41r1"
 
 # -- General configuration ---------------------------------------------------
 

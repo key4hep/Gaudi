@@ -141,7 +141,7 @@ StatusCode GPUCruncher::execute( const EventContext& ctx ) const // the executio
     VERBOSE_MSG << "get from TS: " << inputHandle->objKey() << endmsg;
     DataObject* obj = nullptr;
     try {
-      obj = inputHandle->get();
+      obj = inputHandle->get( ctx );
     } catch ( const GaudiException& e ) {
       error() << "Caught exception with message " << e.what() << " in evt " << ctx.evt() << endmsg;
       throw;
@@ -173,7 +173,7 @@ StatusCode GPUCruncher::execute( const EventContext& ctx ) const // the executio
 
     VERBOSE_MSG << "put to TS: " << outputHandle->objKey() << endmsg;
     try {
-      outputHandle->put( std::make_unique<DataObject>() );
+      outputHandle->put( ctx, std::make_unique<DataObject>() );
     } catch ( const GaudiException& e ) {
       error() << "Caught exception with message " << e.what() << " in evt " << ctx.evt() << endmsg;
       throw;

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -12,6 +12,7 @@
 
 #include <GaudiKernel/DataObject.h>
 #include <GaudiKernel/DataStoreItem.h>
+#include <GaudiKernel/EventContext.h>
 #include <GaudiKernel/IInterface.h>
 #include <string>
 #include <string_view>
@@ -56,6 +57,17 @@ public:
   DeclareInterfaceID( IDataProviderSvc, 4, 0 );
 
   enum { SEPARATOR = '/' };
+
+  /** Register object with the data store for a given context.
+   *  Same as registerObject, but meant to be used for testing with DataObjectHandleBase needing an EventContext to talk
+   *  with the transient store.
+   *  Returns failure by default unless otherwise implemented.
+   *  @param      ctx      EventContext where the DataObjectHandle registers the object
+   *  @param      fullPath    Complete path of the object in the transient store
+   *  @param      pObject     Pointer to the object to be registered.
+   *  @return                 Status code indicating success or failure.
+   */
+  virtual StatusCode registerObject( const EventContext& ctx, std::string_view fullPath, DataObject* pObject ) = 0;
 
   /** Register object with the data store.
    *  Connect the object identified by its pointer to the node object
@@ -214,6 +226,19 @@ public:
   StatusCode unregisterObject( DataObject* pParent, int item ) {
     return unregisterObject( pParent, itemToPath( item ) );
   }
+
+  /** Retrieve object identified by its full path from the data store.
+   *  The result will be returned in the second argument.
+   *  In case the object is not present it will be loaded and converted
+   *  if possible. Meant to be used for testing with DataObjectHandleBase needing an EventContext to talk
+   *  with the transient store.
+   *  Returns failure by default unless otherwise implemented.
+   *  @param  ctx      EventContext where the DataObjectHandle retrieves the object
+   *  @param  fullPath    Path name of the object.
+   *  @param  pObject     Reference to the pointer of the object to be returned.
+   *  @return             Status code indicating success or failure.
+   */
+  virtual StatusCode retrieveObject( const EventContext& ctx, std::string_view fullPath, DataObject*& pObject ) = 0;
 
   /** Retrieve object identified by its directory entry.
    *  The result will be returned in the second argument.

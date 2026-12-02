@@ -10,8 +10,9 @@
 \***********************************************************************************/
 
 // Framework includes
+#include <Gaudi/Accumulators.h>
+#include <Gaudi/Algorithm.h>
 #include <Gaudi/Property.h>
-#include <GaudiKernel/Algorithm.h>
 #include <GaudiKernel/DataObjectHandle.h>
 #include <GaudiKernel/MsgStream.h>
 #include <GaudiKernel/ThreadLocalContext.h>
@@ -22,7 +23,7 @@
 #include <string>
 #include <vector>
 
-class GAUDI_API HiveTestAlgorithm : public Algorithm {
+class GAUDI_API HiveTestAlgorithm : public Gaudi::Algorithm {
 public:
   /**
    ** Constructor(s)
@@ -34,7 +35,7 @@ public:
    *****************************/
 
   StatusCode initialize() override;
-  StatusCode execute() override;
+  StatusCode execute( EventContext const& ) const override;
   StatusCode finalize() override;
 
   // BH: concurrency additions
@@ -49,7 +50,7 @@ private:
   /**
    ** The total events seen.
    **/
-  int m_total = 0;
+  mutable Gaudi::Accumulators::Counter<> m_total;
 
   Gaudi::Property<std::vector<std::string>> m_inputs{ this, "Input", {}, "List of required inputs" };
   Gaudi::Property<std::vector<std::string>> m_outputs{ this, "Output", {}, "List of provided outputs" };
@@ -101,14 +102,14 @@ StatusCode HiveTestAlgorithm::initialize() {
   return StatusCode::SUCCESS;
 }
 
-StatusCode HiveTestAlgorithm::execute() {
+StatusCode HiveTestAlgorithm::execute( EventContext const& ctx ) const {
   ++m_total;
-  int evt = Gaudi::Hive::currentContext().evt();
+  int evt = ctx.evt();
 
   info() << ":HiveTestAlgorithm::getting inputs... " << evt << endmsg;
 
   for ( auto& handle : m_inputHandles ) {
-    auto obj = dynamic_cast<MyObject const*>( handle->get() );
+    auto obj = dynamic_cast<MyObject const*>( handle->get( ctx ) );
     if ( !obj ) {
       fatal() << "Unable to dcast inputHandles object" << endmsg;
       return StatusCode::FAILURE;
@@ -118,13 +119,13 @@ StatusCode HiveTestAlgorithm::execute() {
 
   info() << ":HiveTestAlgorithm::registering outputs... " << evt << endmsg;
 
-  for ( auto& outputHandle : m_outputHandles ) { outputHandle->put( std::make_unique<MyObject>( 1000 + evt ) ); }
+  for ( auto& outputHandle : m_outputHandles ) { outputHandle->put( ctx, std::make_unique<MyObject>( 1000 + evt ) ); }
 
   return StatusCode::SUCCESS;
 }
 
 StatusCode HiveTestAlgorithm::finalize() {
-  info() << name() << ":HiveTestAlgorithm::finalize - total events: " << m_total << endmsg;
+  info() << name() << ":HiveTestAlgorithm::finalize - total events: " << m_total.value() << endmsg;
   MyObject::dump();
   return StatusCode::SUCCESS;
 }

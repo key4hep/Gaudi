@@ -1,5 +1,5 @@
 #####################################################################################
-# (c) Copyright 2024 CERN for the benefit of the LHCb and ATLAS collaborations      #
+# (c) Copyright 2024-2026 CERN for the benefit of the LHCb and ATLAS collaborations #
 #                                                                                   #
 # This software is distributed under the terms of the Apache version 2 licence,     #
 # copied verbatim in the file "LICENSE".                                            #
@@ -28,7 +28,7 @@ class TestAnyData(GaudiExeTest):
         EvtDataSvc("EventDataSvc").RootName = "/Event"
         EvtDataSvc("EventDataSvc").ForceLeaves = True
 
-        pa = AnyDataPutAlgorithm(Location="TestAnyData")
+        pa = AnyDataPutAlgorithm()
         ga1 = AnyDataGetAlgorithm_Int(Location="TestAnyData/One")
         ga2 = AnyDataGetAlgorithm_VectorInt(Location="TestAnyData/Two")
         app = ApplicationMgr(TopAlg=[pa, ga1, ga2], EvtSel="NONE", EvtMax=2)  # noqa: F841

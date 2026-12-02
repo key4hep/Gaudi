@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -185,6 +185,9 @@ public:
 
   using IDataProviderSvc::registerObject;
 
+  /// Register object with the data store. Ignore EventContext.
+  StatusCode registerObject( const EventContext& ctx, std::string_view fullPath, DataObject* pObject ) override;
+
   /// Register object with the data store.
   StatusCode registerObject( std::string_view parentPath, std::string_view objPath, DataObject* pObject ) override;
 
@@ -201,6 +204,9 @@ public:
   StatusCode unregisterObject( DataObject* pObject, std::string_view objectPath ) override;
 
   using IDataProviderSvc::retrieveObject;
+
+  /// Retrieve object from data store. Ignore EventContext.
+  StatusCode retrieveObject( const EventContext& ctx, std::string_view fullPath, DataObject*& pObject ) override;
 
   /// Retrieve object from data store.
   StatusCode retrieveObject( IRegistry* pDirectory, std::string_view path, DataObject*& pObject ) override;

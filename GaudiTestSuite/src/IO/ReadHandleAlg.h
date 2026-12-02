@@ -10,7 +10,7 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Algorithm.h>
+#include <Gaudi/Functional/MergingTransformer.h>
 #include <GaudiKernel/DataHandle.h>
 #include <GaudiKernel/DataObjectHandle.h>
 #include <GaudiTestSuite/Counter.h>
@@ -18,17 +18,28 @@
 #include <GaudiTestSuite/MyTrack.h>
 
 namespace Gaudi::TestSuite {
-  class ReadHandleAlg : public ::Algorithm {
 
-    DataObjectReadHandle<Collision>                          m_inputHandle{ this, "Input", "/Event/MyCollision" };
-    Gaudi::DataHandleVector<DataObjectReadHandle, Collision> m_additionalInputs{ this, "AdditionalInputs", {} };
+  using Additional = Gaudi::Functional::vector_of_const_<Collision>;
+  using ReadHandleAlgBase =
+      Gaudi::Functional::MergingConsumer<void( const EventContext&, const Collision&, const Additional& )>;
 
+  class ReadHandleAlg : public ReadHandleAlgBase {
   public:
-    ReadHandleAlg( const std::string& n, ISvcLocator* l ) : Algorithm( n, l ) {}
+    /// Standard constructor
+    ReadHandleAlg( const std::string& name, ISvcLocator* pSvcLocator )
+        : ReadHandleAlgBase{
+              name, pSvcLocator, { KeyValue{ "Input", "/Event/MyCollision" }, KeyValues{ "AdditionalInputs", {} } } } {}
 
     bool isClonable() const override { return true; }
 
-    /// Event callback
-    StatusCode execute() override;
+    void operator()( const EventContext& ctx, const Collision& c, const Additional& additional ) const override {
+      const int evtNum = ctx.evt();
+      info() << "Event " << evtNum << " Collision number " << c.collision() << endmsg;
+      for ( const auto& input : additional ) {
+        info() << "Event " << evtNum << " additional Collision number " << input.collision() << endmsg;
+      }
+    }
   };
 } // namespace Gaudi::TestSuite
+
+DECLARE_COMPONENT( Gaudi::TestSuite::ReadHandleAlg )

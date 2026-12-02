@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -49,14 +49,14 @@ StatusCode IncidentAsyncTestAlg::execute() {
   for ( auto& inputHandle : m_inputObjHandles ) {
     if ( !inputHandle->isValid() ) continue;
 
-    DataObject const* obj = inputHandle->get();
+    DataObject const* obj = inputHandle->get( getContext() );
     if ( !obj ) logstream << MSG::ERROR << "A read object was a null pointer." << endmsg;
   }
 
   m_service->getData( &data );
   for ( auto& outputHandle : m_outputObjHandles ) {
     if ( !outputHandle->isValid() ) continue;
-    outputHandle->put( std::make_unique<DataObject>() );
+    outputHandle->put( getContext(), std::make_unique<DataObject>() );
   }
   info() << "Read data " << data << endmsg;
   return StatusCode::SUCCESS;

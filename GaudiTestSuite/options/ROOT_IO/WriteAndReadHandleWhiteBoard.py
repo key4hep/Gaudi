@@ -54,7 +54,7 @@ GaudiPersistency()
 
 product_name = "/Event/MyCollision"
 
-writer = WriteHandleAlg("Writer", OutputLevel=DEBUG, UseHandle=True)
+writer = WriteHandleAlg("Writer", OutputLevel=DEBUG)
 writer.Output.Path = product_name
 
 reader = ReadHandleAlg("Reader", OutputLevel=DEBUG)

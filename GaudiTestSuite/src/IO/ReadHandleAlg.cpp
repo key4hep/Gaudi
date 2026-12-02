@@ -8,21 +8,10 @@
 * granted to it by virtue of its status as an Intergovernmental Organization        *
 * or submit itself to any jurisdiction.                                             *
 \***********************************************************************************/
+
+// This file exists solely to give ReadHandleAlg.h a translation unit. ReadHandleAlg is
+// defined entirely in its header, which also contains the DECLARE_COMPONENT macro that
+// registers the factory with the Gaudi plugin service. Without a .cpp that #includes the
+// header, DECLARE_COMPONENT never fires
+
 #include "ReadHandleAlg.h"
-#include <GaudiKernel/ThreadLocalContext.h>
-
-DECLARE_COMPONENT( Gaudi::TestSuite::ReadHandleAlg )
-
-StatusCode Gaudi::TestSuite::ReadHandleAlg::execute() {
-
-  const Collision* c = m_inputHandle.get();
-
-  const int evtNum = Gaudi::Hive::currentContext().evt();
-
-  info() << "Event " << evtNum << " Collision number " << c->collision() << endmsg;
-  for ( const auto& input : m_additionalInputs.handles() ) {
-    info() << "Event " << evtNum << " additional Collision number " << input.get()->collision() << endmsg;
-  }
-
-  return StatusCode::SUCCESS;
-}

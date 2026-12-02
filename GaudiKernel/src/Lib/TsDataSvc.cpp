@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -282,6 +282,11 @@ StatusCode TsDataSvc::unregisterAddress( IRegistry* pParent, std::string_view ob
     }
   }
   return Status::INVALID_PARENT;
+}
+
+/// Register object with the data store. Ignore EventContext.
+StatusCode TsDataSvc::registerObject( const EventContext&, std::string_view fullPath, DataObject* pObject ) {
+  return registerObject( fullPath, pObject );
 }
 
 /// Register object with the data store.
@@ -593,6 +598,11 @@ StatusCode TsDataSvc::retrieveEntry( RegEntry* parentObj, std::string_view path,
     }
   }
   return status;
+}
+
+/// Retrieve object identified by its full path from the data store. Ignore EventContext.
+StatusCode TsDataSvc::retrieveObject( const EventContext&, std::string_view fullPath, DataObject*& pObject ) {
+  return retrieveObject( static_cast<IRegistry*>( nullptr ), fullPath, pObject );
 }
 
 /// Retrieve object identified by its directory from the data store.
