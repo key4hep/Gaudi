@@ -4,7 +4,7 @@ channels = ["conda-forge"]
 exclude-newer = "14d"
 name = "Gaudi"
 platforms = ["linux-64", "linux-aarch64"]
-version = "41.0"
+version = "41.1"
 preview = ["pixi-build"]
 
 [dependencies]
@@ -74,7 +74,7 @@ docs = { features = ["docs"], no-default-feature = true }
 
 [package]
 name = "Gaudi"
-version = "41.0"
+version = "41.1"
 
 [package.build.backend]
 name = "pixi-build-cmake"

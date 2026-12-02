@@ -9,7 +9,7 @@
 * or submit itself to any jurisdiction.                                             *
 \***********************************************************************************/
 
-#include <GaudiKernel/Algorithm.h>
+#include <Gaudi/Algorithm.h>
 #include <GaudiKernel/DataObjectHandle.h>
 #include <GaudiKernel/ICPUCrunchSvc.h>
 #include <GaudiKernel/IRndmGenSvc.h>
@@ -38,13 +38,13 @@
  * unit of the CPU.
  *
  */
-class CPUCruncher : public Algorithm {
+class CPUCruncher : public Gaudi::Algorithm {
 
 public:
   bool isClonable() const override { return true; }
 
   /// the execution of the algorithm
-  StatusCode execute() override;
+  StatusCode execute( EventContext const& ) const override;
   /// Its initialization
   StatusCode initialize() override;
   /// the finalization of the algorithm
@@ -98,7 +98,7 @@ DECLARE_COMPONENT( CPUCruncher )
 
 CPUCruncher::CPUCruncher( const std::string& name, // the algorithm instance name
                           ISvcLocator*       pSvc )
-    : Algorithm( name, pSvc ) {
+    : Gaudi::Algorithm( name, pSvc ) {
 
   // Register the algo in the static concurrent hash map in order to
   // monitor the # of copies
@@ -159,11 +159,12 @@ void CPUCruncher::declareRuntimeRequestedOutputs() {
 
 //------------------------------------------------------------------------------
 
-StatusCode CPUCruncher::execute() // the execution of the algorithm
+StatusCode CPUCruncher::execute( EventContext const& ctx ) const // the execution of the algorithm
 {
 
-  if ( m_loader && !m_declAugmented ) declareRuntimeRequestedOutputs();
-
+  if ( m_loader && !m_declAugmented ) {
+    const_cast<CPUCruncher*>( this )->declareRuntimeRequestedOutputs();
+  } // Gaudi::Algorithm as base makes execute const...
   double crunchtime;
 
   if ( m_local_rndm_gen ) {
@@ -221,8 +222,7 @@ StatusCode CPUCruncher::execute() // the execution of the algorithm
   tbb::tick_count starttbb = tbb::tick_count::now();
 
   DEBUG_MSG << "Crunching time will be: " << crunchtime_ms << " ms" << endmsg;
-  const EventContext& context = Gaudi::Hive::currentContext();
-  DEBUG_MSG << "Start event " << context.evt() << " in slot " << context.slot() << " on pthreadID " << std::hex
+  DEBUG_MSG << "Start event " << ctx.evt() << " in slot " << ctx.slot() << " on pthreadID " << std::hex
             << pthread_self() << std::dec << endmsg;
 
   VERBOSE_MSG << "inputs number: " << m_inputHandles.size() << endmsg;
@@ -231,7 +231,7 @@ StatusCode CPUCruncher::execute() // the execution of the algorithm
 
     VERBOSE_MSG << "get from TS: " << inputHandle->objKey() << endmsg;
     const DataObject* obj = nullptr;
-    for ( unsigned int i = 0; i < m_rwRepetitions; ++i ) { obj = inputHandle->get(); }
+    for ( unsigned int i = 0; i < m_rwRepetitions; ++i ) { obj = inputHandle->get( ctx ); }
     if ( obj == nullptr ) error() << "A read object was a null pointer." << endmsg;
   }
 
@@ -245,28 +245,26 @@ StatusCode CPUCruncher::execute() // the execution of the algorithm
   }
 
   // Return error on fraction of events if configured
-  if ( m_failNEvents > 0 && context.evt() > 0 && ( context.evt() % m_failNEvents ) == 0 ) {
-    return StatusCode::FAILURE;
-  }
+  if ( m_failNEvents > 0 && ctx.evt() > 0 && ( ctx.evt() % m_failNEvents ) == 0 ) { return StatusCode::FAILURE; }
 
   VERBOSE_MSG << "outputs number: " << m_outputHandles.size() << endmsg;
   for ( auto& outputHandle : m_outputHandles ) {
     if ( !outputHandle->isValid() ) continue;
 
     VERBOSE_MSG << "put to TS: " << outputHandle->objKey() << endmsg;
-    outputHandle->put( std::make_unique<DataObject>() );
+    outputHandle->put( ctx, std::make_unique<DataObject>() );
   }
 
   tbb::tick_count endtbb        = tbb::tick_count::now();
   const double    actualRuntime = ( endtbb - starttbb ).seconds();
 
-  DEBUG_MSG << "Finish event " << context.evt() << " in " << int( 1000 * actualRuntime ) << " ms" << endmsg;
+  DEBUG_MSG << "Finish event " << ctx.evt() << " in " << int( 1000 * actualRuntime ) << " ms" << endmsg;
 
   DEBUG_MSG << "Timing: ExpectedCrunchtime= " << crunchtime_ms << " ms. ExpectedDreamtime= " << int( 1000 * dreamtime )
             << " ms. ActualTotalRuntime= " << int( 1000 * actualRuntime )
             << " ms. Ratio= " << ( crunchtime + dreamtime ) / actualRuntime << endmsg;
 
-  setFilterPassed( !m_invertCFD );
+  execState( ctx ).setFilterPassed( !m_invertCFD );
 
   return StatusCode::SUCCESS;
 }

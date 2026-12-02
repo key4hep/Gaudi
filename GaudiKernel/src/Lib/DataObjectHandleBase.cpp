@@ -66,7 +66,7 @@ DataObjectHandleBase::~DataObjectHandleBase() {
 }
 
 //---------------------------------------------------------------------------
-DataObject* DataObjectHandleBase::fetch() const {
+DataObject* DataObjectHandleBase::fetch( const EventContext& ctx ) const {
   // convenience towards users -- remind them to register
   // but as m_MS is not yet set, we cannot use a MsgStream...
   if ( !m_init ) {
@@ -74,7 +74,7 @@ DataObject* DataObjectHandleBase::fetch() const {
               << std::endl;
   }
   DataObject* p = nullptr;
-  m_EDS->retrieveObject( objKey(), p ).ignore();
+  m_EDS->retrieveObject( ctx, objKey(), p ).ignore();
   return p;
 }
 

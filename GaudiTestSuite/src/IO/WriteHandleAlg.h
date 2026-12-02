@@ -10,7 +10,7 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Algorithm.h>
+#include <Gaudi/Functional/Transformer.h>
 #include <GaudiKernel/DataHandle.h>
 #include <GaudiKernel/DataObjectHandle.h>
 #include <GaudiTestSuite/Counter.h>
@@ -18,19 +18,25 @@
 #include <GaudiTestSuite/MyTrack.h>
 
 namespace Gaudi::TestSuite {
-  class WriteHandleAlg : public ::Algorithm {
+  class WriteHandleAlg : public Gaudi::Functional::Transformer<Collision( const EventContext& )> {
+
+    Gaudi::DataHandleVector<DataObjectWriteHandle, Collision> m_additionalOutputs{ this, "AdditionalOutputs", {} };
+
   public:
-    WriteHandleAlg( const std::string& n, ISvcLocator* l ) : Algorithm( n, l ) {}
+    /// Standard constructor
+    WriteHandleAlg( const std::string& name, ISvcLocator* pSvcLocator )
+        : Transformer{ name, pSvcLocator, KeyValue{ "Output", "/Event/MyCollision" } } {}
 
     bool isClonable() const override { return true; }
 
-    /// the execution of the algorithm
-    StatusCode execute() override;
-
-  private:
-    Gaudi::Property<bool> m_useHandle{ this, "UseHandle", true, "Specify the usage of the handle to write" };
-
-    DataObjectWriteHandle<Collision>                          m_output_handle{ this, "Output", "/Event/MyCollision" };
-    Gaudi::DataHandleVector<DataObjectWriteHandle, Collision> m_additionalOutputs{ this, "AdditionalOutputs", {} };
+    Collision operator()( const EventContext& ctx ) const override {
+      info() << "Hello, I am executing" << endmsg;
+      for ( const auto& output : m_additionalOutputs.handles() ) {
+        output.put( ctx, std::make_unique<Collision>( ctx.evt() ) );
+      }
+      return Collision( ctx.evt() );
+    }
   };
 } // namespace Gaudi::TestSuite
+
+DECLARE_COMPONENT( Gaudi::TestSuite::WriteHandleAlg )

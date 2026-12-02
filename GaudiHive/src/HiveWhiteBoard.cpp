@@ -26,6 +26,7 @@
 #include <Rtypes.h>
 #include <ThreadLocalStorage.h>
 #include <boost/callable_traits.hpp>
+#include <memory>
 #include <mutex>
 #include <tbb/concurrent_queue.h>
 #include <utility>
@@ -44,22 +45,18 @@
 
 namespace {
   struct Partition final {
-    SmartIF<IDataProviderSvc> dataProvider;
-    SmartIF<IDataManagerSvc>  dataManager;
-    int                       eventNumber = -1;
 
-    // allow acces 'by type' -- used in fwd
-    template <typename T>
-    T* get();
+    Partition( std::unique_ptr<DataSvc> svc = {} ) : dataSvc( std::move( svc ) ) {}
+    Partition( Partition&& )                          = default;
+    Partition&               operator=( Partition&& ) = default;
+    std::unique_ptr<DataSvc> dataSvc;
+    int                      eventNumber = -1;
+
+    operator bool() const { return dataSvc.get(); };
+
+    DataSvc& operator*() { return *dataSvc; }
+    DataSvc& operator*() const { return *dataSvc; }
   };
-  template <>
-  IDataProviderSvc* Partition::get<IDataProviderSvc>() {
-    return dataProvider.get();
-  }
-  template <>
-  IDataManagerSvc* Partition::get<IDataManagerSvc>() {
-    return dataManager.get();
-  }
   using SynchronizedPartition = Gaudi::cxx::SynchronizedValue<Partition, std::recursive_mutex>;
 
 } // namespace
@@ -77,10 +74,13 @@ namespace {
   template <typename Fun>
   StatusCode fwd( Fun f ) {
     if ( !s_current ) return IDataProviderSvc::Status::INVALID_ROOT;
-    return s_current->with_lock( [&]( Partition& p ) {
-      auto* svc = p.get<std::decay_t<detail::argument_t<Fun>>>();
-      return svc ? f( *svc ) : IDataProviderSvc::Status::INVALID_ROOT;
-    } );
+    return s_current->with_lock( [&]( Partition& p ) { return p ? f( *p ) : IDataProviderSvc::Status::INVALID_ROOT; } );
+  }
+
+  template <typename Fun>
+  StatusCode fwd_partition( Fun f, SynchronizedPartition* part ) {
+    if ( !part ) return IDataProviderSvc::Status::INVALID_ROOT;
+    return part->with_lock( [&]( Partition& p ) { return p ? f( *p ) : IDataProviderSvc::Status::INVALID_ROOT; } );
   }
 } // namespace
 
@@ -127,10 +127,6 @@ public:
     setDataLoader( 0 ).ignore();
     resetPreLoad().ignore();
     clearStore().ignore();
-    for_each( m_partitions, []( Partition& p ) {
-      p.dataManager->release();
-      p.dataProvider->release();
-    } );
     m_partitions.clear();
   }
 
@@ -142,76 +138,78 @@ public:
   /// Name for root Event
   const std::string& rootName() const override { return m_rootName; }
 
+  StatusCode registerObject( const EventContext& ctx, std::string_view fullPath, DataObject* pObject ) override {
+    return fwd_partition( [&]( DataSvc& p ) { return p.registerObject( fullPath, pObject ); },
+                          &m_partitions[ctx.slot()] );
+  }
   /// IDataManagerSvc: Register object address with the data store.
   StatusCode registerAddress( std::string_view path, IOpaqueAddress* pAddr ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.registerAddress( path, pAddr ); } );
+    return fwd( [&]( DataSvc& p ) { return p.registerAddress( path, pAddr ); } );
   }
   /// IDataManagerSvc: Register object address with the data store.
   StatusCode registerAddress( IRegistry* parent, std::string_view path, IOpaqueAddress* pAdd ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.registerAddress( parent, path, pAdd ); } );
+    return fwd( [&]( DataSvc& p ) { return p.registerAddress( parent, path, pAdd ); } );
   }
   /// IDataManagerSvc: Unregister object address from the data store.
   StatusCode unregisterAddress( std::string_view path ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.unregisterAddress( path ); } );
+    return fwd( [&]( DataSvc& p ) { return p.unregisterAddress( path ); } );
   }
   /// IDataManagerSvc: Unregister object address from the data store.
   StatusCode unregisterAddress( IRegistry* pParent, std::string_view path ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.unregisterAddress( pParent, path ); } );
+    return fwd( [&]( DataSvc& p ) { return p.unregisterAddress( pParent, path ); } );
   }
   /// Explore the object store: retrieve all leaves attached to the object
   StatusCode objectLeaves( const DataObject* pObject, std::vector<IRegistry*>& leaves ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.objectLeaves( pObject, leaves ); } );
+    return fwd( [&]( DataSvc& p ) { return p.objectLeaves( pObject, leaves ); } );
   }
   /// Explore the object store: retrieve all leaves attached to the object
   StatusCode objectLeaves( const IRegistry* pObject, std::vector<IRegistry*>& leaves ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.objectLeaves( pObject, leaves ); } );
+    return fwd( [&]( DataSvc& p ) { return p.objectLeaves( pObject, leaves ); } );
   }
   /// IDataManagerSvc: Explore the object store: retrieve the object's parent
   StatusCode objectParent( const DataObject* pObject, IRegistry*& refpParent ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.objectParent( pObject, refpParent ); } );
+    return fwd( [&]( DataSvc& p ) { return p.objectParent( pObject, refpParent ); } );
   }
   /// IDataManagerSvc: Explore the object store: retrieve the object's parent
   StatusCode objectParent( const IRegistry* pObject, IRegistry*& refpParent ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.objectParent( pObject, refpParent ); } );
+    return fwd( [&]( DataSvc& p ) { return p.objectParent( pObject, refpParent ); } );
   }
   /// Remove all data objects below the sub tree identified
   StatusCode clearSubTree( std::string_view path ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.clearSubTree( path ); } );
+    return fwd( [&]( DataSvc& p ) { return p.clearSubTree( path ); } );
   }
   /// Remove all data objects below the sub tree identified
   StatusCode clearSubTree( DataObject* pObject ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.clearSubTree( pObject ); } );
+    return fwd( [&]( DataSvc& p ) { return p.clearSubTree( pObject ); } );
   }
   /// IDataManagerSvc: Remove all data objects in the data store.
   StatusCode clearStore() override {
-    for_each( m_partitions, []( Partition& p ) { p.dataManager->clearStore().ignore(); } );
+    for_each( m_partitions, []( Partition& p ) { ( *p ).clearStore().ignore(); } );
     return StatusCode::SUCCESS;
   }
 
   /// Analyze by traversing all data objects below the sub tree
   StatusCode traverseSubTree( std::string_view path, IDataStoreAgent* pAgent ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.traverseSubTree( path, pAgent ); } );
+    return fwd( [&]( DataSvc& p ) { return p.traverseSubTree( path, pAgent ); } );
   }
   /// IDataManagerSvc: Analyze by traversing all data objects below the sub tree
   StatusCode traverseSubTree( DataObject* pObject, IDataStoreAgent* pAgent ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.traverseSubTree( pObject, pAgent ); } );
+    return fwd( [&]( DataSvc& p ) { return p.traverseSubTree( pObject, pAgent ); } );
   }
   /// IDataManagerSvc: Analyze by traversing all data objects in the data store.
   StatusCode traverseTree( IDataStoreAgent* pAgent ) override {
-    return fwd( [&]( IDataManagerSvc& p ) { return p.traverseTree( pAgent ); } );
+    return fwd( [&]( DataSvc& p ) { return p.traverseTree( pAgent ); } );
   }
   /** Initialize data store for new event by giving new event path and root
       object. Takes care to clear the store before reinitializing it  */
   StatusCode setRoot( std::string path, DataObject* pObj ) override {
-    return fwd(
-        [pObj, path = std::move( path )]( IDataManagerSvc& p ) { return p.setRoot( std::move( path ), pObj ); } );
+    return fwd( [pObj, path = std::move( path )]( DataSvc& p ) { return p.setRoot( std::move( path ), pObj ); } );
   }
 
   /** Initialize data store for new event by giving new event path and address
       of root object. Takes care to clear the store before reinitializing it */
   StatusCode setRoot( std::string path, IOpaqueAddress* pAddr ) override {
-    return fwd(
-        [pAddr, path = std::move( path )]( IDataManagerSvc& p ) { return p.setRoot( std::move( path ), pAddr ); } );
+    return fwd( [pAddr, path = std::move( path )]( DataSvc& p ) { return p.setRoot( std::move( path ), pAddr ); } );
   }
 
   /** IDataManagerSvc: Pass a default data loader to the service.
@@ -222,102 +220,107 @@ public:
     if ( pDataLoader ) pDataLoader->addRef();
     if ( pDataLoader ) pDataLoader->setDataProvider( this ).ignore( /* AUTOMATICALLY ADDED FOR gaudi/Gaudi!763 */ );
     m_dataLoader = pDataLoader;
-    for_each( m_partitions, [&]( Partition& p ) { p.dataManager->setDataLoader( m_dataLoader, this ).ignore(); } );
+    for_each( m_partitions, [&]( Partition& p ) { ( *p ).setDataLoader( m_dataLoader, this ).ignore(); } );
     return StatusCode::SUCCESS;
   }
   /// Add an item to the preload list
   StatusCode addPreLoadItem( const DataStoreItem& item ) override {
     for_each( m_partitions, [&]( Partition& p ) {
-      p.dataProvider->addPreLoadItem( item ).ignore( /* AUTOMATICALLY ADDED FOR gaudi/Gaudi!763 */ );
+      ( *p ).addPreLoadItem( item ).ignore( /* AUTOMATICALLY ADDED FOR gaudi/Gaudi!763 */ );
     } );
     return StatusCode::SUCCESS;
   }
   /// Remove an item from the preload list
   StatusCode removePreLoadItem( const DataStoreItem& item ) override {
     for_each( m_partitions, [&]( Partition& p ) {
-      p.dataProvider->removePreLoadItem( item ).ignore( /* AUTOMATICALLY ADDED FOR gaudi/Gaudi!763 */ );
+      ( *p ).removePreLoadItem( item ).ignore( /* AUTOMATICALLY ADDED FOR gaudi/Gaudi!763 */ );
     } );
     return StatusCode::SUCCESS;
   }
   /// Clear the preload list
   StatusCode resetPreLoad() override {
-    for_each( m_partitions, [&]( Partition& p ) {
-      p.dataProvider->resetPreLoad().ignore( /* AUTOMATICALLY ADDED FOR gaudi/Gaudi!763 */ );
-    } );
+    for_each( m_partitions,
+              [&]( Partition& p ) { ( *p ).resetPreLoad().ignore( /* AUTOMATICALLY ADDED FOR gaudi/Gaudi!763 */ ); } );
     return StatusCode::SUCCESS;
   }
   /// load all preload items of the list
   StatusCode preLoad() override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.preLoad(); } );
+    return fwd( [&]( DataSvc& p ) { return p.preLoad(); } );
   }
   /// Register object with the data store.
   StatusCode registerObject( std::string_view parent, std::string_view obj, DataObject* pObj ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.registerObject( parent, obj, pObj ); } );
+    return fwd( [&]( DataSvc& p ) { return p.registerObject( parent, obj, pObj ); } );
   }
   /// Register object with the data store.
   StatusCode registerObject( DataObject* parent, std::string_view obj, DataObject* pObj ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.registerObject( parent, obj, pObj ); } );
+    return fwd( [&]( DataSvc& p ) { return p.registerObject( parent, obj, pObj ); } );
   }
   /// Unregister object from the data store.
   StatusCode unregisterObject( std::string_view path ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.unregisterObject( path ); } );
+    return fwd( [&]( DataSvc& p ) { return p.unregisterObject( path ); } );
   }
   /// Unregister object from the data store.
   StatusCode unregisterObject( DataObject* pObj ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.unregisterObject( pObj ); } );
+    return fwd( [&]( DataSvc& p ) { return p.unregisterObject( pObj ); } );
   }
   /// Unregister object from the data store.
   StatusCode unregisterObject( DataObject* pObj, std::string_view path ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.unregisterObject( pObj, path ); } );
+    return fwd( [&]( DataSvc& p ) { return p.unregisterObject( pObj, path ); } );
+  }
+  /// Retrieve object from data store given an EventContext
+  StatusCode retrieveObject( const EventContext& ctx, std::string_view fullPath, DataObject*& pObject ) override {
+    return fwd_partition(
+        [&]( DataSvc& p ) { return p.retrieveObject( static_cast<IRegistry*>( nullptr ), fullPath, pObject ); },
+        &m_partitions[ctx.slot()] );
   }
   /// Retrieve object from data store.
   StatusCode retrieveObject( IRegistry* parent, std::string_view path, DataObject*& pObj ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.retrieveObject( parent, path, pObj ); } );
+    return fwd( [&]( DataSvc& p ) { return p.retrieveObject( parent, path, pObj ); } );
   }
   /// Find object identified by its full path in the data store.
   StatusCode findObject( std::string_view path, DataObject*& pObj ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.retrieveObject( path, pObj ); } );
+    return fwd( [&]( DataSvc& p ) { return p.retrieveObject( path, pObj ); } );
   }
   /// Find object identified by its full path in the data store.
   StatusCode findObject( IRegistry* parent, std::string_view path, DataObject*& pObj ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.retrieveObject( parent, path, pObj ); } );
+    return fwd( [&]( DataSvc& p ) { return p.retrieveObject( parent, path, pObj ); } );
   }
   /// Add a link to another object.
   StatusCode linkObject( IRegistry* from, std::string_view objPath, DataObject* to ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.linkObject( from, objPath, to ); } );
+    return fwd( [&]( DataSvc& p ) { return p.linkObject( from, objPath, to ); } );
   }
   /// Add a link to another object.
   StatusCode linkObject( std::string_view fullPath, DataObject* to ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.linkObject( fullPath, to ); } );
+    return fwd( [&]( DataSvc& p ) { return p.linkObject( fullPath, to ); } );
   }
   /// Remove a link to another object.
   StatusCode unlinkObject( IRegistry* from, std::string_view objPath ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.unlinkObject( from, objPath ); } );
+    return fwd( [&]( DataSvc& p ) { return p.unlinkObject( from, objPath ); } );
   }
   /// Remove a link to another object.
   StatusCode unlinkObject( DataObject* from, std::string_view objPath ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.unlinkObject( from, objPath ); } );
+    return fwd( [&]( DataSvc& p ) { return p.unlinkObject( from, objPath ); } );
   }
   /// Remove a link to another object.
   StatusCode unlinkObject( std::string_view path ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.unlinkObject( path ); } );
+    return fwd( [&]( DataSvc& p ) { return p.unlinkObject( path ); } );
   }
   /// Update object identified by its directory entry.
   StatusCode updateObject( IRegistry* pDirectory ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.updateObject( pDirectory ); } );
+    return fwd( [&]( DataSvc& p ) { return p.updateObject( pDirectory ); } );
   }
   /// Update object.
   StatusCode updateObject( DataObject* pObj ) override {
-    return fwd( [&]( IDataProviderSvc& p ) { return p.updateObject( pObj ); } );
+    return fwd( [&]( DataSvc& p ) { return p.updateObject( pObj ); } );
   }
 
   //
-  //---IHiveWhiteBard implemenation--------------------------------------------------
+  //---IHiveWhiteBoard implemenation--------------------------------------------------
   //
 
   /// Remove all data objects in one 'slot' of the data store.
   StatusCode clearStore( size_t partition ) override {
-    return m_partitions[partition].with_lock( []( Partition& p ) { return p.dataManager->clearStore(); } );
+    return m_partitions[partition].with_lock( []( Partition& p ) { return ( *p ).clearStore(); } );
   }
 
   /// Activate a partition object. The  identifies the partition uniquely.
@@ -429,7 +432,8 @@ public:
 
     m_partitions = std::vector<SynchronizedPartition>( m_slots );
     for ( size_t i = 0; i < m_slots; i++ ) {
-      DataSvc* svc = new DataSvc( name() + "_" + std::to_string( i ), serviceLocator() );
+      auto svc = std::make_unique<DataSvc>( name() + "_" + std::to_string( i ), serviceLocator() );
+      svc->addRef(); // DataSvc must not be deleted by accident
       // Percolate properties
       svc->setProperty( m_rootCLID ).ignore();
       svc->setProperty( m_rootName ).ignore();
@@ -444,10 +448,7 @@ public:
         error() << "Failed to instantiate DataSvc as store partition" << endmsg;
         return sc;
       }
-      m_partitions[i].with_lock( [&]( Partition& p ) {
-        p.dataProvider = svc;
-        p.dataManager  = svc;
-      } );
+      m_partitions[i].with_lock( [&]( Partition& p ) { p.dataSvc = std::move( svc ); } );
       m_freeSlots.push( i );
     }
     selectStore( 0 ).ignore();

@@ -13,6 +13,7 @@
 #include <mutex>
 
 #include <GaudiKernel/DataHandle.h>
+#include <GaudiKernel/EventContext.h>
 #include <GaudiKernel/IDataProviderSvc.h>
 #include <GaudiKernel/IMessageSvc.h>
 #include <GaudiKernel/IProperty.h>
@@ -49,7 +50,7 @@ public:
 protected:
   bool init() override;
 
-  DataObject* fetch() const;
+  DataObject* fetch( const EventContext& ctx ) const;
 
 protected:
   SmartIF<IDataProviderSvc> m_EDS;

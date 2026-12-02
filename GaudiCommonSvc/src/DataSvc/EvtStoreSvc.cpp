@@ -447,7 +447,7 @@ public:
   StatusCode registerAddress( IRegistry* parentObj, std::string_view objectPath, IOpaqueAddress* pAddress ) override;
   StatusCode registerObject( std::string_view parentPath, std::string_view objectPath, DataObject* pObject ) override;
   StatusCode registerObject( DataObject* parentObj, std::string_view objectPath, DataObject* pObject ) override;
-
+  StatusCode registerObject( const EventContext& ctx, std::string_view path, DataObject* pObject ) override;
   StatusCode unregisterObject( std::string_view ) override;
   StatusCode unregisterObject( DataObject* obj ) override {
     return fwd( [&]( Partition& p ) {
@@ -462,7 +462,7 @@ public:
                                 : StatusCode::FAILURE;
     } );
   };
-
+  StatusCode retrieveObject( const EventContext& ctx, std::string_view path, DataObject*& pObject ) override;
   StatusCode retrieveObject( IRegistry* pDirectory, std::string_view path, DataObject*& pObject ) override;
 
   StatusCode findObject( IRegistry* pDirectory, std::string_view path, DataObject*& pObject ) override;
@@ -787,6 +787,14 @@ StatusCode EvtStoreSvc::registerObject( DataObject* parentObj, std::string_view 
     }
     return StatusCode::SUCCESS;
   } );
+}
+StatusCode EvtStoreSvc::registerObject( const EventContext& ctx, std::string_view path, DataObject* pObject ) {
+  if ( auto sc = selectStore( ctx.slot() ); !sc ) return sc;
+  return registerObject( nullptr, path, pObject );
+}
+StatusCode EvtStoreSvc::retrieveObject( const EventContext& ctx, std::string_view path, DataObject*& pObject ) {
+  if ( auto sc = selectStore( ctx.slot() ); !sc ) return sc;
+  return retrieveObject( static_cast<IRegistry*>( nullptr ), path, pObject );
 }
 StatusCode EvtStoreSvc::retrieveObject( IRegistry* pDirectory, std::string_view path, DataObject*& pObject ) {
   pObject = nullptr;
@@ -1151,6 +1159,42 @@ TEST_CASE( "EvtStoreSvc selection remains thread local" ) {
   DataObject* found = nullptr;
   REQUIRE( data.findObject( "/Event/Value", found ).isSuccess() );
   CHECK( found == original );
+}
+
+TEST_CASE( "EvtStoreSvc EventContext access overrides a warm selection cache" ) {
+  // TestStore selects slot 0, which warms this thread's currentPartition cache for this service.
+  // The EventContext overloads must still reach the slot named by the context, not the cached one.
+  TestStore          store;
+  IDataProviderSvc&  data = store.service;
+  const EventContext slot0{ 0, 0 }, slot1{ 1, 1 };
+  auto*              inSlot0 = new DataObject;
+  auto*              inSlot1 = new DataObject;
+  REQUIRE( data.registerObject( "/Event/Value", inSlot0 ).isSuccess() );
+  REQUIRE( data.registerObject( slot1, "/Event/Value", inSlot1 ).isSuccess() );
+
+  DataObject* found = nullptr;
+  REQUIRE( data.retrieveObject( slot1, "/Event/Value", found ).isSuccess() );
+  CHECK( found == inSlot1 );
+
+  // Warm the cache for slot 1, then read slot 0 through its context.
+  REQUIRE( store.service.selectStore( 1 ).isSuccess() );
+  REQUIRE( data.retrieveObject( slot0, "/Event/Value", found ).isSuccess() );
+  CHECK( found == inSlot0 );
+
+  // Each slot holds only its own object.
+  REQUIRE( store.service.selectStore( 0 ).isSuccess() );
+  REQUIRE( data.findObject( "/Event/Value", found ).isSuccess() );
+  CHECK( found == inSlot0 );
+  REQUIRE( store.service.selectStore( 1 ).isSuccess() );
+  REQUIRE( data.findObject( "/Event/Value", found ).isSuccess() );
+  CHECK( found == inSlot1 );
+
+  // A context naming a slot that does not exist is rejected, and the caller keeps ownership.
+  const EventContext missing{ 2, 2 };
+  auto               orphan = std::make_unique<DataObject>();
+  CHECK( data.registerObject( missing, "/Event/Other", orphan.get() ).isFailure() );
+  CHECK( orphan->registry() == nullptr );
+  CHECK( data.retrieveObject( missing, "/Event/Value", found ).isFailure() );
 }
 
 TEST_CASE( "EvtStoreSvc owns inserted paths across caller mutation and rehash" ) {

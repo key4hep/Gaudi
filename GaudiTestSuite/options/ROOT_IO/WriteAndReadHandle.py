@@ -46,7 +46,7 @@ RootCnvSvc(OutputLevel=INFO)
 
 GaudiPersistency()
 
-writer = WriteHandleAlg("Writer", UseHandle=True, OutputLevel=DEBUG)
+writer = WriteHandleAlg("Writer", OutputLevel=DEBUG)
 writer.Output.Path = "/Event/MyCollision"
 writer.AdditionalOutputs = ["/Event/MyCollisionA", "/Event/MyCollisionB"]
 

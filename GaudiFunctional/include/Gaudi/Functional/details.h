@@ -97,17 +97,17 @@ namespace Gaudi::Functional::details {
 
   /////////////////////////////////////////
   template <std::derived_from<DataObject> Out1, std::convertible_to<Out1> Out2>
-  auto put( const DataObjectHandle<Out1>& out_handle, Out2&& out ) {
-    return out_handle.put( std::make_unique<Out1>( std::forward<Out2>( out ) ) );
+  auto put( const EventContext& ctx, const DataObjectHandle<Out1>& out_handle, Out2&& out ) {
+    return out_handle.put( ctx, std::make_unique<Out1>( std::forward<Out2>( out ) ) );
   }
 
   template <typename Out1, std::convertible_to<Out1> Out2>
-  auto put( const DataObjectHandle<AnyDataWrapper<Out1>>& out_handle, Out2&& out ) {
-    return out_handle.put( std::forward<Out2>( out ) );
+  auto put( const EventContext& ctx, const DataObjectHandle<AnyDataWrapper<Out1>>& out_handle, Out2&& out ) {
+    return out_handle.put( ctx, std::forward<Out2>( out ) );
   }
 
   template <template <typename> class Handle, typename Out, typename Value>
-  void put( const Gaudi::DataHandleVector<Handle, Out>& out_handle, Value&& out ) {
+  auto put( const EventContext& ctx, const Gaudi::DataHandleVector<Handle, Out>& out_handle, Value&& out ) {
     auto const n = out_handle.size();
     if ( out.size() != n ) {
       throw GaudiException( "Error during transform in " +
@@ -115,14 +115,14 @@ namespace Gaudi::Functional::details {
                                 std::to_string( n ) + " containers, got " + std::to_string( out.size() ) + " instead",
                             "Gaudi::Functional::details::put", StatusCode::FAILURE );
     }
-    for ( std::size_t i = 0; i != n; ++i ) details::put( out_handle.handles()[i], std::move( out[i] ) );
+    for ( std::size_t i = 0; i != n; ++i ) details::put( ctx, out_handle.handles()[i], std::move( out[i] ) );
   }
 
   // optional put
   template <typename OutHandle, typename OptOut>
     requires( is_optional<OptOut> )
-  void put( const OutHandle& out_handle, OptOut&& out ) {
-    if ( out ) put( out_handle, *std::forward<OptOut>( out ) );
+  void put( const EventContext& ctx, const OutHandle& out_handle, OptOut&& out ) {
+    if ( out ) put( ctx, out_handle, *std::forward<OptOut>( out ) );
   }
 
   /////////////////////////////////////////
@@ -195,25 +195,25 @@ namespace Gaudi::Functional::details {
     template <typename In>
     struct get_from_handle {
       template <template <typename> class Handle, std::convertible_to<In> I>
-      auto operator()( const Handle<I>& h ) -> const In& {
-        return *h.get();
+      auto operator()( const EventContext& ctx, const Handle<I>& h ) -> const In& {
+        return *h.get( ctx );
       }
       template <template <typename> class Handle, typename I>
-      auto operator()( const Handle<Gaudi::Range_<I>>& h ) -> In {
-        return h.get();
+      auto operator()( const EventContext& ctx, const Handle<Gaudi::Range_<I>>& h ) -> In {
+        return h.get( ctx );
       }
       template <template <typename> class Handle, typename I>
-      auto operator()( const Handle<Gaudi::NamedRange_<I>>& h ) -> In {
-        return h.get();
+      auto operator()( const EventContext& ctx, const Handle<Gaudi::NamedRange_<I>>& h ) -> In {
+        return h.get( ctx );
       }
       template <template <typename> class Handle, typename I>
-      auto operator()( const Handle<std::optional<Gaudi::NamedRange_<I>>>& h ) -> In {
-        return h.get();
+      auto operator()( const EventContext& ctx, const Handle<std::optional<Gaudi::NamedRange_<I>>>& h ) -> In {
+        return h.get( ctx );
       }
       template <template <typename> class Handle, typename I>
         requires( std::is_convertible_v<I*, In> )
-      auto operator()( const Handle<I>& h ) -> In {
-        return h.getIfExists();
+      auto operator()( const EventContext& ctx, const Handle<I>& h ) -> In {
+        return h.getIfExists( ctx );
       } // In is-a pointer
     };
 
@@ -649,10 +649,10 @@ namespace Gaudi::Functional::details {
   /////////
 
   template <typename Handle, typename Algo>
-  auto get( const Handle& handle, const Algo&,
-            const EventContext& ) -> decltype( details::deref( handle.get() ) ) // make it SFINAE friendly...
+  auto get( const Handle&       handle, const Algo&,
+            const EventContext& ctx ) -> decltype( details::deref( handle.get( ctx ) ) ) // make it SFINAE friendly...
   {
-    return details::deref( handle.get() );
+    return details::deref( handle.get( ctx ) );
   }
 
   template <typename Algo>
@@ -661,10 +661,11 @@ namespace Gaudi::Functional::details {
   }
 
   template <template <typename> class Handle, typename In, typename Algo>
-  auto get( const Gaudi::DataHandleVector<Handle, In>& handle, const Algo&, const EventContext& ) {
+  auto get( const Gaudi::DataHandleVector<Handle, In>& handle, const Algo&, const EventContext& ctx ) {
     vector_of_const_<In> ins;
     ins.reserve( handle.handles().size() );
-    std::ranges::transform( handle.handles(), std::back_inserter( ins ), details2::get_from_handle<In>{} );
+    std::ranges::transform( handle.handles(), std::back_inserter( ins ),
+                            std::bind_front( details2::get_from_handle<In>{}, std::cref( ctx ) ) );
     return ins;
   }
 
@@ -878,9 +879,9 @@ namespace Gaudi::Functional::details {
   };
 
   template <typename OutHandles, typename Outputs>
-  void put_results( const OutHandles& out_handles, Outputs&& outputs ) {
+  void put_results( const EventContext& ctx, const OutHandles& out_handles, Outputs&& outputs ) {
     [&]<std::size_t... I>( std::index_sequence<I...> ) {
-      ( put( std::get<I>( out_handles ), std::get<I>( std::forward<Outputs>( outputs ) ) ), ... );
+      ( put( ctx, std::get<I>( out_handles ), std::get<I>( std::forward<Outputs>( outputs ) ) ), ... );
     }( std::make_index_sequence<std::tuple_size_v<std::remove_reference_t<Outputs>>>{} );
   }
 
@@ -892,7 +893,7 @@ namespace Gaudi::Functional::details {
       if constexpr ( std::tuple_size_v<OutHandles> == 0 ) {
         algo.invoke( algo, ctx );
       } else {
-        put( std::get<0>( out_handles ), algo.invoke( algo, ctx ) );
+        put( ctx, std::get<0>( out_handles ), algo.invoke( algo, ctx ) );
       }
       return FilterDecision::PASSED;
     } );
@@ -901,7 +902,7 @@ namespace Gaudi::Functional::details {
   template <typename Algorithm, typename OutHandles>
   StatusCode execute_outputs( const Algorithm& algo, const EventContext& ctx, const OutHandles& out_handles ) {
     return execute( algo, [&] {
-      put_results( out_handles, algo.invoke( algo, ctx ) );
+      put_results( ctx, out_handles, algo.invoke( algo, ctx ) );
       return FilterDecision::PASSED;
     } );
   }
@@ -911,7 +912,7 @@ namespace Gaudi::Functional::details {
     return execute( algo, [&] {
       return std::apply(
                  [&]( bool passed, auto&&... data ) {
-                   put_results( out_handles, std::forward_as_tuple( std::forward<decltype( data )>( data )... ) );
+                   put_results( ctx, out_handles, std::forward_as_tuple( std::forward<decltype( data )>( data )... ) );
                    return passed;
                  },
                  algo.invoke( algo, ctx ) )

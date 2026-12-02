@@ -17,6 +17,7 @@
 #include <GaudiKernel/IProperty.h>
 #include <GaudiKernel/IRegistry.h>
 #include <GaudiKernel/NamedRange.h>
+#include <GaudiKernel/ThreadLocalContext.h>
 #include <type_traits>
 
 //---------------------------------------------------------------------------
@@ -114,28 +115,43 @@ public:
   /**
    * Retrieve object from transient data store
    */
-  T* get() const { return get( true ); }
+  T* get( const EventContext& ctx ) const { return get( ctx, true ); }
 
   /**
    * Bypass check of existence of object in transient store
    * Only uses main location of the
    */
-  T* getIfExists() const { return get( false ); }
+  T* getIfExists( const EventContext& ctx ) const { return get( ctx, false ); }
 
   /**
    * Check the existence of the object in the transient store
    */
-  bool exist() const { return get( false ) != nullptr; }
-
-  /**
-   * Get object from store or create a new one if it doesn't exist
-   */
-  T* getOrCreate() const;
+  bool exist( const EventContext& ctx ) const { return get( ctx, false ) != nullptr; }
 
   /**
    * Register object in transient store
    */
-  T* put( std::unique_ptr<T> object ) const;
+  T* put( const EventContext& ctx, std::unique_ptr<T> object ) const;
+
+  /**
+   * Backward compatible versions relying on the thread local EventContext.
+   * These overloads will be deprecated in a future release, migrate to the EventContext versions.
+   */
+  // TO BE DEPRECATED: use get( const EventContext& ) instead
+  T* get() const { return get( Gaudi::Hive::currentContext() ); }
+  // TO BE DEPRECATED: use getIfExists( const EventContext& ) instead
+  T* getIfExists() const { return getIfExists( Gaudi::Hive::currentContext() ); }
+  // TO BE DEPRECATED: use exist( const EventContext& ) instead
+  bool exist() const { return exist( Gaudi::Hive::currentContext() ); }
+  // TO BE DEPRECATED: getOrCreate was removed, use getIfExists( const EventContext& ) and put( const EventContext&,
+  // std::unique_ptr<T> ) instead
+  T* getOrCreate() const {
+    const auto& ctx = Gaudi::Hive::currentContext();
+    T*          obj = getIfExists( ctx );
+    return obj ? obj : put( ctx, std::make_unique<T>() );
+  }
+  // TO BE DEPRECATED: use put( const EventContext&, std::unique_ptr<T> ) instead
+  T* put( std::unique_ptr<T> object ) const { return put( Gaudi::Hive::currentContext(), std::move( object ) ); }
 
   std::string pythonRepr() const override {
     return ::details::replace_all( DataObjectHandleBase::pythonRepr(), default_type,
@@ -143,7 +159,7 @@ public:
   }
 
 private:
-  T* get( bool mustExist ) const;
+  T* get( const EventContext& ctx, bool mustExist ) const;
 };
 
 //---------------------------------------------------------------------------
@@ -155,8 +171,8 @@ private:
  * used directly.
  */
 template <typename T>
-T* DataObjectHandle<T>::get( bool mustExist ) const {
-  auto dataObj = fetch();
+T* DataObjectHandle<T>::get( const EventContext& ctx, bool mustExist ) const {
+  auto dataObj = fetch( ctx );
   if ( !dataObj ) {
     if ( mustExist ) { // Problems in getting from the store
       throw GaudiException( "Cannot retrieve \'" + objKey() + "\' from transient store.",
@@ -172,18 +188,11 @@ T* DataObjectHandle<T>::get( bool mustExist ) const {
 
 //---------------------------------------------------------------------------
 template <typename T>
-T* DataObjectHandle<T>::put( std::unique_ptr<T> objectp ) const {
+T* DataObjectHandle<T>::put( const EventContext& ctx, std::unique_ptr<T> objectp ) const {
   assert( m_init );
-  StatusCode sc = m_EDS->registerObject( objKey(), objectp.get() );
+  StatusCode sc = m_EDS->registerObject( ctx, objKey(), objectp.get() );
   if ( !sc.isSuccess() ) { throw GaudiException( "Error in put of " + objKey(), "DataObjectHandle<T>::put", sc ); }
   return objectp.release();
-}
-
-//---------------------------------------------------------------------------
-template <typename T>
-T* DataObjectHandle<T>::getOrCreate() const {
-  T* obj = get( false );
-  return obj ? obj : put( std::make_unique<T>() );
 }
 
 //---------------------------------------------------------------------------
@@ -200,7 +209,14 @@ public:
   /**
    * Retrieve object from transient data store
    */
-  Range get() const;
+  Range get( const EventContext& ctx ) const;
+
+  /**
+   * Backward compatible version relying on the thread local EventContext.
+   * This overload will be deprecated in a future release, migrate to the EventContext version.
+   */
+  // TO BE DEPRECATED: use get( const EventContext& ) instead
+  Range get() const { return get( Gaudi::Hive::currentContext() ); }
 
   std::string pythonRepr() const override {
     return ::details::replace_all( DataObjectHandleBase::pythonRepr(), default_type,
@@ -212,8 +228,8 @@ private:
 };
 
 template <typename ValueType>
-auto DataObjectHandle<Gaudi::Range_<ValueType>>::get() const -> Range {
-  auto dataObj = fetch();
+auto DataObjectHandle<Gaudi::Range_<ValueType>>::get( const EventContext& ctx ) const -> Range {
+  auto dataObj = fetch( ctx );
   if ( !dataObj ) {
     throw GaudiException( "Cannot retrieve \'" + objKey() + "\' from transient store.",
                           m_owner ? owner()->name() : "no owner", StatusCode::FAILURE );
@@ -244,7 +260,14 @@ public:
   /**
    * Retrieve object from transient data store
    */
-  Range get() const;
+  Range get( const EventContext& ctx ) const;
+
+  /**
+   * Backward compatible version relying on the thread local EventContext.
+   * This overload will be deprecated in a future release, migrate to the EventContext version.
+   */
+  // TO BE DEPRECATED: use get( const EventContext& ) instead
+  Range get() const { return get( Gaudi::Hive::currentContext() ); }
 
   std::string pythonRepr() const override {
     return ::details::replace_all( DataObjectHandleBase::pythonRepr(), default_type,
@@ -256,8 +279,8 @@ private:
 };
 
 template <typename ValueType>
-auto DataObjectHandle<Gaudi::NamedRange_<ValueType>>::get() const -> Range {
-  auto dataObj = fetch();
+auto DataObjectHandle<Gaudi::NamedRange_<ValueType>>::get( const EventContext& ctx ) const -> Range {
+  auto dataObj = fetch( ctx );
   if ( !dataObj ) {
     throw GaudiException( "Cannot retrieve \'" + objKey() + "\' from transient store.",
                           m_owner ? owner()->name() : "no owner", StatusCode::FAILURE );
@@ -289,7 +312,14 @@ public:
   /**
    * Retrieve object from transient data store
    */
-  std::optional<Range> get() const;
+  std::optional<Range> get( const EventContext& ctx ) const;
+
+  /**
+   * Backward compatible version relying on the thread local EventContext.
+   * This overload will be deprecated in a future release, migrate to the EventContext version.
+   */
+  // TO BE DEPRECATED: use get( const EventContext& ) instead
+  std::optional<Range> get() const { return get( Gaudi::Hive::currentContext() ); }
 
   std::string pythonRepr() const override {
     return ::details::replace_all( DataObjectHandleBase::pythonRepr(), default_type,
@@ -301,8 +331,9 @@ private:
 };
 
 template <typename ValueType>
-auto DataObjectHandle<std::optional<Gaudi::NamedRange_<ValueType>>>::get() const -> std::optional<Range> {
-  auto dataObj = fetch();
+auto DataObjectHandle<std::optional<Gaudi::NamedRange_<ValueType>>>::get( const EventContext& ctx ) const
+    -> std::optional<Range> {
+  auto dataObj = fetch( ctx );
   if ( !dataObj ) return std::nullopt;
   if ( !m_converter ) {
     m_converter = ::details::select_range_converter<ValueType, Range>( dataObj );
@@ -326,19 +357,19 @@ public:
   /**
    * Retrieve object from transient data store
    */
-  T* get() const { return &_get( true )->getData(); }
-  T* getIfExists() const {
-    auto data = _get( false );
+  T* get( const EventContext& ctx ) const { return &_get( ctx, true )->getData(); }
+  T* getIfExists( const EventContext& ctx ) const {
+    auto data = _get( ctx, false );
     return data ? &data->getData() : nullptr;
   }
 
   /**
    * Register object in transient store
    */
-  const T* put( T&& obj ) const {
+  const T* put( const EventContext& ctx, T&& obj ) const {
     assert( m_init );
     auto objectp = std::make_unique<AnyDataWrapper<T>>( std::move( obj ) );
-    if ( auto sc = m_EDS->registerObject( objKey(), objectp.get() ); sc.isFailure() ) {
+    if ( auto sc = m_EDS->registerObject( ctx, objKey(), objectp.get() ); sc.isFailure() ) {
       throw GaudiException( "Error in put of " + objKey(), "DataObjectHandle<AnyDataWrapper<T>>::put", sc );
     }
     return &objectp.release()->getData();
@@ -347,7 +378,22 @@ public:
   /**
    * Size of boxed item, if boxed item has a 'size' method
    */
-  std::optional<std::size_t> size() const { return _get()->size(); }
+  std::optional<std::size_t> size( const EventContext& ctx ) const {
+    return _get( ctx, true )->size();
+  } // Not sure about this, size shouldn't have an eventContext or shouldn't be public
+
+  /**
+   * Backward compatible versions relying on the thread local EventContext.
+   * These overloads will be deprecated in a future release, migrate to the EventContext versions.
+   */
+  // TO BE DEPRECATED: use get( const EventContext& ) instead
+  T* get() const { return get( Gaudi::Hive::currentContext() ); }
+  // TO BE DEPRECATED: use getIfExists( const EventContext& ) instead
+  T* getIfExists() const { return getIfExists( Gaudi::Hive::currentContext() ); }
+  // TO BE DEPRECATED: use put( const EventContext&, T&& ) instead
+  const T* put( T&& obj ) const { return put( Gaudi::Hive::currentContext(), std::move( obj ) ); }
+  // TO BE DEPRECATED: use size( const EventContext& ) instead
+  std::optional<std::size_t> size() const { return size( Gaudi::Hive::currentContext() ); }
 
   std::string pythonRepr() const override {
     return ::details::replace_all( DataObjectHandleBase::pythonRepr(), default_type,
@@ -355,8 +401,8 @@ public:
   }
 
 private:
-  AnyDataWrapper<T>* _get( bool mustExist ) const {
-    auto obj = fetch();
+  AnyDataWrapper<T>* _get( const EventContext& ctx, bool mustExist ) const {
+    auto obj = fetch( ctx );
     if ( !obj ) {
       if ( mustExist ) {
         throw GaudiException( "Cannot retrieve \'" + objKey() + "\' from transient store.",
@@ -383,30 +429,49 @@ public:
   /**
    * Retrieve object from transient data store
    */
-  View* get() const { return &_get( true )->getData(); }
-  View* getIfExists() const {
-    auto data = _get( false );
+  View* get( const EventContext& ctx ) const { return &_get( ctx, true )->getData(); }
+  View* getIfExists( const EventContext& ctx ) const {
+    auto data = _get( ctx, false );
     return data ? &data->getData() : nullptr;
   }
 
   /**
    * Register object in transient store
    */
-  const View* put( std::unique_ptr<AnyDataWithViewWrapper<View, Owned>> objectp ) const {
+  const View* put( const EventContext& ctx, std::unique_ptr<AnyDataWithViewWrapper<View, Owned>> objectp ) const {
     assert( m_init );
-    if ( auto sc = m_EDS->registerObject( objKey(), objectp.get() ); sc.isFailure() ) {
+    if ( auto sc = m_EDS->registerObject( ctx, objKey(), objectp.get() ); sc.isFailure() ) {
       throw GaudiException( "Error in put of " + objKey(), "DataObjectHandle<AnyDataWithViewWrapper<T>::put", sc );
     }
     return &objectp.release()->getData();
   }
-  const View* put( Owned&& obj ) const {
-    return put( std::make_unique<AnyDataWithViewWrapper<View, Owned>>( std::move( obj ) ) );
+  const View* put( const EventContext& ctx, Owned&& obj ) const {
+    return put( ctx, std::make_unique<AnyDataWithViewWrapper<View, Owned>>( std::move( obj ) ) );
   }
 
   /**
    * Size of boxed item, if boxed item has a 'size' method
    */
-  std::optional<std::size_t> size() const { return _get()->size(); }
+  std::optional<std::size_t> size( const EventContext& ctx ) const {
+    return _get( ctx, true )->size();
+  } // Not sure here either
+
+  /**
+   * Backward compatible versions relying on the thread local EventContext.
+   * These overloads will be deprecated in a future release, migrate to the EventContext versions.
+   */
+  // TO BE DEPRECATED: use get( const EventContext& ) instead
+  View* get() const { return get( Gaudi::Hive::currentContext() ); }
+  // TO BE DEPRECATED: use getIfExists( const EventContext& ) instead
+  View* getIfExists() const { return getIfExists( Gaudi::Hive::currentContext() ); }
+  // TO BE DEPRECATED: use put( const EventContext&, std::unique_ptr<AnyDataWithViewWrapper<View, Owned>> ) instead
+  const View* put( std::unique_ptr<AnyDataWithViewWrapper<View, Owned>> objectp ) const {
+    return put( Gaudi::Hive::currentContext(), std::move( objectp ) );
+  }
+  // TO BE DEPRECATED: use put( const EventContext&, Owned&& ) instead
+  const View* put( Owned&& obj ) const { return put( Gaudi::Hive::currentContext(), std::move( obj ) ); }
+  // TO BE DEPRECATED: use size( const EventContext& ) instead
+  std::optional<std::size_t> size() const { return size( Gaudi::Hive::currentContext() ); }
 
   std::string pythonRepr() const override {
     return ::details::replace_all( DataObjectHandleBase::pythonRepr(), default_type,
@@ -414,8 +479,8 @@ public:
   }
 
 private:
-  AnyDataWithViewWrapper<View, Owned>* _get( bool mustExist ) const {
-    auto obj = fetch();
+  AnyDataWithViewWrapper<View, Owned>* _get( const EventContext& ctx, bool mustExist ) const {
+    auto obj = fetch( ctx );
     if ( !obj ) {
       if ( mustExist ) {
         throw GaudiException( "Cannot retrieve \'" + objKey() + "\' from transient store.",

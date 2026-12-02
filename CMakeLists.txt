@@ -81,7 +81,7 @@ else()
     set(optionalCUDA)
 endif()
 
-project(Gaudi VERSION 41.0
+project(Gaudi VERSION 41.1
               LANGUAGES CXX ${optionalCUDA}
               DESCRIPTION "Gaudi Software Framework"
               HOMEPAGE_URL "https://cern.ch/gaudi")
