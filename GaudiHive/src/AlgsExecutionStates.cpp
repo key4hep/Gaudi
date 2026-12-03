@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2019 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -8,8 +8,12 @@
 * granted to it by virtue of its status as an Intergovernmental Organization        *
 * or submit itself to any jurisdiction.                                             *
 \***********************************************************************************/
+
+// Local includes
 #include "AlgsExecutionStates.h"
 
+// STL includes
+#include <cstddef>
 #include <cstdint>
 
 namespace {
@@ -48,15 +52,17 @@ StatusCode AlgsExecutionStates::set( unsigned int iAlgo, State newState ) {
     [[fallthrough]];
   case transition( SCHEDULED, EVTREJECTED ):
     m_states[iAlgo] = newState;
-    m_algsInState[oldState].erase( iAlgo );
-    m_algsInState[newState].insert( iAlgo );
+    --m_countInState[oldState];
+    ++m_countInState[newState];
+    moveBit( iAlgo, oldState, newState );
     return StatusCode::SUCCESS;
   default:
     log() << MSG::ERROR << "[AlgIndex " << iAlgo << "] Transition from " << m_states[iAlgo] << " to " << newState
           << " is not allowed" << endmsg;
     m_states[iAlgo] = ERROR;
-    m_algsInState[oldState].erase( iAlgo );
-    m_algsInState[ERROR].insert( iAlgo );
+    --m_countInState[oldState];
+    ++m_countInState[ERROR];
+    moveBit( iAlgo, oldState, ERROR );
     return StatusCode::FAILURE;
   }
 }
