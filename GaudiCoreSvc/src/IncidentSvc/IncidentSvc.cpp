@@ -11,14 +11,12 @@
 
 // Framework includes
 #include <GaudiKernel/AppReturnCode.h>
-#include <GaudiKernel/ChronoEntity.h>
 #include <GaudiKernel/GaudiException.h>
 #include <GaudiKernel/HashMap.h>
 #include <GaudiKernel/IIncidentListener.h>
 #include <GaudiKernel/IIncidentSvc.h>
 #include <GaudiKernel/ISvcLocator.h>
 #include <GaudiKernel/Incident.h>
-#include <GaudiKernel/LockedChrono.h>
 #include <GaudiKernel/MsgStream.h>
 #include <GaudiKernel/Service.h>
 #include <GaudiKernel/SmartIF.h>
@@ -83,9 +81,6 @@ private:
   /// Mutex to synchronize access to m_listenerMap
   mutable std::recursive_mutex m_listenerMapMutex;
 
-  /// timer & it's lock
-  mutable ChronoEntity m_timer;
-  mutable bool         m_timerLock = false;
   // When TBB supports unique_ptrs in concurrent queue should be changed
   // using tbb::concurrent_queue<std::unique_ptr<Incident>> IncQueue_t;
   using IncQueue_t = tbb::concurrent_queue<std::unique_ptr<Incident>>;
@@ -115,9 +110,6 @@ namespace {
 IncidentSvc::IncidentSvc( const std::string& name, ISvcLocator* svc ) : base_class( name, svc ) {}
 IncidentSvc::~IncidentSvc() { auto lock = std::scoped_lock{ m_listenerMapMutex }; }
 StatusCode IncidentSvc::finalize() {
-  DEBMSG << m_timer.outputUserTime( "Incident  timing: Mean(+-rms)/Min/Max:%3%(+-%4%)/%6%/%7%[ms] ", System::milliSec )
-         << m_timer.outputUserTime( "Total:%2%[s]", System::Sec ) << endmsg;
-
   m_firedIncidents.clear();
 
   // Finalize this specific service
@@ -245,8 +237,6 @@ void IncidentSvc::i_fireIncident( const Incident& incident, const std::string& l
   }
 }
 void IncidentSvc::fireIncident( const Incident& incident ) {
-
-  Gaudi::Utils::LockedChrono timer( m_timer, m_timerLock );
 
   // Call specific listeners
   i_fireIncident( incident, incident.type() );
