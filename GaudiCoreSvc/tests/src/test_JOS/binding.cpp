@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2019 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "COPYING".                                            *
@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE( PropertyBinding ) {
   TestPropertyHolder           ph;
   Gaudi::Property<std::string> p1{ &ph, "p1", "v1" };
 
-  ph.bindPropertiesTo( jos );
+  BOOST_CHECK( ph.bindPropertiesTo( jos ).isSuccess() );
 
   BOOST_CHECK( jos.has( "test.p1" ) );
   BOOST_CHECK_EQUAL( jos.get( "test.p1" ), "'v1'" );

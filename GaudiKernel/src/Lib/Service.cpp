@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -51,7 +51,10 @@ void Service::sysInitialize_imp() {
       m_outputLevel.value() = setUpMessaging();
     }
 
-    bindPropertiesTo( serviceLocator()->getOptsSvc() );
+    if ( bindPropertiesTo( serviceLocator()->getOptsSvc() ).isFailure() ) {
+      m_initSC = StatusCode::FAILURE;
+      return;
+    }
 
     if ( m_checkToolDeps && !m_autoRetrieveTools ) {
       error() << "Property AutoRetrieveTools must be set TRUE if CheckToolDeps is True" << endmsg;

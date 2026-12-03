@@ -61,7 +61,7 @@ namespace Gaudi {
     m_outputLevel.value() = setUpMessaging();
 
     // Set the Algorithm's properties
-    bindPropertiesTo( serviceLocator()->getOptsSvc() );
+    if ( bindPropertiesTo( serviceLocator()->getOptsSvc() ).isFailure() ) return StatusCode::FAILURE;
 
     // Bypass the initialization if the algorithm is disabled.
     // Need to do this after setProperties.

@@ -607,7 +607,10 @@ StatusCode ApplicationMgr::configure() {
     MsgStream log( m_messageSvc, name() );
     // Get my own options using the Job options service
     if ( log.level() <= MSG::DEBUG ) log << MSG::DEBUG << "Getting my own properties" << endmsg;
-    bindPropertiesTo( serviceLocator()->getOptsSvc() );
+    if ( bindPropertiesTo( serviceLocator()->getOptsSvc() ).isFailure() ) {
+      log << MSG::FATAL << "Failed to set the properties of " << name() << endmsg;
+      return StatusCode::FAILURE;
+    }
   }
 
   // Make sure that the OutputLevel is in sync
