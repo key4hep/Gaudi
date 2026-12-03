@@ -8,6 +8,8 @@
 # granted to it by virtue of its status as an Intergovernmental Organization        #
 # or submit itself to any jurisdiction.                                             #
 #####################################################################################
+import sys
+
 from GaudiConfig2 import Configurables as C
 from GaudiTesting import GaudiExeTest
 
@@ -53,3 +55,18 @@ class TestQualifiedPrivateTool(_PrivateToolTest):
 
 class TestPrivateToolWithParent(_PrivateToolTest):
     command = ["gaudirun.py", f"{__file__}:config_with_parent"]
+
+
+class TestPrivateToolWithoutGaudiRun(_PrivateToolTest):
+    command = [sys.executable, __file__]
+
+
+if __name__ == "__main__":
+    from GaudiConfig2 import Configurable, all_options, mergeConfigs
+
+    from Gaudi import Application
+
+    Configurable.instances = mergeConfigs(config())
+    options = all_options()
+    options["ApplicationMgr.JobOptionsType"] = '"NONE"'
+    raise SystemExit(Application.create("Gaudi::Application", options).run())
