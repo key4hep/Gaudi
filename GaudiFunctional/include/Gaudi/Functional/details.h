@@ -125,6 +125,13 @@ namespace Gaudi::Functional::details {
     if ( out ) put( ctx, out_handle, *std::forward<OptOut>( out ) );
   }
 
+  // TO BE DEPRECATED: use put( const EventContext&, handle, out ) instead
+  template <typename OutHandle, typename Out>
+  auto put( const OutHandle& out_handle, Out&& out )
+      -> decltype( put( std::declval<const EventContext&>(), out_handle, std::forward<Out>( out ) ) ) {
+    return put( Gaudi::Hive::currentContext(), out_handle, std::forward<Out>( out ) );
+  }
+
   /////////////////////////////////////////
   // adapt to differences between eg. std::vector (which has push_back) and KeyedContainer (which has insert)
   // adapt to getting a T, and a container wanting T* by doing new T{ std::move(out) }
