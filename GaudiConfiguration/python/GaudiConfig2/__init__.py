@@ -12,7 +12,6 @@
 from GaudiConfig2._db import ConfigurablesDB
 
 Configurables = ConfigurablesDB(__name__ + ".Configurables")
-del ConfigurablesDB  # no need to use this class after this point
 
 import re
 
