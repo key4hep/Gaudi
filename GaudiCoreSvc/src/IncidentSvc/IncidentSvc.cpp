@@ -23,9 +23,11 @@
 #include <GaudiKernel/Service.h>
 #include <GaudiKernel/SmartIF.h>
 #include <GaudiKernel/StringKey.h>
+#include <GaudiKernel/finally.h>
 
 // STL includes
 #include <list>
+#include <utility>
 
 // TBB includes
 #include <tbb/concurrent_queue.h>
@@ -197,15 +199,10 @@ void IncidentSvc::i_fireIncident( const Incident& incident, const std::string& l
   auto ilisteners = m_listenerMap.find( listenerType );
   if ( m_listenerMap.end() == ilisteners ) return;
 
-  // setting this pointer will avoid that a call to removeListener() during
-  // the loop triggers a segfault
-  m_currentIncidentType = &incident.type();
-  std::string curIncTyp;
-  if ( m_currentIncidentType != nullptr ) {
-    curIncTyp = *m_currentIncidentType;
-  } else {
-    curIncTyp = "UNKNOWN";
-  }
+  // Defer removal while iterating, restoring the outer dispatch even when a listener throws.
+  auto restoreCurrentIncident = finally( [this, previous = std::exchange( m_currentIncidentType, &incident.type() )] {
+    m_currentIncidentType = previous;
+  } );
 
   bool firedSingleShot = false;
 
@@ -223,19 +220,19 @@ void IncidentSvc::i_fireIncident( const Incident& incident, const std::string& l
       error() << "Exception with tag=" << exc.tag()
               << " is caught"
                  " handling incident "
-              << curIncTyp << " in listener " << getListenerName( listener.iListener ) << endmsg;
+              << incident.type() << " in listener " << getListenerName( listener.iListener ) << endmsg;
       error() << exc << endmsg;
-      if ( listener.rethrow ) { throw exc; }
+      if ( listener.rethrow ) { throw; }
     } catch ( const std::exception& exc ) {
       error() << "Standard std::exception is caught"
                  " handling incident "
-              << curIncTyp << " in listener " << getListenerName( listener.iListener ) << endmsg;
+              << incident.type() << " in listener " << getListenerName( listener.iListener ) << endmsg;
       error() << exc.what() << endmsg;
-      if ( listener.rethrow ) { throw exc; }
+      if ( listener.rethrow ) { throw; }
     } catch ( ... ) {
       error() << "UNKNOWN Exception is caught"
                  " handling incident "
-              << curIncTyp << " in listener " << getListenerName( listener.iListener ) << endmsg;
+              << incident.type() << " in listener " << getListenerName( listener.iListener ) << endmsg;
       if ( listener.rethrow ) { throw; }
     }
     // check wheter one of the listeners is singleShot
@@ -246,8 +243,6 @@ void IncidentSvc::i_fireIncident( const Incident& incident, const std::string& l
     std::erase_if( listeners, []( const Listener& i ) { return i.singleShot; } );
     if ( listeners.empty() ) m_listenerMap.erase( ilisteners );
   }
-
-  m_currentIncidentType = nullptr;
 }
 void IncidentSvc::fireIncident( const Incident& incident ) {
 
