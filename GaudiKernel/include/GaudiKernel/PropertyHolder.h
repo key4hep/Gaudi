@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -235,15 +235,40 @@ public:
     return nullptr;
   }
 
-  void bindPropertiesTo( Gaudi::Interfaces::IOptionsSvc& optsSvc ) {
-    auto set_prop = [&optsSvc, this]( auto prop ) { optsSvc.bind( this->name(), prop ); };
+  StatusCode bindPropertiesTo( Gaudi::Interfaces::IOptionsSvc& optsSvc ) {
+    StatusCode sc       = StatusCode::SUCCESS;
+    auto       set_prop = [&optsSvc, &sc, this]( Gaudi::Details::PropertyBase* prop ) {
+      try {
+        optsSvc.bind( this->name(), prop );
+      } catch ( const std::exception& e ) {
+        sc = StatusCode::FAILURE;
+        reportBindingError( *prop, e.what() );
+      } catch ( ... ) {
+        sc = StatusCode::FAILURE;
+        reportBindingError( *prop, "unknown exception" );
+      }
+    };
     std::for_each( begin( m_properties ), end( m_properties ), set_prop );
     std::for_each( begin( m_remoteProperties ), end( m_remoteProperties ), [&set_prop, this]( auto& rem ) {
       if ( rem.owner ) set_prop( this->property( rem.remName, rem.owner->getProperties() ) );
     } );
+    return sc;
   }
 
 private:
+  void reportBindingError( const Gaudi::Details::PropertyBase& prop, std::string_view reason ) const {
+    auto print = [&]( MsgStream& log ) {
+      log << MSG::FATAL << "Cannot set property '" << prop.name() << "' of '" << this->name()
+          << "' from the job options: " << reason << endmsg;
+    };
+    if constexpr ( requires { this->msgStream(); } ) {
+      print( this->msgStream() );
+    } else {
+      MsgStream log( Gaudi::svcLocator()->service<IMessageSvc>( "MessageSvc" ), this->name() );
+      print( log );
+    }
+  }
+
   /// get the property by name form the proposed list
   Gaudi::Details::PropertyBase* property( std::string_view                                  name,
                                           const std::vector<Gaudi::Details::PropertyBase*>& props ) const {

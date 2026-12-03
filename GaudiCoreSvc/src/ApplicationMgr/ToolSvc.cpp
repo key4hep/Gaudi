@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -590,7 +590,10 @@ StatusCode ToolSvc::create( const std::string& tooltype, const std::string& tool
   // to downcast IAlgTool to AlgTool in order to set the properties via the JobOptions
   // service
   AlgTool* mytool = dynamic_cast<AlgTool*>( toolguard.get() );
-  if ( mytool ) mytool->bindPropertiesTo( serviceLocator()->getOptsSvc() );
+  if ( mytool && mytool->bindPropertiesTo( serviceLocator()->getOptsSvc() ).isFailure() ) {
+    error() << "Error setting the properties of tool '" << fullname << "'" << endmsg;
+    return StatusCode::FAILURE;
+  }
 
   // Initialize the Tool
   StatusCode sc = StatusCode::FAILURE;

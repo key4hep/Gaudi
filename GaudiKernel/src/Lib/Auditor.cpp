@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -22,8 +22,8 @@ StatusCode Gaudi::Auditor::sysInitialize() {
     // this initializes the messaging, in case property update handlers need to print
     // and update the property value bypassing the update handler
     m_outputLevel.value() = setUpMessaging();
-    // Set the Algorithm's properties
-    bindPropertiesTo( serviceLocator()->getOptsSvc() );
+    // Set the Auditor's properties
+    if ( bindPropertiesTo( serviceLocator()->getOptsSvc() ).isFailure() ) return StatusCode::FAILURE;
     try {
       // Invoke the initialize() method of the derived class
       return initialize().andThen( [&] { m_isInitialized = true; } );
