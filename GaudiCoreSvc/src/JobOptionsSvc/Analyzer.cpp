@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -342,7 +342,7 @@ static bool Analyze( gp::Node* node, std::string_view search_path, gp::IncludedF
   return result;
 }
 
-bool Unreference( gp::Catalog& catalog, gp::Messages* messages ) {
+static bool Unreference( gp::Catalog& catalog, gp::Messages* messages ) {
   bool unreference_result = true;
   for ( auto& client : catalog ) {
     for ( auto& current : client.second ) {

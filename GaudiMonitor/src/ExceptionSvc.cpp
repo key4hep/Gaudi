@@ -74,7 +74,9 @@ private:
 
 DECLARE_COMPONENT( ExceptionSvc )
 
-inline void toupper( std::string& s ) { std::transform( s.begin(), s.end(), s.begin(), (int ( * )( int ))toupper ); }
+static inline void toupper( std::string& s ) {
+  std::transform( s.begin(), s.end(), s.begin(), (int ( * )( int ))toupper );
+}
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 

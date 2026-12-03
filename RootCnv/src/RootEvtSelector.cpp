@@ -28,64 +28,66 @@ class TBranch;
  *  Gaudi namespace declaration
  */
 namespace Gaudi {
+  namespace {
 
-  /** @class RootEvtSelectorContext
-   *
-   *  ROOT specific event selector context.
-   *  See the base class for a detailed description.
-   *
-   *  @author  M.Frank
-   *  @version 1.0
-   */
-  class RootEvtSelectorContext : public IEvtSelector::Context {
-  public:
-    /// Definition of the file container
-    typedef std::vector<std::string> Files;
+    /** @class RootEvtSelectorContext
+     *
+     *  ROOT specific event selector context.
+     *  See the base class for a detailed description.
+     *
+     *  @author  M.Frank
+     *  @version 1.0
+     */
+    class RootEvtSelectorContext : public IEvtSelector::Context {
+    public:
+      /// Definition of the file container
+      typedef std::vector<std::string> Files;
 
-  private:
-    /// Reference to the hosting event selector instance
-    const RootEvtSelector* m_sel;
-    /// The file container managed by this context
-    Files m_files;
-    /// The iterator to the
-    Files::const_iterator m_fiter;
-    /// Current entry of current file
-    long m_entry;
-    /// Reference to the top level branch (typically /Event) used to iterate
-    TBranch* m_branch;
-    /// Connection fid
-    std::string m_fid;
+    private:
+      /// Reference to the hosting event selector instance
+      const RootEvtSelector* m_sel;
+      /// The file container managed by this context
+      Files m_files;
+      /// The iterator to the
+      Files::const_iterator m_fiter;
+      /// Current entry of current file
+      long m_entry;
+      /// Reference to the top level branch (typically /Event) used to iterate
+      TBranch* m_branch;
+      /// Connection fid
+      std::string m_fid;
 
-  public:
-    /// Standard constructor with initialization
-    RootEvtSelectorContext( const RootEvtSelector* s )
-        : m_sel( s ), m_fiter( m_files.begin() ), m_entry( -1 ), m_branch( nullptr ) {}
-    /// Access to the file container
-    const Files& files() const { return m_files; }
-    /// Set the file container
-    void setFiles( const Files& f ) {
-      m_files = f;
-      m_fiter = m_files.begin();
-    }
-    /// Context identifier
-    void* identifier() const override { return const_cast<RootEvtSelector*>( m_sel ); }
-    /// Access to the file iterator
-    Files::const_iterator fileIterator() const { return m_fiter; }
-    /// Set file iterator
-    void setFileIterator( Files::const_iterator i ) { m_fiter = i; }
-    /// Access to the current event entry number
-    long entry() const { return m_entry; }
-    /// Set current event entry number
-    void setEntry( long e ) { m_entry = e; }
-    /// Set connection FID
-    void setFID( const std::string& fid ) { m_fid = fid; }
-    /// Access connection fid
-    const std::string& fid() const { return m_fid; }
-    /// Access to the top level branch (typically /Event) used to iterate
-    TBranch* branch() const { return m_branch; }
-    /// Set the top level branch (typically /Event) used to iterate
-    void setBranch( TBranch* b ) { m_branch = b; }
-  };
+    public:
+      /// Standard constructor with initialization
+      RootEvtSelectorContext( const RootEvtSelector* s )
+          : m_sel( s ), m_fiter( m_files.begin() ), m_entry( -1 ), m_branch( nullptr ) {}
+      /// Access to the file container
+      const Files& files() const { return m_files; }
+      /// Set the file container
+      void setFiles( const Files& f ) {
+        m_files = f;
+        m_fiter = m_files.begin();
+      }
+      /// Context identifier
+      void* identifier() const override { return const_cast<RootEvtSelector*>( m_sel ); }
+      /// Access to the file iterator
+      Files::const_iterator fileIterator() const { return m_fiter; }
+      /// Set file iterator
+      void setFileIterator( Files::const_iterator i ) { m_fiter = i; }
+      /// Access to the current event entry number
+      long entry() const { return m_entry; }
+      /// Set current event entry number
+      void setEntry( long e ) { m_entry = e; }
+      /// Set connection FID
+      void setFID( const std::string& fid ) { m_fid = fid; }
+      /// Access connection fid
+      const std::string& fid() const { return m_fid; }
+      /// Access to the top level branch (typically /Event) used to iterate
+      TBranch* branch() const { return m_branch; }
+      /// Set the top level branch (typically /Event) used to iterate
+      void setBranch( TBranch* b ) { m_branch = b; }
+    };
+  } // namespace
 } // namespace Gaudi
 
 using namespace Gaudi;

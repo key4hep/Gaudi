@@ -232,14 +232,16 @@ DECLARE_COMPONENT( ChronoStatSvc )
 // ============================================================================
 //  comparison functor
 // ============================================================================
-constexpr struct CompareFirstOfPointerPair_t {
-  template <typename S, typename T>
-  inline bool operator()( const std::pair<S*, T*>& p1, const std::pair<S*, T*>& p2 ) const {
-    auto e1 = p1.first;
-    auto e2 = p2.first;
-    return ( !e1 || !e2 ) || *e1 < *e2;
-  }
-} CompareFirstOfPointerPair{};
+namespace {
+  constexpr struct CompareFirstOfPointerPair_t {
+    template <typename S, typename T>
+    inline bool operator()( const std::pair<S*, T*>& p1, const std::pair<S*, T*>& p2 ) const {
+      auto e1 = p1.first;
+      auto e2 = p2.first;
+      return ( !e1 || !e2 ) || *e1 < *e2;
+    }
+  } CompareFirstOfPointerPair{};
+} // namespace
 // ============================================================================
 // Compound assignment operator.
 // ============================================================================

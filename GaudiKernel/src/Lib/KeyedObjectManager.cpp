@@ -64,16 +64,18 @@ namespace Containers {
     vector( vector&& ) = default;
   };
 
-  template <class CONT>
-  class find {
-    const void* m_obj;
-    using v_type = typename CONT::value_type;
+  namespace {
+    template <class CONT>
+    class find {
+      const void* m_obj;
+      using v_type = typename CONT::value_type;
 
-  public:
-    find( const void* o ) : m_obj( o ) {}
-    bool operator()( const void* cmp ) const { return cmp == m_obj; }
-    bool operator()( const v_type& cmp ) const { return ( *this )( cmp.second ); }
-  };
+    public:
+      find( const void* o ) : m_obj( o ) {}
+      bool operator()( const void* cmp ) const { return cmp == m_obj; }
+      bool operator()( const v_type& cmp ) const { return ( *this )( cmp.second ); }
+    };
+  } // namespace
 } // namespace Containers
 void Containers::cannotAssignObjectKey() {
   throw GaudiException( "Cannot assign key to keyed object! Object already has a key.", "KeyedObject",
