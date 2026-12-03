@@ -1,0 +1,58 @@
+#!/bin/bash -ex
+#####################################################################################
+# (c) Copyright 2026 CERN for the benefit of the LHCb and ATLAS collaborations      #
+#                                                                                   #
+# This software is distributed under the terms of the Apache version 2 licence,     #
+# copied verbatim in the file "LICENSE".                                            #
+#                                                                                   #
+# In applying this licence, CERN does not waive the privileges and immunities       #
+# granted to it by virtue of its status as an Intergovernmental Organization        #
+# or submit itself to any jurisdiction.                                             #
+#####################################################################################
+# Build and test the projects of GaudiExamples/toyexp one by one, as a stack of
+# independent projects on top of an installed Gaudi (the way an experiment
+# builds its software).
+#
+# Usage: test-toyexp-stack <LCG version> <platform>
+export LCG_VERSION=$1
+export platform=$2
+
+if [ ! -e install_dirs.sh -o ! -e Gaudi-*.tar.zst ] ; then
+    echo "this script must be run from gitlab-ci"
+    exit 1
+fi
+
+# Dependencies (compiler, ROOT, ...) from an LCG view
+. /cvmfs/sft.cern.ch/lcg/views/LCG_${LCG_VERSION}/${platform}/setup.sh
+export CONFIGURABLE_DB_IGNORE="/cvmfs/sft.cern.ch/lcg/views/LCG_${LCG_VERSION}/${platform}/lib/Gaudi.confdb,/cvmfs/sft.cern.ch/lcg/views/LCG_${LCG_VERSION}/${platform}/lib/Gaudi.confdb2"
+
+# Gaudi, as installed by the build on the LCG view (examples are not installed)
+source install_dirs.sh
+filename=$(ls Gaudi-*.tar.zst)
+tar xf $filename
+GAUDI_PREFIX=$PWD/${filename%.tar.zst}
+
+# Prefix where the projects of the stack are installed
+STACK_PREFIX=$PWD/toyexp-install
+
+# Environment to find what is installed (the CMake configuration of each
+# project takes care of its own dependencies when running its tests, but the
+# tests of the last project run the jobs of all the previous ones)
+for prefix in $GAUDI_PREFIX $STACK_PREFIX ; do
+    export CMAKE_PREFIX_PATH=$prefix:$CMAKE_PREFIX_PATH
+    export PATH=$prefix/$CMAKE_INSTALL_BINDIR:$PATH
+    export LD_LIBRARY_PATH=$prefix/$CMAKE_INSTALL_LIBDIR:$LD_LIBRARY_PATH
+    export PYTHONPATH=$prefix/$GAUDI_INSTALL_PYTHONDIR:$PYTHONPATH
+    export GAUDI_PLUGIN_PATH=$prefix/$GAUDI_INSTALL_PLUGINDIR:$GAUDI_PLUGIN_PATH
+done
+
+cmake --version
+for project in Core Sim Reco Ana ; do
+    echo "=== toyexp/$project"
+    build_dir=$PWD/build-toyexp-$project
+    cmake -S GaudiExamples/toyexp/$project -B $build_dir -Wno-dev \
+        -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=$STACK_PREFIX
+    cmake --build $build_dir
+    ctest --test-dir $build_dir --output-on-failure --no-tests=ignore
+    cmake --install $build_dir
+done

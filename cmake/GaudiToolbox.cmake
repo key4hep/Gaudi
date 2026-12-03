@@ -796,6 +796,9 @@ endfunction()
   ``PREFIX prefix.for.test.name``
     string to prefix to the filename to construct the test name, by default it
     is ``<current_dir basename>.pytest.<ROOT_DIR base name>.``
+    (if the project is built as a subproject of another one, the basename is
+    replaced by the path of the current directory relative to the top level
+    source directory, with ``/`` replaced by ``.``)
 
   ``LABELS label1 label2``
     optional labels to add to all the tests generated with this call
@@ -859,6 +862,14 @@ function(gaudi_add_pytest)
     endif()
     # set baseline for PREFIX and ROOT_DIR defaults
     set(ARG_PREFIX_DEFAULT "${package_name}.pytest.")
+    if(NOT PROJECT_NAME STREQUAL CMAKE_PROJECT_NAME)
+        # we are a subproject of a bigger build, so we prefix the test names
+        # with the path of the current directory relative to the top level one
+        # to keep them unique and recognizable
+        file(RELATIVE_PATH _rel_dir "${CMAKE_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
+        string(REPLACE "/" "." _rel_dir "${_rel_dir}")
+        set(ARG_PREFIX_DEFAULT "${_rel_dir}.pytest.")
+    endif()
     set(ARG_ROOT_DIR_DEFAULT "${CMAKE_CURRENT_SOURCE_DIR}")
     # deal with the different possible numbers of paths (none, one, many)
     list(LENGTH ARG_UNPARSED_ARGUMENTS N_of_roots)

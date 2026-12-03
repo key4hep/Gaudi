@@ -142,6 +142,8 @@ variables:
     - cp build/Testing/$(head -1 build/Testing/TAG)/Test.xml .
     - echo "Test results can be browsed at https://lhcb-nightlies.web.cern.ch/utils/test_report?url=${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}/artifacts/raw/Test.xml"
     - test "$result" = "success"
+    - ( cd build && cpack -G TZST )
+    - mv build/Gaudi-*.tar.zst build/install_dirs.sh .
 
 .key4hep_nightly_build: &template_key4hep_nightly_build
   <<: *template_build
@@ -504,6 +506,19 @@ cmake-install:108c:x86_64-el9-gcc15-opt:
       artifacts: true
   script:
     - ci-utils/test-cmake-install
+  artifacts: {}
+  cache: {}
+
+# Build the projects of GaudiExamples/toyexp one by one on top of an installed
+# Gaudi (built on an LCG view, the examples are not installed) and run their tests
+toyexp-stack:110:x86_64-el9-gcc15-opt:
+  <<: *template_build
+  image: gitlab-registry.cern.ch/lhcb-docker/os-base/alma9-devel:latest
+  needs:
+    - job: "lcg-view:110:x86_64-el9-gcc15-opt"
+      artifacts: true
+  script:
+    - ci-utils/test-toyexp-stack $LCG_VERSION $platform
   artifacts: {}
   cache: {}
 

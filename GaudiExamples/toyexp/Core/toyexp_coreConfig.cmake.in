@@ -1,0 +1,34 @@
+#####################################################################################
+# (c) Copyright 2024-2026 CERN for the benefit of the LHCb and ATLAS collaborations #
+#                                                                                   #
+# This software is distributed under the terms of the Apache version 2 licence,     #
+# copied verbatim in the file "LICENSE".                                            #
+#                                                                                   #
+# In applying this licence, CERN does not waive the privileges and immunities       #
+# granted to it by virtue of its status as an Intergovernmental Organization        #
+# or submit itself to any jurisdiction.                                             #
+#####################################################################################
+# CMake package configuration file of toyexp_core.
+#
+# It is what makes `find_package(toyexp_core)` work in the projects that
+# depend on this one (Sim, Reco, Ana): it looks for the dependencies of this
+# project, imports the exported targets (`toyexp_core::...`) and, as a
+# convenience for the tests, adds the installed libraries and headers to the
+# runtime environment. It is generated from this template by
+# `configure_package_config_file` in the CMakeLists.txt of this project.
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(Gaudi)
+
+# the targets exported by the project
+include("${CMAKE_CURRENT_LIST_DIR}/toyexp_coreTargets.cmake")
+
+# make what is installed with this project available to the tests of the
+# projects depending on it
+if(NOT GAUDI_NO_TOOLBOX)
+    _gaudi_runtime_prepend(ld_library_path @PACKAGE_CMAKE_INSTALL_LIBDIR@)
+    _gaudi_runtime_prepend(root_include_path @PACKAGE_CMAKE_INSTALL_INCLUDEDIR@)
+endif()
+
+check_required_components(toyexp_core)
