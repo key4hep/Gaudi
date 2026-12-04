@@ -94,10 +94,13 @@ def pytest_collection_modifyitems(session, config, items):
     session.ctest_files = set(item.path for item in items)
     session.ctest_fixture_setup = defaultdict(set)
     session.ctest_fixture_required = defaultdict(set)
+    session.ctest_shared_cwd = defaultdict(set)
     for item in items:
         for marker in ("ctest_fixture_setup", "ctest_fixture_required"):
             for mark in item.iter_markers(name=marker):
                 getattr(session, marker)[item.path].update(mark.args)
+        for mark in item.iter_markers(name="shared_cwd"):
+            session.ctest_shared_cwd[item.path].update(mark.args)
 
 
 TEST_DESC_TEMPLATE = """
@@ -133,6 +136,20 @@ def _resolve_sanitizer_lib(name):
         if directory and os.path.isfile(os.path.join(directory, name)):
             return os.path.join(directory, name)
     return name  # not found: fall back to the bare name, as before
+
+
+def _shared_cwd_lock_name(config, cwd_id):
+    """
+    Name of the CTest resource lock protecting the working directory shared by
+    tests marked with `shared_cwd(cwd_id)`.
+
+    The name is derived from the actual directory (which depends on the pytest
+    cache directory), so that the same id used in different packages does not
+    serialize unrelated tests.
+    """
+    from GaudiTesting.pytest.fixtures import _path_for_shared_cwd
+
+    return f"shared_cwd:{_path_for_shared_cwd(config, cwd_id)}"
 
 
 def pytest_collection_finish(session):
@@ -202,6 +219,18 @@ def pytest_collection_finish(session):
         if session.ctest_fixture_required.get(path):
             for fixture in session.ctest_fixture_required[path]:
                 consumers[name].append(fixture)
+
+        if session.ctest_shared_cwd.get(path):
+            # tests sharing a working directory can read and write the same files,
+            # so they must not run concurrently (FIXTURES_REQUIRED only orders
+            # producers before consumers, it does not serialize the consumers)
+            locks = sorted(
+                _shared_cwd_lock_name(session.config, cwd_id)
+                for cwd_id in session.ctest_shared_cwd[path]
+            )
+            output.write(
+                f'set_tests_properties({name} PROPERTIES RESOURCE_LOCK "{";".join(locks)}")\n'
+            )
 
         names.append(name)
 
