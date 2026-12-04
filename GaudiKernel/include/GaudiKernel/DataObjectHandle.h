@@ -98,11 +98,6 @@ namespace details {
     using type = std::optional<Gaudi::NamedRange_<T>>;
   };
 
-  template <typename T, std::size_t Extent, typename U>
-  struct Payload_helper<Gaudi::DataHandle::Reader, std::span<const T, Extent>, U> {
-    using type = std::span<const T, Extent>;
-  };
-
   template <Gaudi::DataHandle::Mode mode, typename T, typename U = T>
   using Payload_t = typename Payload_helper<mode, T, U>::type;
 
@@ -338,6 +333,7 @@ auto DataObjectHandle<std::optional<Gaudi::NamedRange_<ValueType>>>::get( const 
 
 //---------------------------------------------------------------------------
 /// Read-only spans hide the payload's container and allocator types from readers.
+/// Use this specialization explicitly. DataObjectReadHandle<View> reads a stored span object.
 template <typename T, std::size_t Extent>
 class DataObjectHandle<std::span<const T, Extent>> : public DataObjectHandleBase {
 public:

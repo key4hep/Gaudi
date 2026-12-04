@@ -9,10 +9,24 @@
 * or submit itself to any jurisdiction.                                             *
 \***********************************************************************************/
 #include <GaudiKernel/AnyDataWrapper.h>
+#include <GaudiKernel/DataObjectHandle.h>
 #include <array>
+#include <concepts>
 #include <list>
 #include <memory_resource>
+#include <span>
 #include <vector>
+
+namespace {
+  using Span             = std::span<const int* const>;
+  using StoredSpanHandle = DataObjectReadHandle<Span>;
+  static_assert( requires( const StoredSpanHandle& stored, const DataObjectHandle<Span>& borrowed,
+                           const EventContext& ctx ) {
+    { stored.get() } -> std::same_as<Span*>;
+    { stored.get( ctx ) } -> std::same_as<Span*>;
+    { borrowed.get( ctx ) } -> std::same_as<Span>;
+  } );
+} // namespace
 
 // Catch2 v3
 #include <catch2/catch_test_macros.hpp>
