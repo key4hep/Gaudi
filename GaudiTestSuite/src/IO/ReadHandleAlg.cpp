@@ -9,9 +9,36 @@
 * or submit itself to any jurisdiction.                                             *
 \***********************************************************************************/
 
-// This file exists solely to give ReadHandleAlg.h a translation unit. ReadHandleAlg is
-// defined entirely in its header, which also contains the DECLARE_COMPONENT macro that
-// registers the factory with the Gaudi plugin service. Without a .cpp that #includes the
-// header, DECLARE_COMPONENT never fires
+#include <Gaudi/Functional/MergingTransformer.h>
+#include <GaudiKernel/DataHandle.h>
+#include <GaudiKernel/DataObjectHandle.h>
+#include <GaudiTestSuite/Counter.h>
+#include <GaudiTestSuite/Event.h>
+#include <GaudiTestSuite/MyTrack.h>
 
-#include "ReadHandleAlg.h"
+namespace Gaudi::TestSuite {
+
+  using Additional = Gaudi::Functional::vector_of_const_<Collision>;
+  using ReadHandleAlgBase =
+      Gaudi::Functional::MergingConsumer<void( const EventContext&, const Collision&, const Additional& )>;
+
+  class ReadHandleAlg : public ReadHandleAlgBase {
+  public:
+    /// Standard constructor
+    ReadHandleAlg( const std::string& name, ISvcLocator* pSvcLocator )
+        : ReadHandleAlgBase{
+              name, pSvcLocator, { KeyValue{ "Input", "/Event/MyCollision" }, KeyValues{ "AdditionalInputs", {} } } } {}
+
+    bool isClonable() const override { return true; }
+
+    void operator()( const EventContext& ctx, const Collision& c, const Additional& additional ) const override {
+      const int evtNum = ctx.evt();
+      info() << "Event " << evtNum << " Collision number " << c.collision() << endmsg;
+      for ( const auto& input : additional ) {
+        info() << "Event " << evtNum << " additional Collision number " << input.collision() << endmsg;
+      }
+    }
+  };
+} // namespace Gaudi::TestSuite
+
+DECLARE_COMPONENT( Gaudi::TestSuite::ReadHandleAlg )
