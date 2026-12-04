@@ -26,26 +26,26 @@ stdout: |-
   ApplicationMgr        INFO Application Manager Initialized successfully
   ApplicationMgr        INFO Application Manager Started successfully
   HiveSlimEventLo...    INFO Starting loop on events
-  ReEntAlg              INFO execute(): context: (s: 0  e: 0) index: 0 cardinality: 0
   ReEntAlg              INFO ... done in 2000 ms for s: 0  e: 0
-  ReEntAlg              INFO execute(): context: (s: 0  e: 3) index: 0 cardinality: 0
-  ReEntAlg              INFO execute(): context: (s: 1  e: 1) index: 0 cardinality: 0
-  ReEntAlg              INFO execute(): context: (s: 2  e: 2) index: 0 cardinality: 0
   ReEntAlg              INFO ... done in 2000 ms for s: 0  e: 3
-  ReEntAlg              INFO execute(): context: (s: 0  e: 4) index: 0 cardinality: 0
-  ReEntAlg              INFO ... done in 2500 ms for s: 1  e: 1
-  ReEntAlg              INFO execute(): context: (s: 1  e: 5) index: 0 cardinality: 0
-  ReEntAlg              INFO ... done in 3000 ms for s: 2  e: 2
-  ReEntAlg              INFO execute(): context: (s: 2  e: 6) index: 0 cardinality: 0
   ReEntAlg              INFO ... done in 2000 ms for s: 0  e: 4
-  ReEntAlg              INFO execute(): context: (s: 0  e: 7) index: 0 cardinality: 0
-  ReEntAlg              INFO ... done in 2500 ms for s: 1  e: 5
-  ReEntAlg              INFO execute(): context: (s: 1  e: 8) index: 0 cardinality: 0
   ReEntAlg              INFO ... done in 2000 ms for s: 0  e: 7
-  ReEntAlg              INFO execute(): context: (s: 0  e: 9) index: 0 cardinality: 0
-  ReEntAlg              INFO ... done in 3000 ms for s: 2  e: 6
-  ReEntAlg              INFO ... done in 2500 ms for s: 1  e: 8
   ReEntAlg              INFO ... done in 2000 ms for s: 0  e: 9
+  ReEntAlg              INFO ... done in 2500 ms for s: 1  e: 1
+  ReEntAlg              INFO ... done in 2500 ms for s: 1  e: 5
+  ReEntAlg              INFO ... done in 2500 ms for s: 1  e: 8
+  ReEntAlg              INFO ... done in 3000 ms for s: 2  e: 2
+  ReEntAlg              INFO ... done in 3000 ms for s: 2  e: 6
+  ReEntAlg              INFO execute(): context: (s: 0  e: 0) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 0  e: 3) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 0  e: 4) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 0  e: 7) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 0  e: 9) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 1  e: 1) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 1  e: 5) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 1  e: 8) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 2  e: 2) index: 0 cardinality: 0
+  ReEntAlg              INFO execute(): context: (s: 2  e: 6) index: 0 cardinality: 0
   HiveSlimEventLo...    INFO 0 events were SKIPed
   ApplicationMgr        INFO Application Manager Stopped successfully
   ReEntAlg              INFO Maximum number of concurrent executions: 3
