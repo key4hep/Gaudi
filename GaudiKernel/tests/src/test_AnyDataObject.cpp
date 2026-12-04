@@ -20,11 +20,10 @@
 namespace {
   using Span             = std::span<const int* const>;
   using StoredSpanHandle = DataObjectReadHandle<Span>;
-  static_assert( requires( const StoredSpanHandle& stored, const DataObjectHandle<Span>& borrowed,
-                           const EventContext& ctx ) {
+  static_assert( requires( const StoredSpanHandle& stored, const EventContext& ctx ) {
     { stored.get() } -> std::same_as<Span*>;
     { stored.get( ctx ) } -> std::same_as<Span*>;
-    { borrowed.get( ctx ) } -> std::same_as<Span>;
+    { stored.getView( ctx ) } -> std::same_as<Span>;
   } );
 } // namespace
 
@@ -83,12 +82,15 @@ TEST_CASE( "AnyDataWrapper spans hide container and allocator types", "[AnyDataO
   AnyDataWrapper<std::vector<int>>      vector{ { 1, 2, 3 } };
   AnyDataWrapper<std::pmr::vector<int>> allocated{ std::pmr::vector<int>{ 1, 2, 3 } };
   AnyDataWrapper<std::array<int, 3>>    array{ { 1, 2, 3 } };
+  AnyDataWrapper<std::span<const int>>  span{ std::span<const int>{ array.getData() } };
   check( vector );
   check( allocated );
   check( array );
+  check( span );
   CHECK( vector.view().data() == vector.getData().data() );
   CHECK( allocated.view().data() == allocated.getData().data() );
   CHECK( array.view().data() == array.getData().data() );
+  CHECK( span.view().data() == array.getData().data() );
 }
 
 TEST_CASE( "AnyDataWrapper distinguishes empty storage from unsupported storage", "[AnyDataObject]" ) {

@@ -189,7 +189,7 @@ namespace Gaudi::Functional::details {
   // if Container is a pointer, then we're optional items
   namespace details2 {
     template <typename T>
-    constexpr static bool is_gaudi_range_v = false;
+    constexpr static bool is_gaudi_range_v = ::details::is_readonly_span_v<T>;
 
     template <typename T>
     constexpr static bool is_gaudi_range_v<Gaudi::Range_<T>> = true;
@@ -205,6 +205,11 @@ namespace Gaudi::Functional::details {
       template <template <typename> class Handle, std::convertible_to<In> I>
       auto operator()( const EventContext& ctx, const Handle<I>& h ) -> const In& {
         return *h.get( ctx );
+      }
+      template <typename I>
+        requires( ::details::is_readonly_span_v<I> && std::convertible_to<I, In> )
+      auto operator()( const EventContext& ctx, const DataObjectReadHandle<I>& h ) -> In {
+        return h.getView( ctx );
       }
       template <template <typename> class Handle, typename I>
       auto operator()( const EventContext& ctx, const Handle<Gaudi::Range_<I>>& h ) -> In {
@@ -673,6 +678,12 @@ namespace Gaudi::Functional::details {
   template <typename Algo>
   const EventContext& get( const EventContextHandle&, const Algo&, const EventContext& ctx ) {
     return ctx;
+  }
+
+  template <typename T, typename Algo>
+    requires ::details::is_readonly_span_v<T>
+  auto get( const DataObjectReadHandle<T>& handle, const Algo&, const EventContext& ctx ) {
+    return handle.getView( ctx );
   }
 
   template <template <typename> class Handle, typename In, typename Algo>

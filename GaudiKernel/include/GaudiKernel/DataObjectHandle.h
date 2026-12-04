@@ -24,6 +24,11 @@
 //
 namespace details {
   template <typename T>
+  inline constexpr bool is_readonly_span_v = false;
+  template <typename T, std::size_t Extent>
+  inline constexpr bool is_readonly_span_v<std::span<const T, Extent>> = true;
+
+  template <typename T>
   using Converter_t = T ( * )( const DataObject* );
 
   template <typename Range, typename StorageType>
@@ -332,42 +337,6 @@ auto DataObjectHandle<std::optional<Gaudi::NamedRange_<ValueType>>>::get( const 
 }
 
 //---------------------------------------------------------------------------
-/// Read-only spans hide the payload's container and allocator types from readers.
-/// Use this specialization explicitly. DataObjectReadHandle<View> reads a stored span object.
-template <typename T, std::size_t Extent>
-class DataObjectHandle<std::span<const T, Extent>> : public DataObjectHandleBase {
-public:
-  using DataObjectHandleBase::DataObjectHandleBase;
-  using View = std::span<const T, Extent>;
-
-  View get( const EventContext& ctx ) const {
-    auto view = getIfExists( ctx );
-    if ( !view ) {
-      throw GaudiException( "Cannot retrieve '" + objKey() + "' from transient store.",
-                            m_owner ? owner()->name() : "no owner", StatusCode::FAILURE );
-    }
-    return *view;
-  }
-
-  std::optional<View> getIfExists( const EventContext& ctx ) const {
-    auto object = fetch( ctx );
-    if ( !object ) return std::nullopt;
-    if ( auto storage = dynamic_cast<const ContiguousView<T>*>( object ) ) {
-      auto view = storage->view();
-      if ( Extent == std::dynamic_extent || view.size() == Extent ) return View{ view.data(), view.size() };
-    }
-    ::details::throwRangeConversionError( objKey(), typeid( View ), *object );
-  }
-
-  bool exist( const EventContext& ctx ) const { return getIfExists( ctx ).has_value(); }
-
-  std::string pythonRepr() const override {
-    return ::details::replace_all( DataObjectHandleBase::pythonRepr(), default_type,
-                                   System::typeinfoName( typeid( View ) ) );
-  }
-};
-
-//---------------------------------------------------------------------------
 /// specialization for AnyDataWrapper
 template <typename T>
 class DataObjectHandle<AnyDataWrapper<T>> : public DataObjectHandleBase {
@@ -549,6 +518,31 @@ public:
   template <typename... Args>
   DataObjectReadHandle( std::tuple<Args...>&& args )
       : DataObjectReadHandle( std::move( args ), std::index_sequence_for<Args...>{} ) {}
+
+  /// Read an existing span or borrow matching contiguous storage from the event.
+  auto getView( const EventContext& ctx ) const
+    requires ::details::is_readonly_span_v<T>
+  {
+    auto view = getViewIfExists( ctx );
+    if ( !view ) {
+      throw GaudiException( "Cannot retrieve '" + this->objKey() + "' from transient store.",
+                            this->owner() ? this->owner()->name() : "no owner", StatusCode::FAILURE );
+    }
+    return *view;
+  }
+
+  auto getViewIfExists( const EventContext& ctx ) const
+    requires ::details::is_readonly_span_v<T>
+  {
+    const auto* object = this->fetch( ctx );
+    if ( !object ) return std::optional<T>{};
+    if ( const auto* storage = dynamic_cast<const ContiguousView<typename T::value_type>*>( object ) ) {
+      auto view = storage->view();
+      if ( T::extent == std::dynamic_extent || view.size() == T::extent )
+        return std::optional<T>{ std::in_place, view.data(), view.size() };
+    }
+    ::details::throwRangeConversionError( this->objKey(), typeid( T ), *object );
+  }
 };
 
 template <typename T, typename U = T>
