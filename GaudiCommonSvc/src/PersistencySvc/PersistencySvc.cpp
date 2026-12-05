@@ -23,16 +23,18 @@
 
 DECLARE_COMPONENT( PersistencySvc )
 
-enum CnvSvcAction {
-  CREATE_OBJ,
-  FILL_OBJ_REFS,
-  UPDATE_OBJ,
-  UPDATE_OBJ_REFS,
-  CREATE_REP,
-  FILL_REP_REFS,
-  UPDATE_REP,
-  UPDATE_REP_REFS
-};
+namespace {
+  enum CnvSvcAction {
+    CREATE_OBJ,
+    FILL_OBJ_REFS,
+    UPDATE_OBJ,
+    UPDATE_OBJ_REFS,
+    CREATE_REP,
+    FILL_REP_REFS,
+    UPDATE_REP,
+    UPDATE_REP_REFS
+  };
+} // namespace
 
 StatusCode PersistencySvc::makeCall( int typ, IOpaqueAddress*& pAddress, DataObject*& pObject ) {
   if ( m_enable ) {

@@ -187,7 +187,7 @@ DECLARE_COMPONENT( IoComponentMgr )
 
 using namespace std;
 
-std::ostream& operator<<( std::ostream& os, const IIoComponentMgr::IoMode::Type& m ) {
+static std::ostream& operator<<( std::ostream& os, const IIoComponentMgr::IoMode::Type& m ) {
   switch ( m ) {
   case IIoComponentMgr::IoMode::READ:
     os << "READ";

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -31,26 +31,28 @@ namespace {
 namespace Gaudi {
   namespace Parsers {
 
-    template <typename Iterator, typename Skipper>
-    struct DataObjIDGrammar : qi::grammar<Iterator, DataObjID(), Skipper> {
-      using ResultT = DataObjID;
-      struct Operations {
-        template <typename ClassID>
-        void operator()( DataObjID& dest, const std::pair<ClassID, std::string>& arg ) const {
-          dest = { arg.first, arg.second };
+    namespace {
+      template <typename Iterator, typename Skipper>
+      struct DataObjIDGrammar : qi::grammar<Iterator, DataObjID(), Skipper> {
+        using ResultT = DataObjID;
+        struct Operations {
+          template <typename ClassID>
+          void operator()( DataObjID& dest, const std::pair<ClassID, std::string>& arg ) const {
+            dest = { arg.first, arg.second };
+          }
+          void operator()( DataObjID& dest, const std::string& arg ) const { dest = { arg }; }
+        };
+        DataObjIDGrammar() : DataObjIDGrammar::base_type( result ) {
+          result = atlas1_style[op( qi::_val, qi::_1 )] | atlas2_style[op( qi::_val, qi::_1 )] |
+                   gaudi_style[op( qi::_val, qi::_1 )];
         }
-        void operator()( DataObjID& dest, const std::string& arg ) const { dest = { arg }; }
+        typename Grammar_<Iterator, std::string, Skipper>::Grammar                          gaudi_style;
+        typename Grammar_<Iterator, std::pair<unsigned int, std::string>, Skipper>::Grammar atlas1_style;
+        typename Grammar_<Iterator, std::pair<std::string, std::string>, Skipper>::Grammar  atlas2_style;
+        qi::rule<Iterator, DataObjID(), Skipper>                                            result;
+        ph::function<Operations>                                                            op;
       };
-      DataObjIDGrammar() : DataObjIDGrammar::base_type( result ) {
-        result = atlas1_style[op( qi::_val, qi::_1 )] | atlas2_style[op( qi::_val, qi::_1 )] |
-                 gaudi_style[op( qi::_val, qi::_1 )];
-      }
-      typename Grammar_<Iterator, std::string, Skipper>::Grammar                          gaudi_style;
-      typename Grammar_<Iterator, std::pair<unsigned int, std::string>, Skipper>::Grammar atlas1_style;
-      typename Grammar_<Iterator, std::pair<std::string, std::string>, Skipper>::Grammar  atlas2_style;
-      qi::rule<Iterator, DataObjID(), Skipper>                                            result;
-      ph::function<Operations>                                                            op;
-    };
+    } // namespace
     REGISTER_GRAMMAR( DataObjID, DataObjIDGrammar );
   } // namespace Parsers
 } // namespace Gaudi

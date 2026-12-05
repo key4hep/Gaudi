@@ -25,25 +25,27 @@
 #include <Gaudi/PluginService.h>
 #include <Gaudi/PluginServiceV1.h>
 
-void help( const std::string& argv0 ) {
-  std::cout << "Usage: " << argv0
-            << " [option] library1 [library2 ...]\n"
-               "\n list the component factories present in the given libraries\n\n"
-               "Options:\n\n"
-               "  -h, --help       show this help message and exit\n"
-               "  -o OUTPUT, --output OUTPUT\n"
-               "                   write the list of factories on the file OUTPUT, use - for\n"
-               "                   standard output (default)\n"
-            << std::endl;
-}
+namespace {
+  void help( const std::string& argv0 ) {
+    std::cout << "Usage: " << argv0
+              << " [option] library1 [library2 ...]\n"
+                 "\n list the component factories present in the given libraries\n\n"
+                 "Options:\n\n"
+                 "  -h, --help       show this help message and exit\n"
+                 "  -o OUTPUT, --output OUTPUT\n"
+                 "                   write the list of factories on the file OUTPUT, use - for\n"
+                 "                   standard output (default)\n"
+              << std::endl;
+  }
 
-void usage( const std::string& argv0 ) {
-  std::cout << "Usage: " << argv0
-            << " [option] library1 [library2 ...]\n"
-               "Try `"
-            << argv0 << " -h' for more information.\n"
-            << std::endl;
-}
+  void usage( const std::string& argv0 ) {
+    std::cout << "Usage: " << argv0
+              << " [option] library1 [library2 ...]\n"
+                 "Try `"
+              << argv0 << " -h' for more information.\n"
+              << std::endl;
+  }
+} // namespace
 
 int main( int argc, char* argv[] ) {
   auto& reg2 = Gaudi::PluginService::v2::Details::Registry::instance();

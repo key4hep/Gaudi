@@ -266,147 +266,157 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    template <typename Iterator, typename Skipper>
-    class EdgeGrammar : public qi::grammar<Iterator, Edges(), qi::locals<char>, Skipper> {
-      // ======================================================================
-    public:
-      // ======================================================================
-      using ResultT = Edges;
-      // ======================================================================
-    public:
-      // ======================================================================
-      EdgeGrammar() : EdgeGrammar::base_type( result ) {
-        inner = ( ( qi::lit( "edges" ) | "'edges'" | "\"edges\"" ) >> ":" >> edges[qi::_val *= qi::_1] ) |
-                inner_pairs[qi::_val = qi::_1];
-        inner_pairs = ( ( ( qi::lit( "nbins" ) | "'nbins'" | "\"nbins\"" ) >> ":" >> nbins[qi::_val /= qi::_1] ) |
-                        ( ( qi::lit( "low" ) | "'low'" | "\"low\"" ) >> ":" >> low[qi::_val -= qi::_1] ) |
-                        ( ( qi::lit( "high" ) | "'high'" | "\"high\"" ) >> ":" >> high[qi::_val += qi::_1] ) ) %
-                      ',';
+    namespace {
+      template <typename Iterator, typename Skipper>
+      class EdgeGrammar : public qi::grammar<Iterator, Edges(), qi::locals<char>, Skipper> {
+        // ======================================================================
+      public:
+        // ======================================================================
+        using ResultT = Edges;
+        // ======================================================================
+      public:
+        // ======================================================================
+        EdgeGrammar() : EdgeGrammar::base_type( result ) {
+          inner = ( ( qi::lit( "edges" ) | "'edges'" | "\"edges\"" ) >> ":" >> edges[qi::_val *= qi::_1] ) |
+                  inner_pairs[qi::_val = qi::_1];
+          inner_pairs = ( ( ( qi::lit( "nbins" ) | "'nbins'" | "\"nbins\"" ) >> ":" >> nbins[qi::_val /= qi::_1] ) |
+                          ( ( qi::lit( "low" ) | "'low'" | "\"low\"" ) >> ":" >> low[qi::_val -= qi::_1] ) |
+                          ( ( qi::lit( "high" ) | "'high'" | "\"high\"" ) >> ":" >> high[qi::_val += qi::_1] ) ) %
+                        ',';
 
-        begin =
-            enc::char_( '[' )[qi::_val = ']'] | enc::char_( '{' )[qi::_val = '}'] | enc::char_( '(' )[qi::_val = ')'];
-        end    = enc::char_( qi::_r1 );
-        result = begin[qi::_a = qi::_1] >> inner[qi::_val = qi::_1] >> end( qi::_a );
-      }
-      VectorGrammar<Iterator, std::vector<double>, Skipper>  edges;
-      RealGrammar<Iterator, double, Skipper>                 low, high;
-      IntGrammar<Iterator, unsigned int, Skipper>            nbins;
-      qi::rule<Iterator, Edges(), qi::locals<char>, Skipper> result;
-      qi::rule<Iterator, Edges(), Skipper>                   inner, inner_pairs;
-      qi::rule<Iterator, char()>                             begin;
-      qi::rule<Iterator, void( char )>                       end;
-      // ======================================================================
-    };
+          begin =
+              enc::char_( '[' )[qi::_val = ']'] | enc::char_( '{' )[qi::_val = '}'] | enc::char_( '(' )[qi::_val = ')'];
+          end    = enc::char_( qi::_r1 );
+          result = begin[qi::_a = qi::_1] >> inner[qi::_val = qi::_1] >> end( qi::_a );
+        }
+        VectorGrammar<Iterator, std::vector<double>, Skipper>  edges;
+        RealGrammar<Iterator, double, Skipper>                 low, high;
+        IntGrammar<Iterator, unsigned int, Skipper>            nbins;
+        qi::rule<Iterator, Edges(), qi::locals<char>, Skipper> result;
+        qi::rule<Iterator, Edges(), Skipper>                   inner, inner_pairs;
+        qi::rule<Iterator, char()>                             begin;
+        qi::rule<Iterator, void( char )>                       end;
+        // ======================================================================
+      };
+    } // namespace
     REGISTER_GRAMMAR( Edges, EdgeGrammar );
     // ========================================================================
-    template <typename Iterator, typename Skipper>
-    class H1Grammar : public qi::grammar<Iterator, H1(), qi::locals<char>, Skipper> {
-      // ======================================================================
-    public:
-      // ======================================================================
-      using ResultT = H1;
-      // ======================================================================
-    public:
-      // ======================================================================
-      H1Grammar() : H1Grammar::base_type( result ) {
-        inner = ( ( ( qi::lit( "name" ) | "'name'" | "\"name\"" ) >> ":" >> name[qi::_val *= qi::_1] ) |
-                  ( ( qi::lit( "title" ) | "'title'" | "\"title\"" ) >> ":" >> title[qi::_val /= qi::_1] ) |
-                  ( -( ( qi::lit( "X" ) | "'X'" | "\"X\"" | "x" | "'x'" | "\"x\"" ) >> ':' ) >>
-                    edges[qi::_val &= qi::_1] ) |
-                  ( ( qi::lit( "nbins" ) | "'nbins'" | "\"nbins\"" ) >> ":" >> nbins[qi::_val |= qi::_1] ) |
-                  ( ( qi::lit( "low" ) | "'low'" | "\"low\"" ) >> ":" >> low[qi::_val -= qi::_1] ) |
-                  ( ( qi::lit( "high" ) | "'high'" | "\"high\"" ) >> ":" >> high[qi::_val ^= qi::_1] ) |
-                  ( ( qi::lit( "bins" ) | "'bins'" | "\"bins\"" ) >> ':' >> bins[qi::_val += qi::_1] ) ) %
-                ',';
+    namespace {
+      template <typename Iterator, typename Skipper>
+      class H1Grammar : public qi::grammar<Iterator, H1(), qi::locals<char>, Skipper> {
+        // ======================================================================
+      public:
+        // ======================================================================
+        using ResultT = H1;
+        // ======================================================================
+      public:
+        // ======================================================================
+        H1Grammar() : H1Grammar::base_type( result ) {
+          inner = ( ( ( qi::lit( "name" ) | "'name'" | "\"name\"" ) >> ":" >> name[qi::_val *= qi::_1] ) |
+                    ( ( qi::lit( "title" ) | "'title'" | "\"title\"" ) >> ":" >> title[qi::_val /= qi::_1] ) |
+                    ( -( ( qi::lit( "X" ) | "'X'" | "\"X\"" | "x" | "'x'" | "\"x\"" ) >> ':' ) >>
+                      edges[qi::_val &= qi::_1] ) |
+                    ( ( qi::lit( "nbins" ) | "'nbins'" | "\"nbins\"" ) >> ":" >> nbins[qi::_val |= qi::_1] ) |
+                    ( ( qi::lit( "low" ) | "'low'" | "\"low\"" ) >> ":" >> low[qi::_val -= qi::_1] ) |
+                    ( ( qi::lit( "high" ) | "'high'" | "\"high\"" ) >> ":" >> high[qi::_val ^= qi::_1] ) |
+                    ( ( qi::lit( "bins" ) | "'bins'" | "\"bins\"" ) >> ':' >> bins[qi::_val += qi::_1] ) ) %
+                  ',';
 
-        begin =
-            enc::char_( '[' )[qi::_val = ']'] | enc::char_( '{' )[qi::_val = '}'] | enc::char_( '(' )[qi::_val = ')'];
-        end    = enc::char_( qi::_r1 );
-        result = ( begin[qi::_a = qi::_1] >> inner[qi::_val = qi::_1] >> end( qi::_a ) ) | inner;
-      }
+          begin =
+              enc::char_( '[' )[qi::_val = ']'] | enc::char_( '{' )[qi::_val = '}'] | enc::char_( '(' )[qi::_val = ')'];
+          end    = enc::char_( qi::_r1 );
+          result = ( begin[qi::_a = qi::_1] >> inner[qi::_val = qi::_1] >> end( qi::_a ) ) | inner;
+        }
 
-      StringGrammar<Iterator, Skipper>            name, title;
-      EdgeGrammar<Iterator, Skipper>              edges;
-      RealGrammar<Iterator, double, Skipper>      low, high;
-      IntGrammar<Iterator, unsigned int, Skipper> nbins;
+        StringGrammar<Iterator, Skipper>            name, title;
+        EdgeGrammar<Iterator, Skipper>              edges;
+        RealGrammar<Iterator, double, Skipper>      low, high;
+        IntGrammar<Iterator, unsigned int, Skipper> nbins;
 
-      VectorGrammar<Iterator, std::vector<std::pair<double, double>>, Skipper> bins;
-      qi::rule<Iterator, H1(), qi::locals<char>, Skipper>                      result;
-      qi::rule<Iterator, H1(), Skipper>                                        inner;
-      qi::rule<Iterator, char()>                                               begin;
-      qi::rule<Iterator, void( char )>                                         end;
-    };
+        VectorGrammar<Iterator, std::vector<std::pair<double, double>>, Skipper> bins;
+        qi::rule<Iterator, H1(), qi::locals<char>, Skipper>                      result;
+        qi::rule<Iterator, H1(), Skipper>                                        inner;
+        qi::rule<Iterator, char()>                                               begin;
+        qi::rule<Iterator, void( char )>                                         end;
+      };
+    } // namespace
     REGISTER_GRAMMAR( H1, H1Grammar );
     // ========================================================================
-    template <typename Iterator, typename Skipper>
-    class H2Grammar : public qi::grammar<Iterator, H2(), qi::locals<char>, Skipper> {
-      // ======================================================================
-    public:
-      // ======================================================================
-      using ResultT = H2;
-      // ======================================================================
-    public:
-      // ======================================================================
-      H2Grammar() : H2Grammar::base_type( result ) {
-        inner = ( ( ( qi::lit( "name" ) | "'name'" | "\"name\"" ) >> ":" >> name[qi::_val *= qi::_1] ) |
-                  ( ( qi::lit( "title" ) | "'title'" | "\"title\"" ) >> ":" >> title[qi::_val /= qi::_1] ) |
-                  ( ( qi::lit( "X" ) | "'X'" | "\"X\"" | "x" | "'x'" | "\"x\"" ) >> ':' >> edges[qi::_val &= qi::_1] ) |
-                  ( ( qi::lit( "Y" ) | "'Y'" | "\"Y\"" | "y" | "'y'" | "\"y\"" ) >> ':' >> edges[qi::_val |= qi::_1] ) |
-                  ( ( qi::lit( "bins" ) | "'bins'" | "\"bins\"" ) >> ':' >> bins[qi::_val += qi::_1] ) ) %
-                ',';
+    namespace {
+      template <typename Iterator, typename Skipper>
+      class H2Grammar : public qi::grammar<Iterator, H2(), qi::locals<char>, Skipper> {
+        // ======================================================================
+      public:
+        // ======================================================================
+        using ResultT = H2;
+        // ======================================================================
+      public:
+        // ======================================================================
+        H2Grammar() : H2Grammar::base_type( result ) {
+          inner =
+              ( ( ( qi::lit( "name" ) | "'name'" | "\"name\"" ) >> ":" >> name[qi::_val *= qi::_1] ) |
+                ( ( qi::lit( "title" ) | "'title'" | "\"title\"" ) >> ":" >> title[qi::_val /= qi::_1] ) |
+                ( ( qi::lit( "X" ) | "'X'" | "\"X\"" | "x" | "'x'" | "\"x\"" ) >> ':' >> edges[qi::_val &= qi::_1] ) |
+                ( ( qi::lit( "Y" ) | "'Y'" | "\"Y\"" | "y" | "'y'" | "\"y\"" ) >> ':' >> edges[qi::_val |= qi::_1] ) |
+                ( ( qi::lit( "bins" ) | "'bins'" | "\"bins\"" ) >> ':' >> bins[qi::_val += qi::_1] ) ) %
+              ',';
 
-        begin =
-            enc::char_( '[' )[qi::_val = ']'] | enc::char_( '{' )[qi::_val = '}'] | enc::char_( '(' )[qi::_val = ')'];
-        end    = enc::char_( qi::_r1 );
-        result = ( begin[qi::_a = qi::_1] >> inner[qi::_val = qi::_1] >> end( qi::_a ) ) | inner[qi::_val = qi::_1];
-      }
+          begin =
+              enc::char_( '[' )[qi::_val = ']'] | enc::char_( '{' )[qi::_val = '}'] | enc::char_( '(' )[qi::_val = ')'];
+          end    = enc::char_( qi::_r1 );
+          result = ( begin[qi::_a = qi::_1] >> inner[qi::_val = qi::_1] >> end( qi::_a ) ) | inner[qi::_val = qi::_1];
+        }
 
-      StringGrammar<Iterator, Skipper>                                         name, title;
-      EdgeGrammar<Iterator, Skipper>                                           edges;
-      VectorGrammar<Iterator, std::vector<std::pair<double, double>>, Skipper> bins;
-      qi::rule<Iterator, H2(), qi::locals<char>, Skipper>                      result;
-      qi::rule<Iterator, H2(), Skipper>                                        inner;
-      qi::rule<Iterator, char()>                                               begin;
-      qi::rule<Iterator, void( char )>                                         end;
+        StringGrammar<Iterator, Skipper>                                         name, title;
+        EdgeGrammar<Iterator, Skipper>                                           edges;
+        VectorGrammar<Iterator, std::vector<std::pair<double, double>>, Skipper> bins;
+        qi::rule<Iterator, H2(), qi::locals<char>, Skipper>                      result;
+        qi::rule<Iterator, H2(), Skipper>                                        inner;
+        qi::rule<Iterator, char()>                                               begin;
+        qi::rule<Iterator, void( char )>                                         end;
 
-      // ======================================================================
-    };
+        // ======================================================================
+      };
+    } // namespace
     REGISTER_GRAMMAR( H2, H2Grammar );
     // ========================================================================
-    template <typename Iterator, typename Skipper>
-    class H3Grammar : public qi::grammar<Iterator, H3(), qi::locals<char>, Skipper> {
-      // ======================================================================
-    public:
-      // ======================================================================
-      using ResultT = H3;
-      // ======================================================================
-    public:
-      // ======================================================================
-      H3Grammar() : H3Grammar::base_type( result ) {
-        inner = ( ( ( qi::lit( "name" ) | "'name'" | "\"name\"" ) >> ":" >> name[qi::_val *= qi::_1] ) |
-                  ( ( qi::lit( "title" ) | "'title'" | "\"title\"" ) >> ":" >> title[qi::_val /= qi::_1] ) |
-                  ( ( qi::lit( "X" ) | "'X'" | "\"X\"" | "x" | "'x'" | "\"x\"" ) >> ':' >> edges[qi::_val &= qi::_1] ) |
-                  ( ( qi::lit( "Y" ) | "'Y'" | "\"Y\"" | "y" | "'y'" | "\"y\"" ) >> ':' >> edges[qi::_val |= qi::_1] ) |
-                  ( ( qi::lit( "Z" ) | "'Z'" | "\"Z\"" | "z" | "'z'" | "\"z\"" ) >> ':' >> edges[qi::_val -= qi::_1] ) |
-                  ( ( qi::lit( "bins" ) | "'bins'" | "\"bins\"" ) >> ':' >> bins[qi::_val += qi::_1] ) ) %
-                ',';
+    namespace {
+      template <typename Iterator, typename Skipper>
+      class H3Grammar : public qi::grammar<Iterator, H3(), qi::locals<char>, Skipper> {
+        // ======================================================================
+      public:
+        // ======================================================================
+        using ResultT = H3;
+        // ======================================================================
+      public:
+        // ======================================================================
+        H3Grammar() : H3Grammar::base_type( result ) {
+          inner =
+              ( ( ( qi::lit( "name" ) | "'name'" | "\"name\"" ) >> ":" >> name[qi::_val *= qi::_1] ) |
+                ( ( qi::lit( "title" ) | "'title'" | "\"title\"" ) >> ":" >> title[qi::_val /= qi::_1] ) |
+                ( ( qi::lit( "X" ) | "'X'" | "\"X\"" | "x" | "'x'" | "\"x\"" ) >> ':' >> edges[qi::_val &= qi::_1] ) |
+                ( ( qi::lit( "Y" ) | "'Y'" | "\"Y\"" | "y" | "'y'" | "\"y\"" ) >> ':' >> edges[qi::_val |= qi::_1] ) |
+                ( ( qi::lit( "Z" ) | "'Z'" | "\"Z\"" | "z" | "'z'" | "\"z\"" ) >> ':' >> edges[qi::_val -= qi::_1] ) |
+                ( ( qi::lit( "bins" ) | "'bins'" | "\"bins\"" ) >> ':' >> bins[qi::_val += qi::_1] ) ) %
+              ',';
 
-        begin =
-            enc::char_( '[' )[qi::_val = ']'] | enc::char_( '{' )[qi::_val = '}'] | enc::char_( '(' )[qi::_val = ')'];
-        end    = enc::char_( qi::_r1 );
-        result = ( begin[qi::_a = qi::_1] >> inner[qi::_val = qi::_1] >> end( qi::_a ) ) | inner[qi::_val = qi::_1];
-      }
+          begin =
+              enc::char_( '[' )[qi::_val = ']'] | enc::char_( '{' )[qi::_val = '}'] | enc::char_( '(' )[qi::_val = ')'];
+          end    = enc::char_( qi::_r1 );
+          result = ( begin[qi::_a = qi::_1] >> inner[qi::_val = qi::_1] >> end( qi::_a ) ) | inner[qi::_val = qi::_1];
+        }
 
-      StringGrammar<Iterator, Skipper>                                         name, title;
-      EdgeGrammar<Iterator, Skipper>                                           edges;
-      VectorGrammar<Iterator, std::vector<std::pair<double, double>>, Skipper> bins;
-      qi::rule<Iterator, H3(), qi::locals<char>, Skipper>                      result;
-      qi::rule<Iterator, H3(), Skipper>                                        inner;
-      qi::rule<Iterator, char()>                                               begin;
-      qi::rule<Iterator, void( char )>                                         end;
+        StringGrammar<Iterator, Skipper>                                         name, title;
+        EdgeGrammar<Iterator, Skipper>                                           edges;
+        VectorGrammar<Iterator, std::vector<std::pair<double, double>>, Skipper> bins;
+        qi::rule<Iterator, H3(), qi::locals<char>, Skipper>                      result;
+        qi::rule<Iterator, H3(), Skipper>                                        inner;
+        qi::rule<Iterator, char()>                                               begin;
+        qi::rule<Iterator, void( char )>                                         end;
 
-      // ======================================================================
-    };
+        // ======================================================================
+      };
+    } // namespace
     REGISTER_GRAMMAR( H3, H3Grammar );
     // ========================================================================
   } // namespace Parsers

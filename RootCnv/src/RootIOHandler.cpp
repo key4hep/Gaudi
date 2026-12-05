@@ -36,7 +36,7 @@ using namespace std;
 namespace GaudiRoot {
   static const DataObject* last_link_object = nullptr;
   static int               last_link_hint   = -1;
-  void                     resetLastLink() {
+  static void              resetLastLink() {
     last_link_object = nullptr;
     last_link_hint   = -1;
   }
@@ -49,137 +49,139 @@ namespace GaudiRoot {
     resetLastLink();
   }
 
-  union RefAccessor {
-    void*                      Ptr;
-    SmartRefBase*              Base;
-    SmartRef<DataObject>*      ObjectRef;
-    SmartRef<ContainedObject>* ContainedRef;
-    RefAccessor( void* obj ) { Ptr = obj; }
-  };
+  namespace {
+    union RefAccessor {
+      void*                      Ptr;
+      SmartRefBase*              Base;
+      SmartRef<DataObject>*      ObjectRef;
+      SmartRef<ContainedObject>* ContainedRef;
+      RefAccessor( void* obj ) { Ptr = obj; }
+    };
 
-  /**@class IOHandler
-   */
-  template <class T>
-  class IOHandler : public TClassStreamer {
-  protected:
-    /// ROOT persistent class description
-    TClass* m_root;
+    /**@class IOHandler
+     */
+    template <class T>
+    class IOHandler : public TClassStreamer {
+    protected:
+      /// ROOT persistent class description
+      TClass* m_root;
 
-  public:
-    /// Initializing constructor
-    IOHandler( TClass* c ) : m_root( c ) {}
-    /// ROOT I/O callback
-    void operator()( TBuffer& b, void* obj ) override {
-      try {
-        if ( b.IsReading() )
-          get( b, obj );
-        else
-          put( b, obj );
-      } catch ( const exception& e ) {
-        string err = "Class:" + string( m_root->GetName() ) + "> Exception in object I/O";
-        err += e.what();
-        throw runtime_error( err );
-      } catch ( ... ) {
-        string err = "Class:" + string( m_root->GetName() ) + "> Exception in object I/O";
-        throw runtime_error( err );
-      }
-    }
-    /// Callback for reading the object
-    virtual void get( TBuffer& b, void* obj );
-    /// Callback for writing the object
-    virtual void    put( TBuffer& b, void* obj );
-    TClassStreamer* Generate() const override { return new IOHandler( *this ); }
-  };
-
-  template <>
-  void IOHandler<SmartRefBase>::get( TBuffer& b, void* obj ) {
-    RefAccessor r( obj );
-    UInt_t      start, count;
-    Version_t   version = b.ReadVersion( &start, &count, m_root );
-    m_root->ReadBuffer( b, obj, version, start, count );
-    switch ( r.Base->objectType() ) {
-    case SmartRefBase::DATAOBJECT:
-      ( *r.ObjectRef )( Gaudi::getCurrentDataObject() );
-      break;
-    case SmartRefBase::CONTAINEDOBJECT:
-      ( *r.ContainedRef )( Gaudi::getCurrentDataObject() );
-      break;
-    default:
-      cout << "Hit uninitialized smartRef!!!!" << endl;
-      break;
-    }
-  }
-
-  template <>
-  void IOHandler<SmartRefBase>::put( TBuffer& b, void* obj ) {
-    RefAccessor      r( obj );
-    ContainedObject* p;
-    DataObject *     curr, *pDO;
-    int              hint, link;
-
-    curr = Gaudi::getCurrentDataObject();
-    pDO  = r.ObjectRef->data();
-    hint = r.ObjectRef->hintID();
-    link = r.ObjectRef->linkID();
-    if ( pDO ) {
-      switch ( r.Base->objectType() ) {
-      case SmartRefBase::CONTAINEDOBJECT:
-        p = r.ContainedRef->data();
-        if ( p ) {
-          const ObjectContainerBase* parent = p->parent();
-          if ( parent ) {
-            link = p->index();
-            pDO  = const_cast<ObjectContainerBase*>( parent );
-            break;
-          }
+    public:
+      /// Initializing constructor
+      IOHandler( TClass* c ) : m_root( c ) {}
+      /// ROOT I/O callback
+      void operator()( TBuffer& b, void* obj ) override {
+        try {
+          if ( b.IsReading() )
+            get( b, obj );
+          else
+            put( b, obj );
+        } catch ( const exception& e ) {
+          string err = "Class:" + string( m_root->GetName() ) + "> Exception in object I/O";
+          err += e.what();
+          throw runtime_error( err );
+        } catch ( ... ) {
+          string err = "Class:" + string( m_root->GetName() ) + "> Exception in object I/O";
+          throw runtime_error( err );
         }
-        pDO = nullptr;
-        cout << "IOHandler<SmartRefBase>::onWrite> "
-             << "Found invalid smart reference with object "
-             << "having no parent." << endl;
-        throw runtime_error( "IOHandler<SmartRefBase>::onWrite> "
-                             "Found invalid smart reference with object "
-                             "having no parent." );
-        break;
+      }
+      /// Callback for reading the object
+      virtual void get( TBuffer& b, void* obj );
+      /// Callback for writing the object
+      virtual void    put( TBuffer& b, void* obj );
+      TClassStreamer* Generate() const override { return new IOHandler( *this ); }
+    };
+
+    template <>
+    void IOHandler<SmartRefBase>::get( TBuffer& b, void* obj ) {
+      RefAccessor r( obj );
+      UInt_t      start, count;
+      Version_t   version = b.ReadVersion( &start, &count, m_root );
+      m_root->ReadBuffer( b, obj, version, start, count );
+      switch ( r.Base->objectType() ) {
       case SmartRefBase::DATAOBJECT:
-        link = StreamBuffer::INVALID;
+        ( *r.ObjectRef )( Gaudi::getCurrentDataObject() );
+        break;
+      case SmartRefBase::CONTAINEDOBJECT:
+        ( *r.ContainedRef )( Gaudi::getCurrentDataObject() );
         break;
       default:
+        cout << "Hit uninitialized smartRef!!!!" << endl;
         break;
       }
-      if ( pDO == last_link_object ) {
-        r.Base->set( curr, last_link_hint, link );
-        m_root->WriteBuffer( b, obj );
-        return;
-      } else if ( pDO ) {
-        LinkManager* mgr = curr->linkMgr();
-        IRegistry*   reg = pDO->registry();
-        if ( reg && mgr ) {
-          hint             = mgr->addLink( reg->identifier(), pDO );
-          last_link_hint   = hint;
-          last_link_object = pDO;
-        }
-      } else {
-        hint = link = StreamBuffer::INVALID;
-      }
     }
-    r.Base->set( curr, hint, link );
-    m_root->WriteBuffer( b, obj );
-  }
 
-  template <>
-  void IOHandler<ContainedObject>::get( TBuffer& b, void* obj ) {
-    UInt_t    start, count;
-    Version_t version = b.ReadVersion( &start, &count, m_root );
-    m_root->ReadBuffer( b, obj, version, start, count );
-    ContainedObject* p = static_cast<ContainedObject*>( obj );
-    p->setParent( static_cast<ObjectContainerBase*>( Gaudi::getCurrentDataObject() ) );
-  }
+    template <>
+    void IOHandler<SmartRefBase>::put( TBuffer& b, void* obj ) {
+      RefAccessor      r( obj );
+      ContainedObject* p;
+      DataObject *     curr, *pDO;
+      int              hint, link;
 
-  template <>
-  void IOHandler<ContainedObject>::put( TBuffer& b, void* obj ) {
-    m_root->WriteBuffer( b, obj );
-  }
+      curr = Gaudi::getCurrentDataObject();
+      pDO  = r.ObjectRef->data();
+      hint = r.ObjectRef->hintID();
+      link = r.ObjectRef->linkID();
+      if ( pDO ) {
+        switch ( r.Base->objectType() ) {
+        case SmartRefBase::CONTAINEDOBJECT:
+          p = r.ContainedRef->data();
+          if ( p ) {
+            const ObjectContainerBase* parent = p->parent();
+            if ( parent ) {
+              link = p->index();
+              pDO  = const_cast<ObjectContainerBase*>( parent );
+              break;
+            }
+          }
+          pDO = nullptr;
+          cout << "IOHandler<SmartRefBase>::onWrite> "
+               << "Found invalid smart reference with object "
+               << "having no parent." << endl;
+          throw runtime_error( "IOHandler<SmartRefBase>::onWrite> "
+                               "Found invalid smart reference with object "
+                               "having no parent." );
+          break;
+        case SmartRefBase::DATAOBJECT:
+          link = StreamBuffer::INVALID;
+          break;
+        default:
+          break;
+        }
+        if ( pDO == last_link_object ) {
+          r.Base->set( curr, last_link_hint, link );
+          m_root->WriteBuffer( b, obj );
+          return;
+        } else if ( pDO ) {
+          LinkManager* mgr = curr->linkMgr();
+          IRegistry*   reg = pDO->registry();
+          if ( reg && mgr ) {
+            hint             = mgr->addLink( reg->identifier(), pDO );
+            last_link_hint   = hint;
+            last_link_object = pDO;
+          }
+        } else {
+          hint = link = StreamBuffer::INVALID;
+        }
+      }
+      r.Base->set( curr, hint, link );
+      m_root->WriteBuffer( b, obj );
+    }
+
+    template <>
+    void IOHandler<ContainedObject>::get( TBuffer& b, void* obj ) {
+      UInt_t    start, count;
+      Version_t version = b.ReadVersion( &start, &count, m_root );
+      m_root->ReadBuffer( b, obj, version, start, count );
+      ContainedObject* p = static_cast<ContainedObject*>( obj );
+      p->setParent( static_cast<ObjectContainerBase*>( Gaudi::getCurrentDataObject() ) );
+    }
+
+    template <>
+    void IOHandler<ContainedObject>::put( TBuffer& b, void* obj ) {
+      m_root->WriteBuffer( b, obj );
+    }
+  } // namespace
 
   template <class T>
   static bool makeStreamer( MsgStream& log ) {

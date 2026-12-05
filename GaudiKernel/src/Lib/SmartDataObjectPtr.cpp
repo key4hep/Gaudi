@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -91,40 +91,4 @@ DataObject* SmartDataObjectPtr::updateObject() {
     if ( !m_status.isSuccess() ) pObj = nullptr;
   }
   return pObj;
-}
-
-/** Helper to test Smart data objects efficiently
-    This construct allows statements like:
-    SmartEvtDataPtr<MCVertexVector>   mcvertices  (evt,"/MC/MCVertices");
-    SmartEvtDataPtr<MCParticleVector> mctracks    (evt,"/MC/MCParticles");
-    if ( mctracks && mcvertices )   { ... }
-    and tests the existence of BOTH objects in the data store.
-    This is not done inline due to danger of code explosion.
-
-    @param object_1   Smart pointer to object 1
-    @param object_2   Smart pointer to second object
-    @return           Boolean indicating existence of both objects
-*/
-bool operator&&( SmartDataObjectPtr& object_1, SmartDataObjectPtr& object_2 ) {
-  return object_1.accessData() && object_2.accessData();
-}
-
-/** Helper to test Smart data objects efficiently
-    This construct allows statements like:
-    SmartEvtDataPtr<MCVertexVector>   mcvertices  (evt,"/MC/MCVertices");
-    SmartEvtDataPtr<MCParticleVector> mctracks    (evt,"/MC/MCParticles");
-    if ( mctracks || mcvertices )   { ... }
-    and tests the existence of at least one objects in the data store.
-    The second object will then NOT be loaded. It is assumed that the second
-    choice is only an alternative usable in case the first object
-    cannot be retrieved.
-
-    This is not done inline due to danger of code explosion.
-
-    @param object_1   Smart pointer to object 1
-    @param object_2   Smart pointer to second object
-    @return           Boolean indicating existence of both objects
-*/
-bool operator||( SmartDataObjectPtr& object_1, SmartDataObjectPtr& object_2 ) {
-  return object_1.accessData() || object_2.accessData();
 }

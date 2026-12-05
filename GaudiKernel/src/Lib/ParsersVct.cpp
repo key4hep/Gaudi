@@ -28,7 +28,7 @@ namespace {
 namespace Gaudi {
   namespace Parsers {
     template <typename T1, typename T2>
-    inline StatusCode parse_( ROOT::Math::PositionVector3D<T1, T2>& result, std::string_view input ) {
+    static inline StatusCode parse_( ROOT::Math::PositionVector3D<T1, T2>& result, std::string_view input ) {
       Skipper                                                                              skipper;
       typename Grammar_<IteratorT, ROOT::Math::PositionVector3D<T1, T2>, Skipper>::Grammar g;
       IteratorT iter = input.begin(), end = input.end();

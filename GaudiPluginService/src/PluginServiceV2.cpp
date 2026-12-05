@@ -72,7 +72,7 @@ namespace Gaudi {
   namespace PluginService {
     GAUDI_PLUGIN_SERVICE_V2_INLINE namespace v2 {
       namespace Details {
-        std::string demangle( const std::string& id ) {
+        static std::string demangle( const std::string& id ) {
           int  status;
           auto realname = std::unique_ptr<char, decltype( &std::free )>(
               abi::__cxa_demangle( id.c_str(), nullptr, nullptr, &status ), &std::free );
@@ -295,7 +295,7 @@ namespace Gaudi {
           return fs::path( info.dli_fname ).filename().string();
         }
 
-        std::string implicitPluginDir() {
+        static std::string implicitPluginDir() {
 #ifdef PLUGIN_PATH_RELATIVE
 #  define stringify( x ) stringify_( x )
 #  define stringify_( x ) #x

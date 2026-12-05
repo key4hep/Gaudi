@@ -107,331 +107,333 @@ namespace Gaudi::NTuple {
   using RNTupleParallelWriter = ROOT::RNTupleParallelWriter;
 #endif
 
-  struct FieldSpec {
-    std::string name;
-    std::string type;
-  };
-
-  struct InconsistentEvent : std::runtime_error {
-    using std::runtime_error::runtime_error;
-  };
-
-  struct Payload {
-    const void*                address;
-    std::type_index            type;
-    std::optional<std::size_t> size;
-  };
-
-  Payload payloadOf( const DataObject& object ) {
-    if ( auto* wrapper = dynamic_cast<const AnyDataWrapperBase*>( &object ) ) {
-      auto data = wrapper->payload();
-      return { data, data.type(), wrapper->size() };
-    }
-    return { &object, typeid( object ), std::nullopt };
-  }
-
-  // Layouts: how the inputs of one event become entries
-
-  class EventLayout {
-  public:
-    struct Options {};
-
-    struct Properties {
-      explicit Properties( Gaudi::Algorithm* ) {}
-      Options options() const { return {}; }
+  namespace {
+    struct FieldSpec {
+      std::string name;
+      std::string type;
     };
 
-    EventLayout( std::vector<FieldSpec> inputs, const Options& = {} ) : m_fields{ std::move( inputs ) } {}
-
-    const std::vector<FieldSpec>& fields() const { return m_fields; }
-
-    template <typename Sink>
-    void write( std::span<const Payload> payloads, const Sink& sink ) const {
-      std::vector<const void*> row( payloads.size() );
-      std::ranges::transform( payloads, row.begin(), &Payload::address );
-      sink.fill( 1, [&]( std::size_t ) { return std::span<const void* const>{ row }; } );
-    }
-
-  private:
-    std::vector<FieldSpec> m_fields;
-  };
-
-  /// One entry per vector element. Inputs are std::vector<T> of equal length, except the event fields
-  /// which go unchanged into every entry of the event.
-  class ElementLayout {
-  public:
-    struct Options {
-      std::vector<std::string> eventFields;
+    struct InconsistentEvent : std::runtime_error {
+      using std::runtime_error::runtime_error;
     };
 
-    struct Properties {
-      explicit Properties( Gaudi::Algorithm* owner )
-          : eventFields{ owner, "EventFields", {}, "Fields repeated as a whole in every entry of the event" } {}
-      Options options() const { return { eventFields.value() }; }
-
-      Gaudi::Property<std::vector<std::string>> eventFields;
+    struct Payload {
+      const void*                address;
+      std::type_index            type;
+      std::optional<std::size_t> size;
     };
 
-    ElementLayout( std::vector<FieldSpec> inputs, const Options& options ) : m_fields{ std::move( inputs ) } {
-      const std::set<std::string> eventFields( options.eventFields.begin(), options.eventFields.end() );
-      for ( const auto& name : eventFields ) {
-        if ( std::ranges::none_of( m_fields, [&]( const auto& field ) { return field.name == name; } ) ) {
-          throw std::invalid_argument(
-              std::format( "'{}' is listed in EventFields but is not one of the fields", name ) );
-        }
+    Payload payloadOf( const DataObject& object ) {
+      if ( auto* wrapper = dynamic_cast<const AnyDataWrapperBase*>( &object ) ) {
+        auto data = wrapper->payload();
+        return { data, data.type(), wrapper->size() };
       }
-      if ( eventFields.size() == m_fields.size() ) {
-        throw std::invalid_argument( "all fields are event fields, nothing to write per element" );
-      }
-      for ( auto& field : m_fields ) {
-        if ( eventFields.contains( field.name ) ) {
-          m_elementSizes.push_back( 0 );
-        } else {
-          auto element = Gaudi::details::vectorElementOf( field.type );
-          field.type   = std::move( element.type );
-          m_elementSizes.push_back( element.size );
-        }
-      }
+      return { &object, typeid( object ), std::nullopt };
     }
 
-    const std::vector<FieldSpec>& fields() const { return m_fields; }
+    // Layouts: how the inputs of one event become entries
 
-    template <typename Sink>
-    void write( std::span<const Payload> payloads, const Sink& sink ) const {
-      std::vector<const std::byte*> elements( payloads.size(), nullptr );
-      std::optional<std::size_t>    length;
-      std::size_t                   reference = 0;
-      for ( std::size_t f = 0; f < payloads.size(); ++f ) {
-        if ( isEventField( f ) ) continue;
-        auto bytes = vectorBytes( payloads[f].address );
-        auto count = payloads[f].size;
-        if ( !count || bytes.size() != *count * m_elementSizes[f] ) {
-          throw InconsistentEvent(
-              std::format( "field '{}' does not hold a consistent std::vector", m_fields[f].name ) );
-        }
-        if ( !length ) {
-          length    = count;
-          reference = f;
-        } else if ( *count != *length ) {
-          throw InconsistentEvent( std::format( "field '{}' has {} elements but field '{}' has {}", m_fields[f].name,
-                                                *count, m_fields[reference].name, *length ) );
-        }
-        elements[f] = bytes.data();
+    class EventLayout {
+    public:
+      struct Options {};
+
+      struct Properties {
+        explicit Properties( Gaudi::Algorithm* ) {}
+        Options options() const { return {}; }
+      };
+
+      EventLayout( std::vector<FieldSpec> inputs, const Options& = {} ) : m_fields{ std::move( inputs ) } {}
+
+      const std::vector<FieldSpec>& fields() const { return m_fields; }
+
+      template <typename Sink>
+      void write( std::span<const Payload> payloads, const Sink& sink ) const {
+        std::vector<const void*> row( payloads.size() );
+        std::ranges::transform( payloads, row.begin(), &Payload::address );
+        sink.fill( 1, [&]( std::size_t ) { return std::span<const void* const>{ row }; } );
       }
 
-      std::vector<const void*> row( payloads.size() );
-      for ( std::size_t f = 0; f < payloads.size(); ++f ) {
-        if ( isEventField( f ) ) row[f] = payloads[f].address;
-      }
-      sink.fill( *length, [&]( std::size_t i ) {
-        for ( std::size_t f = 0; f < payloads.size(); ++f ) {
-          if ( !isEventField( f ) ) row[f] = elements[f] + i * m_elementSizes[f];
-        }
-        return std::span<const void* const>{ row };
-      } );
-    }
-
-  private:
-    bool isEventField( std::size_t field ) const { return m_elementSizes[field] == 0; }
-
-    std::vector<FieldSpec>   m_fields;
-    std::vector<std::size_t> m_elementSizes; // 0 for an event field
-  };
-
-  // Sinks: where the entries are written
-
-  /// TTree output, fills are serialized with the file mutex
-  class TTreeSink {
-  public:
-    struct Options {};
-
-    struct Properties {
-      explicit Properties( Gaudi::Algorithm* ) {}
-      Options options() const { return {}; }
+    private:
+      std::vector<FieldSpec> m_fields;
     };
 
-    TTreeSink( TFile& file, const std::string& name, std::span<const FieldSpec> fields, const Options& = {} )
-        : m_fileMutex{ fileMutex( file ) } {
-      std::scoped_lock lock{ m_fileMutex };
-      m_tree = new TTree( name.c_str(), "Gaudi::NTuple generic writer", 99, &file ); // the file owns it
-      m_branches.reserve( fields.size() );
-      for ( const auto& field : fields ) m_branches.emplace_back( m_tree, field.type, field.name, field.name, name );
-    }
+    /// One entry per vector element. Inputs are std::vector<T> of equal length, except the event fields
+    /// which go unchanged into every entry of the event.
+    class ElementLayout {
+    public:
+      struct Options {
+        std::vector<std::string> eventFields;
+      };
 
-    TTreeSink( const TTreeSink& )            = delete;
-    TTreeSink& operator=( const TTreeSink& ) = delete;
+      struct Properties {
+        explicit Properties( Gaudi::Algorithm* owner )
+            : eventFields{ owner, "EventFields", {}, "Fields repeated as a whole in every entry of the event" } {}
+        Options options() const { return { eventFields.value() }; }
 
-    template <typename AddressesOf>
-    void fill( std::size_t nEntries, AddressesOf&& addresses ) const {
-      std::scoped_lock lock{ m_fileMutex };
-      try {
-        for ( std::size_t i = 0; i < nEntries; ++i ) {
-          auto values = addresses( i );
-          for ( std::size_t f = 0; f < values.size(); ++f ) m_branches[f].setDataPtr( values[f] );
-          if ( m_tree->Fill() < 0 ) {
-            throw std::runtime_error( std::format( "failed to fill TTree {}", m_tree->GetName() ) );
+        Gaudi::Property<std::vector<std::string>> eventFields;
+      };
+
+      ElementLayout( std::vector<FieldSpec> inputs, const Options& options ) : m_fields{ std::move( inputs ) } {
+        const std::set<std::string> eventFields( options.eventFields.begin(), options.eventFields.end() );
+        for ( const auto& name : eventFields ) {
+          if ( std::ranges::none_of( m_fields, [&]( const auto& field ) { return field.name == name; } ) ) {
+            throw std::invalid_argument(
+                std::format( "'{}' is listed in EventFields but is not one of the fields", name ) );
           }
         }
-      } catch ( ... ) {
-        m_incomplete = true;
-        throw;
+        if ( eventFields.size() == m_fields.size() ) {
+          throw std::invalid_argument( "all fields are event fields, nothing to write per element" );
+        }
+        for ( auto& field : m_fields ) {
+          if ( eventFields.contains( field.name ) ) {
+            m_elementSizes.push_back( 0 );
+          } else {
+            auto element = Gaudi::details::vectorElementOf( field.type );
+            field.type   = std::move( element.type );
+            m_elementSizes.push_back( element.size );
+          }
+        }
       }
-    }
 
-    void close() {
-      std::scoped_lock     lock{ m_fileMutex };
-      TDirectory::TContext context{ m_tree->GetDirectory() };
-      m_tree->ResetBranchAddresses(); // they still point into the last event
-      // kOverwrite since AutoSave may have written a cycle already
-      if ( m_tree->Write( nullptr, TObject::kOverwrite ) <= 0 ) {
-        throw std::runtime_error( std::format( "could not write TTree {}", m_tree->GetName() ) );
+      const std::vector<FieldSpec>& fields() const { return m_fields; }
+
+      template <typename Sink>
+      void write( std::span<const Payload> payloads, const Sink& sink ) const {
+        std::vector<const std::byte*> elements( payloads.size(), nullptr );
+        std::optional<std::size_t>    length;
+        std::size_t                   reference = 0;
+        for ( std::size_t f = 0; f < payloads.size(); ++f ) {
+          if ( isEventField( f ) ) continue;
+          auto bytes = vectorBytes( payloads[f].address );
+          auto count = payloads[f].size;
+          if ( !count || bytes.size() != *count * m_elementSizes[f] ) {
+            throw InconsistentEvent(
+                std::format( "field '{}' does not hold a consistent std::vector", m_fields[f].name ) );
+          }
+          if ( !length ) {
+            length    = count;
+            reference = f;
+          } else if ( *count != *length ) {
+            throw InconsistentEvent( std::format( "field '{}' has {} elements but field '{}' has {}", m_fields[f].name,
+                                                  *count, m_fields[reference].name, *length ) );
+          }
+          elements[f] = bytes.data();
+        }
+
+        std::vector<const void*> row( payloads.size() );
+        for ( std::size_t f = 0; f < payloads.size(); ++f ) {
+          if ( isEventField( f ) ) row[f] = payloads[f].address;
+        }
+        sink.fill( *length, [&]( std::size_t i ) {
+          for ( std::size_t f = 0; f < payloads.size(); ++f ) {
+            if ( !isEventField( f ) ) row[f] = elements[f] + i * m_elementSizes[f];
+          }
+          return std::span<const void* const>{ row };
+        } );
       }
-      if ( m_incomplete ) throw std::runtime_error( "a fill failed, the TTree is incomplete" );
-    }
 
-    std::string summary() const {
-      return std::format( "TTree {} with {} branches", m_tree->GetName(), m_branches.size() );
-    }
+    private:
+      bool isEventField( std::size_t field ) const { return m_elementSizes[field] == 0; }
 
-    // Getters
-    size_t getBranchWrappersSize() const { return m_branches.size(); }
-
-    std::unordered_set<std::string> getBranchesClassNames() const {
-      std::unordered_set<std::string> classNames;
-      for ( auto& wrapper : m_branches ) { classNames.insert( wrapper.getClassName() ); }
-      return classNames;
-    }
-
-  private:
-    std::mutex&                                        m_fileMutex;
-    TTree*                                             m_tree = nullptr;
-    mutable std::vector<Gaudi::details::BranchWrapper> m_branches;
-    mutable bool                                       m_incomplete = false;
-  };
-
-  /// RNTuple output, filled in parallel through a pool of fill contexts.
-  class RNTupleSink {
-  public:
-    struct Options {
-      std::size_t memoryBudget = 512 << 20;
-      std::size_t concurrency  = 1;
+      std::vector<FieldSpec>   m_fields;
+      std::vector<std::size_t> m_elementSizes; // 0 for an event field
     };
 
-    struct Properties {
-      explicit Properties( Gaudi::Algorithm* owner )
-          : memoryBudget{ owner, "MemoryBudget", 512, "Approximate memory (MiB) for buffered output" } {}
-      Options options() const { return { memoryBudget.value() << 20, expectedConcurrency() }; }
+    // Sinks: where the entries are written
 
-      Gaudi::Property<std::size_t> memoryBudget;
+    /// TTree output, fills are serialized with the file mutex
+    class TTreeSink {
+    public:
+      struct Options {};
+
+      struct Properties {
+        explicit Properties( Gaudi::Algorithm* ) {}
+        Options options() const { return {}; }
+      };
+
+      TTreeSink( TFile& file, const std::string& name, std::span<const FieldSpec> fields, const Options& = {} )
+          : m_fileMutex{ fileMutex( file ) } {
+        std::scoped_lock lock{ m_fileMutex };
+        m_tree = new TTree( name.c_str(), "Gaudi::NTuple generic writer", 99, &file ); // the file owns it
+        m_branches.reserve( fields.size() );
+        for ( const auto& field : fields ) m_branches.emplace_back( m_tree, field.type, field.name, field.name, name );
+      }
+
+      TTreeSink( const TTreeSink& )            = delete;
+      TTreeSink& operator=( const TTreeSink& ) = delete;
+
+      template <typename AddressesOf>
+      void fill( std::size_t nEntries, AddressesOf&& addresses ) const {
+        std::scoped_lock lock{ m_fileMutex };
+        try {
+          for ( std::size_t i = 0; i < nEntries; ++i ) {
+            auto values = addresses( i );
+            for ( std::size_t f = 0; f < values.size(); ++f ) m_branches[f].setDataPtr( values[f] );
+            if ( m_tree->Fill() < 0 ) {
+              throw std::runtime_error( std::format( "failed to fill TTree {}", m_tree->GetName() ) );
+            }
+          }
+        } catch ( ... ) {
+          m_incomplete = true;
+          throw;
+        }
+      }
+
+      void close() {
+        std::scoped_lock     lock{ m_fileMutex };
+        TDirectory::TContext context{ m_tree->GetDirectory() };
+        m_tree->ResetBranchAddresses(); // they still point into the last event
+        // kOverwrite since AutoSave may have written a cycle already
+        if ( m_tree->Write( nullptr, TObject::kOverwrite ) <= 0 ) {
+          throw std::runtime_error( std::format( "could not write TTree {}", m_tree->GetName() ) );
+        }
+        if ( m_incomplete ) throw std::runtime_error( "a fill failed, the TTree is incomplete" );
+      }
+
+      std::string summary() const {
+        return std::format( "TTree {} with {} branches", m_tree->GetName(), m_branches.size() );
+      }
+
+      // Getters
+      size_t getBranchWrappersSize() const { return m_branches.size(); }
+
+      std::unordered_set<std::string> getBranchesClassNames() const {
+        std::unordered_set<std::string> classNames;
+        for ( auto& wrapper : m_branches ) { classNames.insert( wrapper.getClassName() ); }
+        return classNames;
+      }
+
+    private:
+      std::mutex&                                        m_fileMutex;
+      TTree*                                             m_tree = nullptr;
+      mutable std::vector<Gaudi::details::BranchWrapper> m_branches;
+      mutable bool                                       m_incomplete = false;
     };
 
-    RNTupleSink( TFile& file, const std::string& name, std::span<const FieldSpec> fields, const Options& options )
-        : m_fileMutex{ fileMutex( file ) } {
-      auto model = ROOT::RNTupleModel::CreateBare();
-      for ( const auto& field : fields ) {
-        auto created = ROOT::RFieldBase::Create( field.name, field.type );
-        if ( !created ) {
-          throw std::invalid_argument( std::format( "cannot create field '{}' of type '{}': {}", field.name, field.type,
-                                                    created.GetError()->GetReport() ) );
+    /// RNTuple output, filled in parallel through a pool of fill contexts.
+    class RNTupleSink {
+    public:
+      struct Options {
+        std::size_t memoryBudget = 512 << 20;
+        std::size_t concurrency  = 1;
+      };
+
+      struct Properties {
+        explicit Properties( Gaudi::Algorithm* owner )
+            : memoryBudget{ owner, "MemoryBudget", 512, "Approximate memory (MiB) for buffered output" } {}
+        Options options() const { return { memoryBudget.value() << 20, expectedConcurrency() }; }
+
+        Gaudi::Property<std::size_t> memoryBudget;
+      };
+
+      RNTupleSink( TFile& file, const std::string& name, std::span<const FieldSpec> fields, const Options& options )
+          : m_fileMutex{ fileMutex( file ) } {
+        auto model = ROOT::RNTupleModel::CreateBare();
+        for ( const auto& field : fields ) {
+          auto created = ROOT::RFieldBase::Create( field.name, field.type );
+          if ( !created ) {
+            throw std::invalid_argument( std::format( "cannot create field '{}' of type '{}': {}", field.name,
+                                                      field.type, created.GetError()->GetReport() ) );
+          }
+          model->AddField( created.Unwrap() );
+          m_fieldNames.push_back( field.name );
         }
-        model->AddField( created.Unwrap() );
-        m_fieldNames.push_back( field.name );
+        auto writeOpts = writeOptions( *model, options.memoryBudget / std::max<std::size_t>( 1, options.concurrency ),
+                                       file.GetCompressionSettings() );
+        m_clusterSize  = writeOpts.GetApproxZippedClusterSize();
+        std::scoped_lock lock{ m_fileMutex };
+        m_writer = RNTupleParallelWriter::Append( std::move( model ), name, file, writeOpts );
       }
-      auto writeOpts = writeOptions( *model, options.memoryBudget / std::max<std::size_t>( 1, options.concurrency ),
-                                     file.GetCompressionSettings() );
-      m_clusterSize  = writeOpts.GetApproxZippedClusterSize();
-      std::scoped_lock lock{ m_fileMutex };
-      m_writer = RNTupleParallelWriter::Append( std::move( model ), name, file, writeOpts );
-    }
 
-    RNTupleSink( const RNTupleSink& )            = delete;
-    RNTupleSink& operator=( const RNTupleSink& ) = delete;
+      RNTupleSink( const RNTupleSink& )            = delete;
+      RNTupleSink& operator=( const RNTupleSink& ) = delete;
 
-    template <typename AddressesOf>
-    void fill( std::size_t nEntries, AddressesOf&& addresses ) const {
-      auto  lease   = acquire();
-      auto& context = *lease.context;
-      for ( std::size_t i = 0; i < nEntries; ++i ) {
-        auto values = addresses( i );
-        for ( std::size_t f = 0; f < values.size(); ++f ) {
-          context.entry->BindRawPtr( context.tokens[f], const_cast<void*>( values[f] ) );
+      template <typename AddressesOf>
+      void fill( std::size_t nEntries, AddressesOf&& addresses ) const {
+        auto  lease   = acquire();
+        auto& context = *lease.context;
+        for ( std::size_t i = 0; i < nEntries; ++i ) {
+          auto values = addresses( i );
+          for ( std::size_t f = 0; f < values.size(); ++f ) {
+            context.entry->BindRawPtr( context.tokens[f], const_cast<void*>( values[f] ) );
+          }
+          ROOT::RNTupleFillStatus status;
+          context.fill->FillNoFlush( *context.entry, status );
+          if ( status.ShouldFlushCluster() ) {
+            context.fill->FlushColumns(); // compression outside of the lock
+            std::scoped_lock lock{ m_fileMutex };
+            context.fill->FlushCluster();
+          }
         }
-        ROOT::RNTupleFillStatus status;
-        context.fill->FillNoFlush( *context.entry, status );
-        if ( status.ShouldFlushCluster() ) {
-          context.fill->FlushColumns(); // compression outside of the lock
-          std::scoped_lock lock{ m_fileMutex };
-          context.fill->FlushCluster();
-        }
+        lease.completed = true;
       }
-      lease.completed = true;
-    }
 
-    // commit explicitly, if we leave it to the destructors I/O errors are only printed
-    void close() {
-      std::scoped_lock lock{ m_fileMutex };
-      for ( auto& context : m_idle ) context->fill->FlushCluster();
-      m_idle.clear();
-      m_writer->CommitDataset();
-      m_writer.reset();
-      if ( m_incomplete ) throw std::runtime_error( "RNTuple is incomplete, a fill failed during the event loop" );
-    }
+      // commit explicitly, if we leave it to the destructors I/O errors are only printed
+      void close() {
+        std::scoped_lock lock{ m_fileMutex };
+        for ( auto& context : m_idle ) context->fill->FlushCluster();
+        m_idle.clear();
+        m_writer->CommitDataset();
+        m_writer.reset();
+        if ( m_incomplete ) throw std::runtime_error( "RNTuple is incomplete, a fill failed during the event loop" );
+      }
 
-    std::string summary() const {
-      return std::format( "RNTuple with {} fields, {} fill contexts, clusters of {:.1f} MiB", m_fieldNames.size(),
-                          m_created, m_clusterSize / double( 1 << 20 ) );
-    }
+      std::string summary() const {
+        return std::format( "RNTuple with {} fields, {} fill contexts, clusters of {:.1f} MiB", m_fieldNames.size(),
+                            m_created, m_clusterSize / double( 1 << 20 ) );
+      }
 
-  private:
-    struct Context {
-      std::shared_ptr<RNTupleFillContext> fill;
-      std::unique_ptr<ROOT::REntry>       entry;
-      std::vector<ROOT::RFieldToken>      tokens;
+    private:
+      struct Context {
+        std::shared_ptr<RNTupleFillContext> fill;
+        std::unique_ptr<ROOT::REntry>       entry;
+        std::vector<ROOT::RFieldToken>      tokens;
+      };
+
+      struct Lease {
+        const RNTupleSink&       sink;
+        std::unique_ptr<Context> context;
+        bool                     completed = false;
+        ~Lease() {
+          if ( completed ) {
+            std::scoped_lock lock{ sink.m_poolMutex };
+            sink.m_idle.push_back( std::move( context ) ); // can't throw, reserved in acquire()
+            return;
+          }
+          // destroying it flushes to the file
+          sink.m_incomplete = true;
+          std::scoped_lock lock{ sink.m_fileMutex };
+          context.reset();
+        }
+      };
+
+      Lease acquire() const {
+        {
+          std::scoped_lock lock{ m_poolMutex };
+          if ( !m_idle.empty() ) {
+            auto context = std::move( m_idle.back() );
+            m_idle.pop_back();
+            return { *this, std::move( context ) };
+          }
+          m_idle.reserve( ++m_created );
+        }
+        auto context   = std::make_unique<Context>();
+        context->fill  = m_writer->CreateFillContext();
+        context->entry = context->fill->GetModel().CreateBareEntry();
+        for ( const auto& name : m_fieldNames ) context->tokens.push_back( context->entry->GetToken( name ) );
+        return { *this, std::move( context ) };
+      }
+
+      std::mutex&                                   m_fileMutex;
+      std::vector<std::string>                      m_fieldNames;
+      std::size_t                                   m_clusterSize = 0;
+      std::unique_ptr<RNTupleParallelWriter>        m_writer;
+      mutable std::mutex                            m_poolMutex;
+      mutable std::vector<std::unique_ptr<Context>> m_idle;
+      mutable std::size_t                           m_created = 0;
+      mutable std::atomic<bool>                     m_incomplete{ false };
     };
-
-    struct Lease {
-      const RNTupleSink&       sink;
-      std::unique_ptr<Context> context;
-      bool                     completed = false;
-      ~Lease() {
-        if ( completed ) {
-          std::scoped_lock lock{ sink.m_poolMutex };
-          sink.m_idle.push_back( std::move( context ) ); // can't throw, reserved in acquire()
-          return;
-        }
-        // destroying it flushes to the file
-        sink.m_incomplete = true;
-        std::scoped_lock lock{ sink.m_fileMutex };
-        context.reset();
-      }
-    };
-
-    Lease acquire() const {
-      {
-        std::scoped_lock lock{ m_poolMutex };
-        if ( !m_idle.empty() ) {
-          auto context = std::move( m_idle.back() );
-          m_idle.pop_back();
-          return { *this, std::move( context ) };
-        }
-        m_idle.reserve( ++m_created );
-      }
-      auto context   = std::make_unique<Context>();
-      context->fill  = m_writer->CreateFillContext();
-      context->entry = context->fill->GetModel().CreateBareEntry();
-      for ( const auto& name : m_fieldNames ) context->tokens.push_back( context->entry->GetToken( name ) );
-      return { *this, std::move( context ) };
-    }
-
-    std::mutex&                                   m_fileMutex;
-    std::vector<std::string>                      m_fieldNames;
-    std::size_t                                   m_clusterSize = 0;
-    std::unique_ptr<RNTupleParallelWriter>        m_writer;
-    mutable std::mutex                            m_poolMutex;
-    mutable std::vector<std::unique_ptr<Context>> m_idle;
-    mutable std::size_t                           m_created = 0;
-    mutable std::atomic<bool>                     m_incomplete{ false };
-  };
+  } // namespace
 
   /**
    * @class GenericWriter
@@ -642,7 +644,7 @@ using Sinks = std::tuple<Gaudi::NTuple::TTreeSink, Gaudi::NTuple::RNTupleSink>;
 
 // Verify that the sink made one branch per field
 template <typename Sink>
-void checkBranches( Sink& sink, TFile& file, const std::vector<Gaudi::NTuple::FieldSpec>& fields ) {
+static void checkBranches( Sink& sink, TFile& file, const std::vector<Gaudi::NTuple::FieldSpec>& fields ) {
   if constexpr ( std::is_same_v<Sink, Gaudi::NTuple::TTreeSink> ) {
     std::unordered_set<std::string> expectedTypes;
     for ( const auto& field : fields ) expectedTypes.insert( field.type );

@@ -189,48 +189,6 @@ public:
 
 DECLARE_COMPONENT( EventCollectionSelector )
 
-/** @class EventCollectionContext
- *
- *  @author  M.Frank
- *  @version 1.0
- */
-class EventCollectionContext : public IEvtSelector::Context {
-public:
-  using ListName = std::list<std::string>;
-
-private:
-  GenericAddress*                m_pAddressBuffer{ nullptr };
-  const EventCollectionSelector* m_pSelector{ nullptr };
-  ListName                       m_files;
-  std::string                    m_criteria;
-  ListName::const_iterator       m_fileIterator{ m_files.begin() };
-  std::string                    m_currentInput;
-
-public:
-  /// Standard constructor
-  EventCollectionContext( const EventCollectionSelector* pSelector );
-  /// Standard destructor
-  ~EventCollectionContext() override;
-  /// No copy
-  EventCollectionContext( const EventCollectionContext& )            = delete;
-  EventCollectionContext& operator=( const EventCollectionContext& ) = delete;
-
-  const std::string&       currentInput() const { return m_currentInput; }
-  void                     setCurrentInput( const std::string& v ) { m_currentInput = v; }
-  ListName&                files() { return m_files; }
-  void*                    identifier() const override { return (void*)m_pSelector; }
-  void                     setCriteria( const std::string& crit ) { m_criteria = crit; }
-  ListName::const_iterator fileIterator() { return m_fileIterator; }
-  void                     setFileIterator( ListName::const_iterator new_iter ) { m_fileIterator = new_iter; }
-};
-
-EventCollectionContext::~EventCollectionContext() { m_pAddressBuffer->release(); }
-
-EventCollectionContext::EventCollectionContext( const EventCollectionSelector* pSelector ) : m_pSelector( pSelector ) {
-  m_pAddressBuffer = new GenericAddress();
-  m_pAddressBuffer->addRef();
-}
-
 // IService implementation: Db event selector override
 StatusCode EventCollectionSelector::initialize() {
   // Initialize base class

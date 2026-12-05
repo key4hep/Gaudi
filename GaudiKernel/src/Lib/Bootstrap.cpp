@@ -47,14 +47,16 @@ namespace Gaudi {
       ApplicationMgr instance is created explicitly.
 
   */
-  class BootSvcLocator : public implements<ISvcLocator> {
-  public:
-    const std::list<IService*>& getServices() const override;
-    bool                        existsService( std::string_view name ) const override;
+  namespace {
+    class BootSvcLocator : public implements<ISvcLocator> {
+    public:
+      const std::list<IService*>& getServices() const override;
+      bool                        existsService( std::string_view name ) const override;
 
-    /// Returns a smart pointer to a service.
-    SmartIF<IService>& service( const Gaudi::Utils::TypeNameString& typeName, const bool createIf = true ) override;
-  };
+      /// Returns a smart pointer to a service.
+      SmartIF<IService>& service( const Gaudi::Utils::TypeNameString& typeName, const bool createIf = true ) override;
+    };
+  } // namespace
 } // namespace Gaudi
 
 static SmartIF<ISvcLocator> s_svclocInstance;

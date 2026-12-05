@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -24,9 +24,11 @@ static const char* path_separator = ",:";
 
 namespace System {
 
-  typedef enum { PR_regular_file, PR_directory } PR_file_type;
+  namespace {
+    typedef enum { PR_regular_file, PR_directory } PR_file_type;
 
-  typedef enum { PR_local, PR_recursive } PR_search_type;
+    typedef enum { PR_local, PR_recursive } PR_search_type;
+  } // namespace
 
   static bool PR_find( const bf::path& file, const string& search_list, PR_file_type file_type,
                        PathResolver::SearchType search_type, string& result ) {

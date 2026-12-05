@@ -155,105 +155,105 @@ namespace {
     return libName;
 #endif
   }
+
+  class configGenerator {
+    /// name of the package we are processing
+    string m_pkgName;
+
+    /// absolute path to the directory where genconf will store auto-generated
+    /// files (Configurables and ConfigurableDb)
+    string m_outputDirName;
+
+    /// buffer of auto-generated configurables
+    stringstream m_pyBuf;
+
+    /// switch to decide if the generated configurables need
+    /// to import GaudiHandles (ie: if one of the components has a XyzHandle<T>)
+    bool m_importGaudiHandles = false;
+    bool m_importDataHandles  = false;
+
+    /// Types of configurables to generate
+    std::set<conf_t> m_confTypes;
+
+    /// buffer of generated configurables informations for the "Db" file
+    /// The "Db" file is holding informations about the generated configurables
+    /// This file is later one used by the PropertyProxy.py to locate
+    /// Configurables and know their default values, host module,...
+    stringstream m_dbBuf;
+
+    /// buffer of generated GaudiConfig2 configurables
+    stringstream m_db2Buf;
+
+    /// Configurable customization. Contains customization for:
+    ///  - Name of the module where configurable base classes are defined
+    ///  - Name of the configurable base class for the Algorithm component
+    ///  - Name of the configurable base class for the AlgTool component
+    ///  - Name of the configurable base class for the Service component
+    std::map<component_t, std::string> m_configurable;
+
+  public:
+    configGenerator( const string& pkgName, const string& outputDirName )
+        : m_pkgName( pkgName ), m_outputDirName( outputDirName ) {}
+
+    /// main entry point of this class:
+    ///  - iterate over all the modules (ie: library names)
+    ///  - for each module extract component informations
+    ///  - eventually generate the header/body/trailer python file and "Db" file
+    int genConfig( const Strings_t& modules, const string& userModule );
+
+    /// customize configurable types to generate
+    void setConfigurableTypes( const std::set<conf_t>& types ) { m_confTypes = types; }
+
+    /// customize the Module name where configurable base classes are defined
+    void setConfigurableModule( const std::string& moduleName ) { m_configurable[component_t::Module] = moduleName; }
+
+    /// customize the default name for configurable instances
+    void setConfigurableDefaultName( const std::string& defaultName ) {
+      m_configurable[component_t::DefaultName] = defaultName;
+    }
+
+    /// customize the configurable base class for Algorithm component
+    void setConfigurableAlgorithm( const std::string& cfgAlgorithm ) {
+      m_configurable[component_t::Algorithm] = cfgAlgorithm;
+    }
+
+    /// customize the configurable base class for AlgTool component
+    void setConfigurableAlgTool( const std::string& cfgAlgTool ) { m_configurable[component_t::AlgTool] = cfgAlgTool; }
+
+    /// customize the configurable base class for AlgTool component
+    void setConfigurableAuditor( const std::string& cfgAuditor ) { m_configurable[component_t::Auditor] = cfgAuditor; }
+
+    /// customize the configurable base class for Service component
+    void setConfigurableService( const std::string& cfgService ) {
+      m_configurable[component_t::Service]        = cfgService;
+      m_configurable[component_t::ApplicationMgr] = cfgService;
+    }
+
+  private:
+    bool genComponent( const std::string& libName, const std::string& componentName, component_t componentType,
+                       const vector<PropertyBase*>&                                properties,
+                       const Gaudi::PluginService::Details::Registry::FactoryInfo& info );
+
+    bool genComponent2( const std::string& componentName, component_t componentType,
+                        const vector<PropertyBase*>& properties, const std::vector<std::string>& interfaces,
+                        const Gaudi::PluginService::Details::Registry::FactoryInfo& info );
+
+    void genImport( std::ostream& s, std::string_view frmt, std::string indent );
+    void genHeader( std::ostream& pyOut, std::ostream& dbOut );
+    void genBody( std::ostream& pyOut, std::ostream& dbOut ) {
+      pyOut << m_pyBuf.str() << flush;
+      dbOut << m_dbBuf.str() << flush;
+    }
+    void genTrailer( std::ostream& pyOut, std::ostream& dbOut );
+
+    /// handle the "marshalling" of Properties
+    void pythonizeValue( const PropertyBase* prop, string& pvalue, string& ptype );
+  };
 } // namespace
 
-class configGenerator {
-  /// name of the package we are processing
-  string m_pkgName;
+static int createAppMgr();
 
-  /// absolute path to the directory where genconf will store auto-generated
-  /// files (Configurables and ConfigurableDb)
-  string m_outputDirName;
-
-  /// buffer of auto-generated configurables
-  stringstream m_pyBuf;
-
-  /// switch to decide if the generated configurables need
-  /// to import GaudiHandles (ie: if one of the components has a XyzHandle<T>)
-  bool m_importGaudiHandles = false;
-  bool m_importDataHandles  = false;
-
-  /// Types of configurables to generate
-  std::set<conf_t> m_confTypes;
-
-  /// buffer of generated configurables informations for the "Db" file
-  /// The "Db" file is holding informations about the generated configurables
-  /// This file is later one used by the PropertyProxy.py to locate
-  /// Configurables and know their default values, host module,...
-  stringstream m_dbBuf;
-
-  /// buffer of generated GaudiConfig2 configurables
-  stringstream m_db2Buf;
-
-  /// Configurable customization. Contains customization for:
-  ///  - Name of the module where configurable base classes are defined
-  ///  - Name of the configurable base class for the Algorithm component
-  ///  - Name of the configurable base class for the AlgTool component
-  ///  - Name of the configurable base class for the Service component
-  std::map<component_t, std::string> m_configurable;
-
-public:
-  configGenerator( const string& pkgName, const string& outputDirName )
-      : m_pkgName( pkgName ), m_outputDirName( outputDirName ) {}
-
-  /// main entry point of this class:
-  ///  - iterate over all the modules (ie: library names)
-  ///  - for each module extract component informations
-  ///  - eventually generate the header/body/trailer python file and "Db" file
-  int genConfig( const Strings_t& modules, const string& userModule );
-
-  /// customize configurable types to generate
-  void setConfigurableTypes( const std::set<conf_t>& types ) { m_confTypes = types; }
-
-  /// customize the Module name where configurable base classes are defined
-  void setConfigurableModule( const std::string& moduleName ) { m_configurable[component_t::Module] = moduleName; }
-
-  /// customize the default name for configurable instances
-  void setConfigurableDefaultName( const std::string& defaultName ) {
-    m_configurable[component_t::DefaultName] = defaultName;
-  }
-
-  /// customize the configurable base class for Algorithm component
-  void setConfigurableAlgorithm( const std::string& cfgAlgorithm ) {
-    m_configurable[component_t::Algorithm] = cfgAlgorithm;
-  }
-
-  /// customize the configurable base class for AlgTool component
-  void setConfigurableAlgTool( const std::string& cfgAlgTool ) { m_configurable[component_t::AlgTool] = cfgAlgTool; }
-
-  /// customize the configurable base class for AlgTool component
-  void setConfigurableAuditor( const std::string& cfgAuditor ) { m_configurable[component_t::Auditor] = cfgAuditor; }
-
-  /// customize the configurable base class for Service component
-  void setConfigurableService( const std::string& cfgService ) {
-    m_configurable[component_t::Service]        = cfgService;
-    m_configurable[component_t::ApplicationMgr] = cfgService;
-  }
-
-private:
-  bool genComponent( const std::string& libName, const std::string& componentName, component_t componentType,
-                     const vector<PropertyBase*>&                                properties,
-                     const Gaudi::PluginService::Details::Registry::FactoryInfo& info );
-
-  bool genComponent2( const std::string& componentName, component_t componentType,
-                      const vector<PropertyBase*>& properties, const std::vector<std::string>& interfaces,
-                      const Gaudi::PluginService::Details::Registry::FactoryInfo& info );
-
-  void genImport( std::ostream& s, std::string_view frmt, std::string indent );
-  void genHeader( std::ostream& pyOut, std::ostream& dbOut );
-  void genBody( std::ostream& pyOut, std::ostream& dbOut ) {
-    pyOut << m_pyBuf.str() << flush;
-    dbOut << m_dbBuf.str() << flush;
-  }
-  void genTrailer( std::ostream& pyOut, std::ostream& dbOut );
-
-  /// handle the "marshalling" of Properties
-  void pythonizeValue( const PropertyBase* prop, string& pvalue, string& ptype );
-};
-
-int createAppMgr();
-
-void init_logging( boost::log::trivial::severity_level level ) {
+static void init_logging( boost::log::trivial::severity_level level ) {
   namespace logging  = boost::log;
   namespace keywords = boost::log::keywords;
   namespace expr     = boost::log::expressions;

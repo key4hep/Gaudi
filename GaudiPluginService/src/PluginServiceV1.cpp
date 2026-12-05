@@ -116,7 +116,7 @@ namespace Gaudi {
           return Registry::instance().get( id, type );
         }
 
-        std::string demangle( const std::string& id ) {
+        static std::string demangle( const std::string& id ) {
           int  status;
           auto realname = std::unique_ptr<char, decltype( free )*>(
               abi::__cxa_demangle( id.c_str(), nullptr, nullptr, &status ), free );
