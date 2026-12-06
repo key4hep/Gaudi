@@ -110,6 +110,15 @@ endif()
 
 find_package(TBB 2019.0.11007.2 CONFIG REQUIRED ${__quiet})
 
+# libImt depends on TBB, but ROOT does not export it as a dependency of ROOT::Imt, so
+# the linker may not find libtbb when linking executables that use ROOT libraries
+if(TARGET ROOT::Imt AND TARGET TBB::tbb)
+  get_target_property(_root_imt_configs ROOT::Imt IMPORTED_CONFIGURATIONS)
+  foreach(_config IN LISTS _root_imt_configs)
+    set_property(TARGET ROOT::Imt APPEND PROPERTY IMPORTED_LINK_DEPENDENT_LIBRARIES_${_config} TBB::tbb)
+  endforeach()
+endif()
+
 foreach(dep IN ITEMS UUID Threads cppgsl fmt nlohmann_json)
   find_package(${dep} ${_gaudi_${dep}_MIN_VERSION} REQUIRED ${__quiet})
 endforeach()

@@ -1,5 +1,5 @@
 #####################################################################################
-# (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations #
+# (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations #
 #                                                                                   #
 # This software is distributed under the terms of the Apache version 2 licence,     #
 # copied verbatim in the file "LICENSE".                                            #
@@ -15,10 +15,7 @@ gaudi_add_library(GaudiMPLib
                   SOURCES src/Lib/TESSerializer.cpp
                   LINK
                      PUBLIC GaudiKernel
-                            Python::Python
-                            ROOT::Net
-                            ROOT::RIO
-                            ROOT::Thread)
+                            ROOT::Core)
 
 # Build the plugin
 gaudi_add_module(GaudiMP
@@ -26,17 +23,14 @@ gaudi_add_module(GaudiMP
                      src/component/IoComponentMgr.cpp
                      src/component/RecordOutputStream.cpp
                      src/component/ReplayOutputStream.cpp
-                 LINK GaudiMPLib
-                      Python::Python
-                      ROOT::Net
-                      ROOT::RIO
-                      ROOT::Thread)
+                 LINK GaudiKernel)
 
 # ROOT dictionaries
 gaudi_add_dictionary(GaudiMPDict
                      HEADERFILES dict/gaudimp_dict.h
                      SELECTION dict/selection.xml
-                     LINK GaudiMPLib)
+                     LINK GaudiMPLib
+                          Python::Module)
 
 # Install python modules
 gaudi_install(PYTHON)

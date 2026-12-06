@@ -23,13 +23,10 @@ gaudi_add_library(GaudiUtilsLib
                     PUBLIC GaudiKernel
                            Gaudi::Functional
                            ROOT::RIO
-                           ROOT::Hist
-                           ROOT::Thread
-                           ROOT::Matrix
-                           ROOT::MathCore
                            ROOT::Tree
-                           ROOT::XMLIO
                            Threads::Threads
+                    PRIVATE ROOT::Hist
+                            ROOT::XMLIO
 )
 if(GAUDI_USE_AIDA)
   target_sources(GaudiUtilsLib PRIVATE
@@ -85,7 +82,7 @@ if(BUILD_TESTING)
                             src/component/XMLCatalogTest.cpp
                             src/component/XMLFileCatalog.cpp
                           LINK
-                            GaudiUtilsLib
+                            $<COMPILE_ONLY:GaudiUtilsLib>
                             GaudiKernel
                             UUID::uuid
                             XercesC::XercesC
@@ -98,7 +95,7 @@ if(BUILD_TESTING)
                             src/component/XMLCatalogTest.cpp
                             src/component/XMLFileCatalog.cpp
                           LINK
-                            GaudiUtilsLib
+                            $<COMPILE_ONLY:GaudiUtilsLib>
                             GaudiKernel
                             UUID::uuid
                             XercesC::XercesC

@@ -35,7 +35,7 @@ target_link_libraries(GaudiCommonParsers
     PRIVATE
         Boost::headers
         nlohmann_json::nlohmann_json
-        ROOT::Core
+        $<COMPILE_ONLY:ROOT::Core>
 )
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   # workaround for a warning in a Boost spirit header (see 77ed99477)
@@ -155,16 +155,14 @@ gaudi_add_library(GaudiKernel
            Boost::filesystem
            Boost::thread
            Boost::regex
-           Boost::chrono
-           TBB::tbb
-           ${CMAKE_DL_LIBS}
-           ROOT::Core
+           $<COMPILE_ONLY:ROOT::Core>
            cppgsl::cppgsl
            fmt::fmt
            nlohmann_json::nlohmann_json
            ${GAUDI_ATOMIC_LIBS}
     PRIVATE Python::Python
             GaudiCommonParsers
+            ${CMAKE_DL_LIBS}
 )
 gaudi_generate_version_header_file(GaudiKernel)
 target_include_directories(GaudiKernel
@@ -194,9 +192,7 @@ gaudi_add_executable(genconf
        Boost::headers
        Boost::program_options
        Boost::regex
-       Boost::log
-       Boost::log_setup
-       ROOT::Core)
+       Boost::log)
 target_compile_definitions(genconf PRIVATE BOOST_LOG_DYN_LINK)
 set_target_properties(genconf PROPERTIES ENABLE_EXPORTS TRUE)
 
@@ -360,7 +356,7 @@ if(BUILD_TESTING)
     LINK GaudiKernel Boost::unit_test_framework ROOT::Hist TEST)
 
   gaudi_add_executable(test_HistogramStatsStability SOURCES tests/src/HistogramStatsStabilityUnitTest.cpp
-    LINK GaudiKernel Boost::unit_test_framework TEST)
+    LINK GaudiKernel Boost::unit_test_framework ROOT::Hist TEST)
 
   foreach(test_case IN ITEMS 01 02 03 04)
     add_executable(test_StatusCodeFail_case${test_case} tests/src/test_StatusCode_fail.cxx)

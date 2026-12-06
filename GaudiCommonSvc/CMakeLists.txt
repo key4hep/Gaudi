@@ -54,9 +54,9 @@ gaudi_add_module(GaudiCommonSvc
                          src/PersistencySvc/TagCollectionStream.cpp
                  LINK GaudiKernel
                       Boost::headers
-                      Boost::filesystem
                       ROOT::Hist
                       ROOT::RIO
+                      TBB::tbb
                       ${GAUDI_ATOMIC_LIBS})
 if(GAUDI_USE_AIDA)
   target_sources(GaudiCommonSvc PRIVATE src/HistogramSvc/Factory.cpp
@@ -72,6 +72,7 @@ if(BUILD_TESTING)
             Boost::headers
             Catch2::Catch2WithMain
             Gaudi::GaudiKernel
+            TBB::tbb
         TEST
     )
     target_compile_definitions(test_EvtStoreSvc PRIVATE BUILD_UNIT_TESTS)
