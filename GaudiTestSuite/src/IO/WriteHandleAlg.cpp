@@ -9,9 +9,33 @@
 * or submit itself to any jurisdiction.                                             *
 \***********************************************************************************/
 
-// This file exists solely to give WriteHandleAlg.h a translation unit. WriteHandleAlg is
-// defined entirely in its header, which also contains the DECLARE_COMPONENT macro that
-// registers the factory with the Gaudi plugin service. Without a .cpp that #includes the
-// header, DECLARE_COMPONENT never fires
+#include <Gaudi/Functional/Transformer.h>
+#include <GaudiKernel/DataHandle.h>
+#include <GaudiKernel/DataObjectHandle.h>
+#include <GaudiTestSuite/Counter.h>
+#include <GaudiTestSuite/Event.h>
+#include <GaudiTestSuite/MyTrack.h>
 
-#include "WriteHandleAlg.h"
+namespace Gaudi::TestSuite {
+  class WriteHandleAlg : public Gaudi::Functional::Transformer<Collision( const EventContext& )> {
+
+    Gaudi::DataHandleVector<DataObjectWriteHandle, Collision> m_additionalOutputs{ this, "AdditionalOutputs", {} };
+
+  public:
+    /// Standard constructor
+    WriteHandleAlg( const std::string& name, ISvcLocator* pSvcLocator )
+        : Transformer{ name, pSvcLocator, KeyValue{ "Output", "/Event/MyCollision" } } {}
+
+    bool isClonable() const override { return true; }
+
+    Collision operator()( const EventContext& ctx ) const override {
+      info() << "Hello, I am executing" << endmsg;
+      for ( const auto& output : m_additionalOutputs.handles() ) {
+        output.put( ctx, std::make_unique<Collision>( ctx.evt() ) );
+      }
+      return Collision( ctx.evt() );
+    }
+  };
+} // namespace Gaudi::TestSuite
+
+DECLARE_COMPONENT( Gaudi::TestSuite::WriteHandleAlg )
