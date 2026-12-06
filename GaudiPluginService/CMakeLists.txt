@@ -57,8 +57,7 @@ gaudi_install(PYTHON)
 if(BUILD_TESTING)
   gaudi_add_library(Test_GaudiPluginService_UseCasesLib
                     SOURCES tests/src/UseCasesLib.cpp
-                    LINK PRIVATE GaudiPluginService
-                        Boost::unit_test_framework)
+                    LINK PRIVATE GaudiPluginService)
   gaudi_add_executable(Test_GaudiPluginService_UseCases
                       SOURCES tests/src/UseCasesTests.cpp
                       LINK GaudiPluginService

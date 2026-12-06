@@ -1,5 +1,5 @@
 #####################################################################################
-# (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations #
+# (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations #
 #                                                                                   #
 # This software is distributed under the terms of the Apache version 2 licence,     #
 # copied verbatim in the file "LICENSE".                                            #
@@ -28,10 +28,7 @@ gaudi_add_module(GaudiSvc
                         ROOT::Hist
                         ROOT::RIO
                         ROOT::Tree
-                        ROOT::Net
-                        ROOT::Matrix
-                        ROOT::Thread
-                        ROOT::MathCore)
+                        $<COMPILE_ONLY:TBB::tbb>)
 # ATLAS may want to append GENCONF_OPTIONS --user-module=GaudiSvc.ExtraModules
 
 if(GAUDI_USE_CLHEP)

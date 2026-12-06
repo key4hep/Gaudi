@@ -1,5 +1,5 @@
 #####################################################################################
-# (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations #
+# (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations #
 #                                                                                   #
 # This software is distributed under the terms of the Apache version 2 licence,     #
 # copied verbatim in the file "LICENSE".                                            #
@@ -22,8 +22,9 @@ gaudi_add_library(GaudiPythonLib
 # Build the plugin
 gaudi_add_module(GaudiPython
                  SOURCES src/Services/PythonScriptingSvc.cpp
-                 LINK GaudiPythonLib
-                      GaudiUtilsLib)
+                 LINK $<COMPILE_ONLY:GaudiPythonLib>
+                      GaudiKernel
+                      Python::Python)
 
 # ROOT dictionaries
 gaudi_add_dictionary(GaudiPythonDict

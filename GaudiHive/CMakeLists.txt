@@ -39,11 +39,8 @@ gaudi_add_module(GaudiHive
                  LINK GaudiKernel
                       Gaudi::Functional
                       Boost::headers
-                      Boost::filesystem
                       Boost::fiber
                       Boost::graph
-                      ROOT::Hist
-                      ROOT::RIO
                       TBB::tbb
                       ${GAUDI_ATOMIC_LIBS})
 

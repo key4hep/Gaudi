@@ -33,10 +33,6 @@ gaudi_add_module(RootHistCnv
                       GaudiUtilsLib
                       ROOT::RIO
                       ROOT::Hist
-                      ROOT::Matrix
                       ROOT::Tree
-                      ROOT::Thread
-                      ROOT::MathCore
-                      ROOT::Net
                       Boost::headers
                       AIDA::aida)

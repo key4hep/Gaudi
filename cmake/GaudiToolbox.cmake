@@ -1159,6 +1159,7 @@ function(gaudi_add_dictionary dictionary)
     add_custom_target(${dictionary}-gen ALL DEPENDS "${gensrcdict};${rootmapname};${pcmfile}")
     # Build the dictionary as a plugin
     add_library(${dictionary} MODULE ${gensrcdict})
+    target_link_libraries(${dictionary} PRIVATE ROOT::Core)
     if(ARG_LINK)
         _resolve_local_targets(ARG_LINK)
         target_link_libraries(${dictionary} PRIVATE ${ARG_LINK})

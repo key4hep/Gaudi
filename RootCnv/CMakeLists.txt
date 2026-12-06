@@ -24,15 +24,10 @@ gaudi_add_library(RootCnvLib
                           src/SysProcStat.cpp
                   LINK
                     PUBLIC GaudiKernel
-                           GaudiUtilsLib
+                           $<COMPILE_ONLY:GaudiUtilsLib>
                            ROOT::RIO
                            ROOT::Tree
-                           ROOT::TreePlayer
-                           ROOT::MathCore
-                           ROOT::Net
-                           ROOT::Graf3d
-                           ROOT::Graf
-                           ROOT::Gpad)
+                           ROOT::TreePlayer)
 
 # Build the plugin
 gaudi_add_module(RootCnv
@@ -42,16 +37,16 @@ gaudi_add_module(RootCnv
 # Build executable
 gaudi_add_executable(gaudi_merge
                      SOURCES merge/merge.cpp
-                     LINK RootCnvLib)
+                     LINK ROOT::RIO ROOT::Tree)
 gaudi_add_executable(extract_event
                      SOURCES merge/extractEvt.cpp
-                     LINK RootCnvLib)
+                     LINK ROOT::RIO ROOT::Tree)
 
 # ROOT dictionaries
 gaudi_add_dictionary(RootCnvDict
                      HEADERFILES dict/RootCnv_dict.h
                      SELECTION dict/RootCnv_dict.xml
-                     LINK RootCnvLib)
+                     LINK $<COMPILE_ONLY:RootCnvLib>)
 
 # Install other scripts
 gaudi_install(SCRIPTS)

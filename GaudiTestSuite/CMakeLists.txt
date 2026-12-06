@@ -124,7 +124,7 @@ gaudi_add_module(GaudiTestSuiteComponents
                       ROOT::Tree
                       ROOT::RIO
                       ROOT::Hist
-                      ROOT::Net
+                      TBB::tbb
                       ${GAUDI_ATOMIC_LIBS})
 
 if(GAUDI_USE_AIDA)
@@ -141,7 +141,7 @@ if(TARGET RootCnvLib)
     target_sources(GaudiTestSuiteComponents PRIVATE src/MultiInput/DumpAddress.cpp
                                          src/MultiInput/MIReadAlg.cpp
                                          src/MultiInput/MIWriteAlg.cpp)
-    target_link_libraries(GaudiTestSuiteComponents PRIVATE RootCnvLib)
+    target_link_libraries(GaudiTestSuiteComponents PRIVATE $<COMPILE_ONLY:RootCnvLib>)
 endif()
 if(GAUDI_ENABLE_GAUDIPARTPROP)
     target_sources(GaudiTestSuiteComponents PRIVATE
