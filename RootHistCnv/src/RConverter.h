@@ -22,12 +22,11 @@ class TObject;
 class TTree;
 class TFile;
 
+/// Restores the current ROOT directory (gDirectory) of this thread on destruction.
+/// A TDirectory::TContext, not a saved raw pointer: the directory current on entry may be deleted while the converter
+/// runs (e.g. an input file closed by another thread), and the context is reset by ROOT when that happens.
 class GlobalDirectoryRestore {
-  TDirectory* m_current;
-
-public:
-  GlobalDirectoryRestore() { m_current = gDirectory; }
-  virtual ~GlobalDirectoryRestore() { gDirectory = m_current; }
+  TDirectory::TContext m_context;
 };
 
 namespace RootHistCnv {
