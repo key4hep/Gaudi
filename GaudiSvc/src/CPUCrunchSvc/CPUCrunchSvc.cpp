@@ -12,6 +12,7 @@
 
 #include <GaudiKernel/ISvcLocator.h>
 
+#include <cmath>
 #include <sys/times.h>
 #include <tbb/tick_count.h>
 
@@ -133,10 +134,23 @@ unsigned int CPUCrunchSvc::getNCaliIters( std::chrono::microseconds runtime ) co
     }
   }
 
-  // Case 1: we are outside the interpolation range, we take the last 2 points
-  if ( not found ) smaller_i = m_times_vect.size() - 2;
+  // Case 1: we are outside the calibrated range.
+  // The cost of findPrimes grows quadratically with the number of iterations, so a
+  // linear extrapolation from the last two points overestimates the number of
+  // iterations needed. Worse, the slope between the last two points is very sensitive
+  // to noise in the calibration (e.g. on a loaded machine), and a nearly flat slope
+  // can turn a request of a fraction of a second into minutes of crunching.
+  // Scale from the last calibration point assuming time ~ iterations^2 instead.
+  if ( not found ) {
+    const double t_last     = m_times_vect.back();
+    const double n_last     = m_niters_vect.value().back();
+    const double nCaliIters = t_last > 0 ? n_last * std::sqrt( corrRuntime / t_last ) : n_last;
+    VERBOSE_MSG << "t_last: " << t_last << " n_last: " << n_last << "  itr: " << static_cast<unsigned int>( nCaliIters )
+                << endmsg;
+    return static_cast<unsigned int>( nCaliIters );
+  }
 
-  // Case 2: we maeke a linear interpolation
+  // Case 2: we make a linear interpolation
   // y=mx+q
   const double x0 = m_times_vect.at( smaller_i );
   const double x1 = m_times_vect.at( smaller_i + 1 );
