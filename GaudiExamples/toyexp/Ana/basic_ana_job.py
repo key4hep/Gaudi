@@ -8,10 +8,28 @@
 # granted to it by virtue of its status as an Intergovernmental Organization        #
 # or submit itself to any jurisdiction.                                             #
 #####################################################################################
-def ana_tracks(nevt, threads=4, slots=4, input_file="reco_output.root"):
+from Gaudi.Exec import Options
+
+
+class AnaOptions(Options):
     """
-    Analyse the first `nevt` events of the output of the reconstruction job
-    (`basic_reco_job.py`): count tracks per event and digits per track.
+    Options of the analysis job, validated by ``gaudiexec`` before
+    `ana_tracks` is called (unknown keys are rejected).
+    """
+
+    # number of events to read from the input file
+    evt_max: int
+    # number of threads and of events processed at the same time
+    threads: int = 4
+    slots: int = 4
+    input_file: str = "reco_output.root"
+
+
+def ana_tracks(options: AnaOptions):
+    """
+    Analyse the first `options.evt_max` events of the output of the
+    reconstruction job (`basic_reco_job.py`): count tracks per event and digits
+    per track.
     """
     from GaudiConfig2.Configurables import (
         ApplicationMgr,
@@ -24,15 +42,18 @@ def ana_tracks(nevt, threads=4, slots=4, input_file="reco_output.root"):
     )
 
     # Multi-threaded event processing, the default for all jobs of this example:
-    # the scheduler runs the algorithms of up to `slots` events at the same time,
-    # in a pool of `threads` threads, respecting the data dependencies. Each
-    # event in flight has its own transient event store (the "whiteboard").
+    # the scheduler runs the algorithms of up to `options.slots` events at the
+    # same time, in a pool of `options.threads` threads, respecting the data
+    # dependencies. Each event in flight has its own transient event store (the
+    # "whiteboard").
     # (`ForceLeaves` allows to register objects creating intermediate directories on demand)
-    whiteboard = HiveWhiteBoard("EventDataSvc", EventSlots=slots, ForceLeaves=True)
-    scheduler = AvalancheSchedulerSvc(ThreadPoolSize=threads)
+    whiteboard = HiveWhiteBoard(
+        "EventDataSvc", EventSlots=options.slots, ForceLeaves=True
+    )
+    scheduler = AvalancheSchedulerSvc(ThreadPoolSize=options.threads)
     event_loop = HiveSlimEventLoopMgr(SchedulerName=scheduler.name)
 
-    files = FileSvc(Config={"input": f"{input_file}?mode=read"})
+    files = FileSvc(Config={"input": f"{options.input_file}?mode=read"})
 
     counter = toyexp.ana.track_counter("track_counter")
     reader = Gaudi.NTuple.GenericReader(
@@ -48,18 +69,10 @@ def ana_tracks(nevt, threads=4, slots=4, input_file="reco_output.root"):
     app = ApplicationMgr(
         TopAlg=[reader, counter],
         EvtSel="NONE",
-        EvtMax=nevt,
+        EvtMax=options.evt_max,
         EventLoop=event_loop,
         ExtSvc=[whiteboard, sink],
     )
     # FIXME: all configurables must be returned with plain GaudiConfig2,
     # to be rewritten with a high level configuration (gaudi/Gaudi#434)
     return [app, whiteboard, scheduler, event_loop, files, sink, reader, counter]
-
-
-def ana_tracks_100():
-    return ana_tracks(100)
-
-
-def ana_tracks_1000():
-    return ana_tracks(1000)

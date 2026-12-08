@@ -25,10 +25,16 @@ After building Gaudi (and with the build environment set up, e.g. via
 of the previous one:
 
 ```sh
-gaudirun.py GaudiExamples/toyexp/Sim/basic_sim_job.py:gen_elastic_1000   # -> sim_output.root
-gaudirun.py GaudiExamples/toyexp/Reco/basic_reco_job.py:reco_1000        # -> reco_output.root
-gaudirun.py GaudiExamples/toyexp/Ana/basic_ana_job.py:ana_tracks_1000    # prints counters
+cd GaudiExamples/toyexp
+gaudiexec Sim/basic_sim_job.py:gen_elastic options/1000_events.yaml   # -> sim_output.root
+gaudiexec Reco/basic_reco_job.py:reco options/1000_events.yaml        # -> reco_output.root
+gaudiexec Ana/basic_ana_job.py:ana_tracks options/1000_events.yaml    # prints counters
 ```
+
+Each job is a function taking an options object (`SimOptions`, `RecoOptions`,
+`AnaOptions`, declared next to the function), built by `gaudiexec` from the
+YAML file. The same file can be used for the three steps; other options
+(`threads`, `slots`, file names) can be added to it to override the defaults.
 
 The files are written and read with the generic NTuple writer and reader, with
 no experiment specific I/O code: only the event model dictionary is needed.

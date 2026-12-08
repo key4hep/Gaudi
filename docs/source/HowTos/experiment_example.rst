@@ -62,9 +62,10 @@ as part of the Gaudi build (``-DGAUDI_BUILD_EXAMPLES=ON``).
     ├── Reco
     │   ├── src           pattern recognition (tracking)
     │   └── basic_reco_job.py
-    └── Ana
-        ├── src           analysis algorithm (track_counter)
-        └── basic_ana_job.py
+    ├── Ana
+    │   ├── src           analysis algorithm (track_counter)
+    │   └── basic_ana_job.py
+    └── options           job options (YAML) shared by the steps of the chain
 
 Why separate projects? Each one has its own dependencies and release cycle:
 analysis users, for example, need the event model but not the simulation code.
@@ -123,7 +124,23 @@ in plugins with ``gaudi_add_module``.
 Configuration
 -------------
 
-Each ``basic_*_job.py`` configures an application with ``GaudiConfig2``.
+Each ``basic_*_job.py`` configures an application with ``GaudiConfig2``, in
+a function run with ``gaudiexec`` (see :doc:`gaudiexec`). The parameters of
+the job (number of events, threads, file names) are declared as an options
+class next to the function, and the values are given in a YAML file::
+
+    class RecoOptions(Options):
+        evt_max: int
+        threads: int = 4
+        slots: int = 4
+        input_file: str = "sim_output.root"
+        output_file: str = "reco_output.root"
+
+
+    def reco(options: RecoOptions):
+        ...
+        app = ApplicationMgr(..., EvtMax=options.evt_max, ...)
+
 The algorithms are connected by assigning the *path* of the output of one to
 the input of the next, which defines the data flow graph::
 
@@ -174,9 +191,13 @@ Running and testing
 
 .. code-block:: sh
 
-    gaudirun.py GaudiExamples/toyexp/Sim/basic_sim_job.py:gen_elastic_1000
-    gaudirun.py GaudiExamples/toyexp/Reco/basic_reco_job.py:reco_1000
-    gaudirun.py GaudiExamples/toyexp/Ana/basic_ana_job.py:ana_tracks_1000
+    cd GaudiExamples/toyexp
+    gaudiexec Sim/basic_sim_job.py:gen_elastic options/1000_events.yaml
+    gaudiexec Reco/basic_reco_job.py:reco options/1000_events.yaml
+    gaudiexec Ana/basic_ana_job.py:ana_tracks options/1000_events.yaml
+
+The options file only sets ``evt_max``, which is enough for the three steps
+as they agree on the default file names.
 
 The chain is also run as a test (``Sim.pytest.test_basic_sim_job`` and
 ``Ana.pytest.test_basic_ana_job``, see the ``tests/pytest`` directories).

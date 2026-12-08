@@ -12,11 +12,13 @@ from pathlib import Path
 
 from GaudiTesting import GaudiExeTest
 
-JOB = Path(__file__).parents[2] / "basic_sim_job.py"
+TOYEXP = Path(__file__).parents[3]
+JOB = TOYEXP / "Sim" / "basic_sim_job.py"
+OPTIONS = TOYEXP / "options" / "100_events.yaml"
 
 
 class TestBasicSimJob(GaudiExeTest):
-    command = ["gaudirun.py", f"{JOB}:gen_elastic_100"]
+    command = ["gaudiexec", f"{JOB}:gen_elastic", str(OPTIONS)]
 
     def test_output(self, cwd):
         import ROOT

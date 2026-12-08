@@ -41,6 +41,7 @@ Gaudi is fully open-source and licenced under the `Apache Licence 2.0 <https://g
 
    DevGuide/DevGuide
    doxygen
+   gaudiexec_spec
    old/GDG
    publications
 
