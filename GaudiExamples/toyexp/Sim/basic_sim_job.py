@@ -8,10 +8,32 @@
 # granted to it by virtue of its status as an Intergovernmental Organization        #
 # or submit itself to any jurisdiction.                                             #
 #####################################################################################
-def gen_elastic(nevt, threads=4, slots=4):
+from Gaudi.Exec import Options
+
+
+class SimOptions(Options):
     """
-    Configure a simple job to generate `nevt` elastic scattering events
-    and simulate the detector response (hits and digits).
+    Options of the simulation job, validated by ``gaudiexec`` before
+    `gen_elastic` is called (unknown keys are rejected).
+    """
+
+    # number of events to generate
+    evt_max: int
+    # number of threads and of events processed at the same time
+    threads: int = 4
+    slots: int = 4
+    output_file: str = "sim_output.root"
+
+
+def gen_elastic(options: SimOptions):
+    """
+    Configure a simple job to generate `options.evt_max` elastic scattering
+    events and simulate the detector response (hits and digits).
+
+    Run it with ``gaudiexec``, giving the options as a YAML file, e.g. (from
+    the ``toyexp`` directory)::
+
+        gaudiexec Sim/basic_sim_job.py:gen_elastic options/1000_events.yaml
 
     The job is a data flow graph: each algorithm declares the data it needs and
     the data it produces, and Gaudi runs them in the order required by the
@@ -30,18 +52,21 @@ def gen_elastic(nevt, threads=4, slots=4):
     )
 
     # Multi-threaded event processing, the default for all jobs of this example:
-    # the scheduler runs the algorithms of up to `slots` events at the same time,
-    # in a pool of `threads` threads, respecting the data dependencies. Each
-    # event in flight has its own transient event store (the "whiteboard").
+    # the scheduler runs the algorithms of up to `options.slots` events at the
+    # same time, in a pool of `options.threads` threads, respecting the data
+    # dependencies. Each event in flight has its own transient event store (the
+    # "whiteboard").
     # (`ForceLeaves` allows to register objects creating intermediate directories on demand)
-    whiteboard = HiveWhiteBoard("EventDataSvc", EventSlots=slots, ForceLeaves=True)
-    scheduler = AvalancheSchedulerSvc(ThreadPoolSize=threads)
+    whiteboard = HiveWhiteBoard(
+        "EventDataSvc", EventSlots=options.slots, ForceLeaves=True
+    )
+    scheduler = AvalancheSchedulerSvc(ThreadPoolSize=options.threads)
     event_loop = HiveSlimEventLoopMgr(SchedulerName=scheduler.name)
 
     files = FileSvc(
         Config={
             # logical name of the file (used by the writer, see OutputFile below) -> actual file name and open mode
-            "output": "sim_output.root?mode=recreate",
+            "output": f"{options.output_file}?mode=recreate",
         },
     )
 
@@ -82,7 +107,7 @@ def gen_elastic(nevt, threads=4, slots=4):
         # simulation jobs do not read events from input files
         EvtSel="NONE",
         # number of events to produce
-        EvtMax=nevt,
+        EvtMax=options.evt_max,
         # use the multi-threaded event loop
         EventLoop=event_loop,
         ExtSvc=[whiteboard],
@@ -94,11 +119,3 @@ def gen_elastic(nevt, threads=4, slots=4):
     # FIXME: all configurables must be returned with plain GaudiConfig2,
     # to be rewritten with a high level configuration (gaudi/Gaudi#434)
     return [app, whiteboard, scheduler, event_loop, files] + algorithms
-
-
-def gen_elastic_100():
-    return gen_elastic(100)
-
-
-def gen_elastic_1000():
-    return gen_elastic(1000)

@@ -8,15 +8,28 @@
 # granted to it by virtue of its status as an Intergovernmental Organization        #
 # or submit itself to any jurisdiction.                                             #
 #####################################################################################
-def reco(
-    nevt,
-    threads=4,
-    slots=4,
-    input_file="sim_output.root",
-    output_file="reco_output.root",
-):
+from Gaudi.Exec import Options
+
+
+class RecoOptions(Options):
     """
-    Reconstruct the tracks from the digits of the first `nevt` events of `input_file`.
+    Options of the reconstruction job, validated by ``gaudiexec`` before
+    `reco` is called (unknown keys are rejected).
+    """
+
+    # number of events to read from the input file
+    evt_max: int
+    # number of threads and of events processed at the same time
+    threads: int = 4
+    slots: int = 4
+    input_file: str = "sim_output.root"
+    output_file: str = "reco_output.root"
+
+
+def reco(options: RecoOptions):
+    """
+    Reconstruct the tracks from the digits of the first `options.evt_max`
+    events of `options.input_file`.
 
     This is a *reduced* reconstruction chain: in a full experiment the same
     step would also include (or be followed by) an event filter (the "trigger")
@@ -36,19 +49,22 @@ def reco(
     )
 
     # Multi-threaded event processing, the default for all jobs of this example:
-    # the scheduler runs the algorithms of up to `slots` events at the same time,
-    # in a pool of `threads` threads, respecting the data dependencies. Each
-    # event in flight has its own transient event store (the "whiteboard").
+    # the scheduler runs the algorithms of up to `options.slots` events at the
+    # same time, in a pool of `options.threads` threads, respecting the data
+    # dependencies. Each event in flight has its own transient event store (the
+    # "whiteboard").
     # (`ForceLeaves` allows to register objects creating intermediate directories on demand)
-    whiteboard = HiveWhiteBoard("EventDataSvc", EventSlots=slots, ForceLeaves=True)
-    scheduler = AvalancheSchedulerSvc(ThreadPoolSize=threads)
+    whiteboard = HiveWhiteBoard(
+        "EventDataSvc", EventSlots=options.slots, ForceLeaves=True
+    )
+    scheduler = AvalancheSchedulerSvc(ThreadPoolSize=options.threads)
     event_loop = HiveSlimEventLoopMgr(SchedulerName=scheduler.name)
 
     # we read from a file and write to another one
     files = FileSvc(
         Config={
-            "input": f"{input_file}?mode=read",
-            "output": f"{output_file}?mode=recreate",
+            "input": f"{options.input_file}?mode=read",
+            "output": f"{options.output_file}?mode=recreate",
         },
     )
 
@@ -75,18 +91,10 @@ def reco(
     app = ApplicationMgr(
         TopAlg=algorithms,
         EvtSel="NONE",
-        EvtMax=nevt,
+        EvtMax=options.evt_max,
         EventLoop=event_loop,
         ExtSvc=[whiteboard],
     )
     # FIXME: all configurables must be returned with plain GaudiConfig2,
     # to be rewritten with a high level configuration (gaudi/Gaudi#434)
     return [app, whiteboard, scheduler, event_loop, files] + algorithms
-
-
-def reco_100():
-    return reco(100)
-
-
-def reco_1000():
-    return reco(1000)

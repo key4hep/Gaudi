@@ -7,3 +7,4 @@ Gaudi HowTos
 
    building
    experiment_example
+   gaudiexec
