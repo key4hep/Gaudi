@@ -1,5 +1,5 @@
 #####################################################################################
-# (c) Copyright 2024 CERN for the benefit of the LHCb and ATLAS collaborations      #
+# (c) Copyright 2024-2026 CERN for the benefit of the LHCb and ATLAS collaborations #
 #                                                                                   #
 # This software is distributed under the terms of the Apache version 2 licence,     #
 # copied verbatim in the file "LICENSE".                                            #
@@ -54,7 +54,7 @@ def config(event_slots=2, events=3, threads=6):
 
 class Test(GaudiExeTest):
     command = ["gaudirun.py", f"{__file__}:config"]
-    returncode = -3
+    returncode = -6
 
     expected_messages = [
         b"More than 2s since the beginning of the event (s: 0  e: 0)",
