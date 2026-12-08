@@ -756,8 +756,8 @@ namespace Gaudi::Functional::details {
     using KeyValues = LocationSpec::KeyValues;
 
     StatusCode initialize() override {
-      return BaseClass_t<Traits_>::initialize().andThen( [this] {
-        if constexpr ( requires { typename Traits_::SelfDerivedType; } ) {
+      if constexpr ( requires { typename Traits_::SelfDerivedType; } ) {
+        return BaseClass_t<Traits_>::initialize().andThen( [this] {
           using Derived = typename Traits_::SelfDerivedType;
           static_assert( std::derived_from<Derived, DataHandleMixin> );
           // Validate once on the fully constructed object; invocation needs
@@ -766,8 +766,10 @@ namespace Gaudi::Functional::details {
             throw GaudiException{ "DerivedClass_t does not match the algorithm's dynamic type", this->name(),
                                   StatusCode::FAILURE };
           }
-        }
-      } );
+        } );
+      } else {
+        return BaseClass_t<Traits_>::initialize();
+      }
     }
 
     // 0 -> 0, with the historic optional empty tuple arguments.
