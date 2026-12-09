@@ -28,7 +28,7 @@ namespace Gaudi::TestSuite {
 
     StatusCode initialize() override {
       return TestAlg::initialize().andThen( [&] {
-        info() << "Mode = " << toString( m_mode.value() ) << ", Modes = " << Utils::toString( m_modes.value() )
+        info() << "Mode = " << Utils::toString( m_mode.value() ) << ", Modes = " << Utils::toString( m_modes.value() )
                << ", UniqueModes = " << Utils::toString( m_uniqueModes.value() ) << endmsg;
       } );
     }

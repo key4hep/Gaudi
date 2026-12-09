@@ -67,6 +67,7 @@ class InvalidEnumContainer(GaudiExeTest):
 
     def test_error_message(self, stdout: bytes):
         assert b"Unsupported" in stdout
+        assert b"allowed names: Read, Write, Update, Append" in stdout
         assert f"for property '{self.property_name}'".encode() in stdout
 
 

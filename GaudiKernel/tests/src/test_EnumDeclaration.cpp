@@ -23,6 +23,9 @@
 #include <vector>
 
 namespace {
+  using Gaudi::Parsers::parse;
+  using Gaudi::Utils::toString;
+
   GAUDI_DECLARE_ENUM( AccessMode, int, ( Read, 3 ), ( Write, Read + 2 ), ( Update ), ( Append, Write ) )
   static_assert( static_cast<int>( AccessMode::Read ) == 3 );
   static_assert( static_cast<int>( AccessMode::Write ) == 5 );
@@ -42,7 +45,7 @@ BOOST_AUTO_TEST_CASE( enum_property_parsing_and_formatting ) {
   BOOST_CHECK( mode == AccessMode::Write );
   BOOST_CHECK_EQUAL( toString( mode ), "Write" );
   BOOST_CHECK_EXCEPTION( toString( static_cast<AccessMode>( -7 ) ), std::invalid_argument, []( const auto& error ) {
-    return std::string_view{ error.what() } == "Unrecognized enum value -7";
+    return std::string_view{ error.what() } == "Unrecognized enum value -7; allowed names: Read, Write, Update, Append";
   } );
 
   Gaudi::Property<AccessMode> property{ "Mode", AccessMode::Read };
@@ -89,7 +92,11 @@ BOOST_AUTO_TEST_CASE( enum_property_accepts_only_selected_values ) {
   BOOST_CHECK( property.value() == AccessMode::Write );
 
   const auto previous = setParsingErrorPolicy( ParsingErrorPolicy::Exception );
-  BOOST_CHECK_THROW( property.fromString( "Update" ).ignore(), GaudiException );
+  for ( auto invalid : { "Update", "Unknown" } ) {
+    BOOST_CHECK_EXCEPTION( property.fromString( invalid ).ignore(), GaudiException, []( const auto& error ) {
+      return std::string_view{ error.message() }.find( "allowed names: Read, Write, Append" ) != std::string_view::npos;
+    } );
+  }
   setParsingErrorPolicy( previous );
   BOOST_CHECK( property.value() == AccessMode::Write );
 

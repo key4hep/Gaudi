@@ -15,7 +15,9 @@
 #include <Gaudi/Parsers/Enum.h>
 #include <Gaudi/Property.h>
 #include <set>
+#include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <unordered_set>
 #include <vector>
 
@@ -24,6 +26,26 @@ namespace Example {
 
   // Register the names accepted by property parsing in the enum's namespace.
   GAUDI_REGISTER_ENUM( AccessMode, Read, Write )
+
+  class Component {
+    enum class Mode { Default, Alternate, Internal };
+    // clang-format off
+    friend GAUDI_REGISTER_ENUM( Mode, Default, Alternate )
+
+  public:
+    Gaudi::Property<Mode> mode{ "Mode", Mode::Default };
+    // clang-format on
+  };
+
+  enum class Customized { Standard };
+  GAUDI_REGISTER_ENUM( Customized, Standard )
+
+  StatusCode parse( Customized& value, std::string_view input ) {
+    return Gaudi::Parsers::parse( value, input == "legacy" ? "Standard" : input );
+  }
+  std::string   toString( Customized ) { return "legacy"; }
+  std::ostream& toStream( Customized, std::ostream& output ) { return output << "'legacy'"; }
+  std::ostream& operator<<( std::ostream& output, Customized value ) { return toStream( value, output ); }
 } // namespace Example
 
 namespace {
@@ -93,8 +115,37 @@ BOOST_AUTO_TEST_CASE( unordered_set_property ) {
 }
 
 BOOST_AUTO_TEST_CASE( unregistered_values_and_aliases ) {
+  using Gaudi::Utils::toString;
   BOOST_CHECK_THROW( toString( AccessMode::Internal ), std::invalid_argument );
   BOOST_CHECK_EQUAL( toString( AccessMode::Alias ), "Write" );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_AUTO_TEST_CASE( registered_class_local_enum ) {
+  Example::Component component;
+  using Mode = decltype( component.mode )::ValueType;
+  auto& mode = component.mode;
+  BOOST_REQUIRE( mode.fromString( "Alternate" ).isSuccess() );
+  BOOST_CHECK( mode.value() == Mode::Alternate );
+  BOOST_CHECK_EQUAL( mode.toString(), "Alternate" );
+  using Gaudi::Parsers::parse;
+  auto value = mode.value();
+  BOOST_CHECK( parse( value, "Internal" ).isFailure() );
+  BOOST_CHECK( value == Mode::Alternate );
+  Gaudi::Property<std::vector<Mode>> modes{ "Modes", {} };
+  BOOST_REQUIRE( modes.fromString( "['Alternate', 'Default']" ).isSuccess() );
+  BOOST_CHECK_EQUAL( modes.toString(), "[ 'Alternate' , 'Default' ]" );
+}
+
+BOOST_AUTO_TEST_CASE( existing_overloads_win ) {
+  using Example::Customized;
+  Gaudi::Property<Customized> mode{ "Mode", Customized::Standard };
+  BOOST_REQUIRE( mode.fromString( "legacy" ).isSuccess() );
+  BOOST_CHECK_EQUAL( mode.toString(), "legacy" );
+  std::ostringstream stream;
+  mode.toStream( stream );
+  using Gaudi::Utils::operator<<;
+  stream << mode.value();
+  BOOST_CHECK_EQUAL( stream.str(), "'legacy''legacy'" );
+}

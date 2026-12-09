@@ -10,6 +10,7 @@
 \***********************************************************************************/
 #pragma once
 
+#include <Gaudi/EnumEntries.h>
 #include <GaudiKernel/HistoDef.h>
 #include <GaudiKernel/Map.h>
 #include <GaudiKernel/StatusCode.h>
@@ -443,12 +444,20 @@ namespace Gaudi {
       //
       return StatusCode::SUCCESS;
     }
-    namespace details {
-      template <typename E>
-      concept EnumWithEntries = std::is_enum_v<E> && requires( E e ) { enumEntries( e ); };
-    } // namespace details
+    template <Enum::Registered E>
+    StatusCode parse( E& value, std::string_view name ) {
+      if ( name.size() >= 2 && ( name.front() == '\'' || name.front() == '"' ) && name.front() == name.back() ) {
+        name.remove_prefix( 1 );
+        name.remove_suffix( 1 );
+      }
+      const auto& entries = enumEntries( value );
+      const auto  found   = std::ranges::find( entries, name, &Enum::Entry<E>::name );
+      if ( found == entries.end() ) return StatusCode::FAILURE;
+      value = found->value;
+      return StatusCode::SUCCESS;
+    }
 
-    template <template <typename...> typename Container, details::EnumWithEntries E>
+    template <template <typename...> typename Container, Enum::Registered E>
       requires requires( Container<std::string>& names, std::string_view input, Container<E>& values, const E& value ) {
         { parse( names, input ) } -> std::same_as<StatusCode>;
         values.insert( values.end(), value );
@@ -460,7 +469,7 @@ namespace Gaudi {
       Container<E> values;
       for ( const auto& name : names ) {
         // The string parser has already removed the job-option quotes.
-        const auto found = std::ranges::find( entries, name, []( const auto& entry ) { return entry.name; } );
+        const auto found = std::ranges::find( entries, name, &Enum::Entry<E>::name );
         if ( found == entries.end() ) return StatusCode::FAILURE;
         values.insert( values.end(), found->value );
       }
