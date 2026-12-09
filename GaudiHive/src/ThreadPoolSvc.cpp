@@ -17,7 +17,6 @@
 #include <GaudiKernel/ConcurrencyFlags.h>
 
 // STL includes
-#include <chrono>
 #include <ios>
 #include <thread>
 
@@ -180,7 +179,6 @@ StatusCode ThreadPoolSvc::launchTasks( bool terminate ) {
       // Queue the task
       if ( !terminate ) m_threadInitCount++;
       m_arena.enqueue( ThreadInitTask( m_threadInitTools, m_barrier.get(), serviceLocator(), terminate ) );
-      std::this_thread::sleep_for( std::chrono::milliseconds( 20 ) );
     }
 
     // Now wait for all the workers to reach the barrier

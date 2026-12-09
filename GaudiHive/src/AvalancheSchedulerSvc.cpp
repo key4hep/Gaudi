@@ -114,14 +114,12 @@ StatusCode AvalancheSchedulerSvc::initialize() {
   // Wait for initialization to complete
   fiber_manager_initalized.acquire();
 
-  while ( m_isActive != ACTIVE ) {
-    if ( m_isActive == FAILURE ) {
-      fatal() << "Terminating initialization" << endmsg;
-      return StatusCode::FAILURE;
-    } else {
-      ON_DEBUG debug() << "Waiting for AvalancheSchedulerSvc to activate" << endmsg;
-      sleep( 1 );
-    }
+  // Wait until the scheduler thread has either activated or failed
+  ON_DEBUG debug() << "Waiting for AvalancheSchedulerSvc to activate" << endmsg;
+  m_isActive.wait( INACTIVE );
+  if ( m_isActive != ACTIVE ) {
+    fatal() << "Terminating initialization" << endmsg;
+    return StatusCode::FAILURE;
   }
 
   if ( m_enableCondSvc ) {
@@ -467,6 +465,7 @@ void AvalancheSchedulerSvc::activate() {
   if ( m_threadPoolSvc->initPool( m_threadPoolSize, m_maxParallelismExtra ).isFailure() ) {
     error() << "problems initializing ThreadPoolSvc" << endmsg;
     m_isActive = FAILURE;
+    m_isActive.notify_all();
     return;
   }
 
@@ -475,6 +474,7 @@ void AvalancheSchedulerSvc::activate() {
   StatusCode sc( StatusCode::SUCCESS );
 
   m_isActive = ACTIVE;
+  m_isActive.notify_all();
 
   // Continue to wait if the scheduler is running or there is something to do
   ON_DEBUG debug() << "Start checking the actionsQueue" << endmsg;
