@@ -64,6 +64,38 @@ namespace {
 TTHREAD_TLS( SynchronizedPartition* ) s_current = nullptr;
 
 namespace {
+  /// Per-slot store. Its registry entries hand this service out via IRegistry::dataSvc() (used e.g. by
+  /// converters and SmartRefs), bypassing HiveWhiteBoard::fwd, so the tree accesses reachable that way
+  /// run under the same (recursive) slot lock that fwd holds.
+  class SlotDataSvc final : public DataSvc {
+  public:
+    SlotDataSvc( std::string name, ISvcLocator* svcLoc, SynchronizedPartition& slot )
+        : DataSvc( std::move( name ), svcLoc ), m_slot( slot ) {}
+
+    using DataSvc::findObject;
+    using DataSvc::objectLeaves;
+    using DataSvc::registerAddress;
+    using DataSvc::retrieveObject;
+
+    StatusCode objectLeaves( const IRegistry* pRegistry, std::vector<IRegistry*>& leaves ) override {
+      return m_slot.with_lock( [&]( Partition& ) { return DataSvc::objectLeaves( pRegistry, leaves ); } );
+    }
+    StatusCode registerAddress( IRegistry* parent, std::string_view path, IOpaqueAddress* pAddr ) override {
+      return m_slot.with_lock( [&]( Partition& ) { return DataSvc::registerAddress( parent, path, pAddr ); } );
+    }
+    StatusCode retrieveObject( IRegistry* parent, std::string_view path, DataObject*& pObj ) override {
+      return m_slot.with_lock( [&]( Partition& ) { return DataSvc::retrieveObject( parent, path, pObj ); } );
+    }
+    StatusCode findObject( IRegistry* parent, std::string_view path, DataObject*& pObj ) override {
+      return m_slot.with_lock( [&]( Partition& ) { return DataSvc::findObject( parent, path, pObj ); } );
+    }
+
+  private:
+    SynchronizedPartition& m_slot;
+  };
+} // namespace
+
+namespace {
   namespace detail {
     // given a callable F(Arg_t,...)
     // argument_t<F> will be equal to Arg_t
@@ -432,7 +464,7 @@ public:
 
     m_partitions = std::vector<SynchronizedPartition>( m_slots );
     for ( size_t i = 0; i < m_slots; i++ ) {
-      auto svc = std::make_unique<DataSvc>( name() + "_" + std::to_string( i ), serviceLocator() );
+      auto svc = std::make_unique<SlotDataSvc>( name() + "_" + std::to_string( i ), serviceLocator(), m_partitions[i] );
       svc->addRef(); // DataSvc must not be deleted by accident
       // Percolate properties
       svc->setProperty( m_rootCLID ).ignore();
