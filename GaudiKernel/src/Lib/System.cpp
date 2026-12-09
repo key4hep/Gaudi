@@ -123,7 +123,7 @@ unsigned long System::loadDynamicLib( const std::string& name, ImageHandle* hand
 // Add a possible "lib" prefix to the name on unix platforms. But only if
 // it's not an absolute path name.
 #if defined( __linux ) || defined( __APPLE__ )
-      if ( ( dllName.find( '/' ) == std::string::npos ) && ( dllName.compare( 0, 3, "lib" ) != 0 ) ) {
+      if ( ( dllName.find( '/' ) == std::string::npos ) && !dllName.starts_with( "lib" ) ) {
         dllName = "lib" + dllName;
       }
 #endif // unix

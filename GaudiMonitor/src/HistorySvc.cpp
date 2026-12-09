@@ -264,7 +264,7 @@ StatusCode HistorySvc::captureState() {
     bool foundAppMgr( false );
     for ( const auto& item : serviceLocator()->getOptsSvc().items() ) {
       m_jobHistory->addProperty( std::get<0>( item ), std::get<1>( item ) );
-      foundAppMgr |= std::get<0>( item ).compare( 0, 15, "ApplicationMgr." ) == 0;
+      foundAppMgr |= std::get<0>( item ).starts_with( "ApplicationMgr." );
     }
 
     if ( !foundAppMgr ) {
@@ -370,7 +370,7 @@ StatusCode HistorySvc::finalize() {
 StatusCode HistorySvc::registerAlg( const Gaudi::Algorithm& alg ) {
 
   JobHistory* job = getJobHistory();
-  if ( m_algmap.find( &alg ) != m_algmap.end() ) {
+  if ( m_algmap.contains( &alg ) ) {
     warning() << "Algorithm " << alg.name() << " already registered with HistorySvc" << endmsg;
     return StatusCode::SUCCESS;
   }
@@ -673,7 +673,7 @@ StatusCode HistorySvc::registerAlgTool( const IAlgTool& ialg ) {
     return StatusCode::FAILURE;
   }
 
-  if ( m_algtoolmap.find( alg ) != m_algtoolmap.end() ) {
+  if ( m_algtoolmap.contains( alg ) ) {
     warning() << "AlgTool " << ialg.name() << " already registered in HistorySvc" << endmsg;
     return StatusCode::SUCCESS;
   }

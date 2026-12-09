@@ -126,7 +126,7 @@ private:
 
   public:
     void remove( IAlgTool* tool ) {
-      m_tools.erase( std::remove( std::begin( m_tools ), std::end( m_tools ), tool ), std::end( m_tools ) );
+      std::erase( m_tools, tool );
       auto range = m_map.equal_range( tool->name() );
       auto itm   = std::find_if( range.first, range.second, [&]( auto const& p ) { return p == tool; } );
       if ( itm != range.second ) m_map.erase( itm );
@@ -136,7 +136,7 @@ private:
       m_map.emplace( tool );
     }
 
-    bool contains( std::string_view name ) const { return m_map.find( name ) != m_map.end(); }
+    bool contains( std::string_view name ) const { return m_map.contains( name ); }
     bool contains( IAlgTool const* tool ) const {
       return m_tools.rend() != std::find( m_tools.rbegin(), m_tools.rend(), tool );
       // return tool == find( tool->name(), tool->parent() ); //FIXME: is this faster?

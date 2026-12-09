@@ -477,7 +477,7 @@ int configGenerator::genConfig( const Strings_t& libs, const string& userModule 
   // iterate over all the requested libraries
   for ( const auto& iLib : libs ) {
     std::string lib = fs::path( iLib ).stem().string();
-    if ( lib.compare( 0, 3, "lib" ) == 0 ) {
+    if ( lib.starts_with( "lib" ) ) {
       lib = lib.substr( 3 ); // For *NIX remove "lib"
     }
     LOG_INFO << ":::: processing library: " << iLib << "...";
@@ -498,7 +498,7 @@ int configGenerator::genConfig( const Strings_t& libs, const string& userModule 
 
     const auto& factories = registry.factories();
     for ( const auto& factoryName : registry.loadedFactoryNames() ) {
-      if ( bkgNames.find( factoryName ) != bkgNames.end() ) {
+      if ( bkgNames.contains( factoryName ) ) {
         if ( Gaudi::PluginService::Details::logger().level() <= 1 ) {
           LOG_INFO << "\t==> skipping [" << factoryName << "]...";
         }
@@ -779,7 +779,7 @@ bool configGenerator::genComponent2( const std::string& componentName, component
 
   m_db2Buf << "',\n        '__interfaces__': (";
   for ( const auto& intf : std::set<std::string>{ begin( interfaces ), end( interfaces ) } ) {
-    if ( ignored_interfaces.find( intf ) == end( ignored_interfaces ) ) { m_db2Buf << '\'' << intf << "', "; }
+    if ( !ignored_interfaces.contains( intf ) ) { m_db2Buf << '\'' << intf << "', "; }
   }
   m_db2Buf << "),\n        'properties': {\n";
 

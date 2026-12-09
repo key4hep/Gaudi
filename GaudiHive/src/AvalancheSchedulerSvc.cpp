@@ -267,17 +267,17 @@ StatusCode AvalancheSchedulerSvc::initialize() {
       // track aliases
       // (assuming there should be no items with different class and same key corresponding to different objects)
       requiredInputKeys.insert( o.key() );
-      if ( globalOutp.find( o ) == globalOutp.end() ) unmetDepInp.insert( o );
+      if ( !globalOutp.contains( o ) ) unmetDepInp.insert( o );
     }
     if ( m_checkOutput ) {
       for ( auto o : globalOutp ) {
-        if ( globalInp.find( o ) == globalInp.end() && requiredInputKeys.find( o.key() ) == requiredInputKeys.end() ) {
+        if ( !globalInp.contains( o ) && !requiredInputKeys.contains( o.key() ) ) {
           // check ignores
           bool ignored{};
           for ( const std::string& algoName : m_checkOutputIgnoreList ) {
             auto it = algosOutputDependenciesMap.find( algoName );
             if ( it != algosOutputDependenciesMap.end() ) {
-              if ( it->second.find( o ) != it->second.end() ) {
+              if ( it->second.contains( o ) ) {
                 ignored = true;
                 break;
               }
@@ -297,7 +297,7 @@ StatusCode AvalancheSchedulerSvc::initialize() {
           msg << "   o " << *o << "    required by Algorithm: " << endmsg;
 
           for ( const auto& p : algosInputDependenciesMap )
-            if ( p.second.find( *o ) != p.second.end() ) msg << "       * " << p.first << endmsg;
+            if ( p.second.contains( *o ) ) msg << "       * " << p.first << endmsg;
         }
       };
 
@@ -357,7 +357,7 @@ StatusCode AvalancheSchedulerSvc::initialize() {
           msg << "   o " << *o << "    produced by Algorithm: " << endmsg;
 
           for ( const auto& p : algosOutputDependenciesMap )
-            if ( p.second.find( *o ) != p.second.end() ) msg << "       * " << p.first << endmsg;
+            if ( p.second.contains( *o ) ) msg << "       * " << p.first << endmsg;
         }
       };
 

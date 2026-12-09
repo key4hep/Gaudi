@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2019 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -150,8 +150,8 @@ BOOL CLibSymbolInfo::IsRegularLibSymbol( PSTR pszSymbolName ) {
 // Filters out symbols that are not needed....
 //=============================================================================
 BOOL CLibSymbolInfo::IsFiltedSymbol( string& symbolName ) {
-  if ( symbolName.compare( 0, 2, "__" ) == 0 ) return FALSE;
-  if ( symbolName.compare( 0, 3, "??_" ) == 0 && symbolName[3] != '0' ) // Keep 'operator/='  [??_0]
+  if ( symbolName.starts_with( "__" ) ) return FALSE;
+  if ( symbolName.starts_with( "??_" ) && symbolName[3] != '0' ) // Keep 'operator/='  [??_0]
     return FALSE;
   if ( symbolName[0] == '_' ) {
     symbolName.erase( 0, 1 ); // C functions ...

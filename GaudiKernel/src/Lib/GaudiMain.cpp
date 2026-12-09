@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2019 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -14,10 +14,9 @@
 //
 //------------------------------------------------------------------------------
 #include <Gaudi/Application.h>
-#include <gsl/span>
 #include <iostream>
+#include <span>
 #include <string_view>
-#include <type_traits>
 
 extern "C" GAUDI_API int GaudiMain( int argc, char** argv ) {
   Gaudi::Application::Options opts;
@@ -25,7 +24,7 @@ extern "C" GAUDI_API int GaudiMain( int argc, char** argv ) {
   std::string_view appType{ "Gaudi::Application" };
   std::string_view optsFile;
 
-  gsl::span args{ argv, static_cast<std::remove_cv_t<decltype( gsl::dynamic_extent )>>( argc ) };
+  std::span args{ argv, static_cast<std::size_t>( argc ) };
 
   auto usage = [name = args[0]]( std::ostream& out ) -> std::ostream& {
     return out << "usage: " << name << " [options] option_file\n";
@@ -35,9 +34,14 @@ extern "C" GAUDI_API int GaudiMain( int argc, char** argv ) {
   ++arg; // ignore application name
   while ( arg != args.end() ) {
     std::string_view opt{ *arg };
-    if ( opt == "--application" )
-      appType = *++arg;
-    else if ( opt == "-h" || opt == "--help" ) {
+    if ( opt == "--application" ) {
+      if ( ++arg == args.end() ) {
+        std::cerr << "error: argument --application: expected one argument\n";
+        usage( std::cerr );
+        return EXIT_FAILURE;
+      }
+      appType = *arg;
+    } else if ( opt == "-h" || opt == "--help" ) {
       usage( std::cout );
       std::cout << R"(
 Options:

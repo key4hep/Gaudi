@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -174,7 +174,7 @@ namespace concurrency {
     bool visitEnter( DecisionNode& ) const override { return false; }
     bool visitEnter( AlgorithmNode& node ) const override {
       // check if the node was already visited
-      return m_lowlinks.find( &node ) != m_lowlinks.end() ? false : true;
+      return !m_lowlinks.contains( &node );
     }
 
     bool visit( AlgorithmNode& nodeAt ) override;

@@ -474,7 +474,7 @@ bool RootHistCnv::RCWNTupleCnv::replayed( INTuple* nt )
 //-----------------------------------------------------------------------------
 {
   std::lock_guard lock( m_mutex );
-  return m_replayed.count( nt ) != 0;
+  return m_replayed.contains( nt );
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

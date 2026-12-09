@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -119,7 +119,7 @@ namespace Io {
     std::string fs;
     while ( ( k = f.find( "|", j ) ) != std::string::npos ) {
       fs = f.substr( j, k - j );
-      if ( s_n.find( fs ) == s_n.end() ) { return Io::INVALID; }
+      if ( !s_n.contains( fs ) ) { return Io::INVALID; }
       if ( fl.isInvalid() ) {
         fl = s_n.at( fs );
       } else {
@@ -128,7 +128,7 @@ namespace Io {
       j = k + 1;
     }
     fs = f.substr( j );
-    if ( s_n.find( fs ) == s_n.end() ) { return Io::INVALID; }
+    if ( !s_n.contains( fs ) ) { return Io::INVALID; }
     if ( fl.isInvalid() ) {
       fl = s_n.at( fs );
     } else {

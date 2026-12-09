@@ -307,7 +307,7 @@ StatusCode OutputStream::collectObjects() {
     std::vector<DataObject*> tmp; // temporary vector with the reduced list
     tmp.reserve( m_objects.size() );
     for ( auto& o : m_objects ) {
-      if ( !unique.count( o ) ) {
+      if ( !unique.contains( o ) ) {
         // if the pointer is not in the set, add it to both the set and the temporary vector
         unique.insert( o );
         tmp.push_back( o );

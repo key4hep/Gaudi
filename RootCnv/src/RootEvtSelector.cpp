@@ -277,7 +277,7 @@ StatusCode RootEvtSelector::resetCriteria( const string& criteria, Context& cont
   RootEvtSelectorContext* ctxt = dynamic_cast<RootEvtSelectorContext*>( &context );
   string                  db, typ, item, sel, stmt, aut, addr;
   if ( ctxt ) {
-    if ( criteria.compare( 0, 5, "FILE " ) == 0 ) {
+    if ( criteria.starts_with( "FILE " ) ) {
       // The format for the criteria is:
       //        FILE  filename1, filename2 ...
       db = criteria.substr( 5 );
@@ -288,7 +288,7 @@ StatusCode RootEvtSelector::resetCriteria( const string& criteria, Context& cont
         if ( tmp == "DAT" ) {
           db = std::move( attrib.value );
         } else if ( tmp == "OPT" ) {
-          if ( attrib.value.compare( 0, 3, "REA" ) != 0 ) {
+          if ( !attrib.value.starts_with( "REA" ) ) {
             log << MSG::ERROR << "Option:\"" << attrib.value << "\" not valid" << endmsg;
             return StatusCode::FAILURE;
           }

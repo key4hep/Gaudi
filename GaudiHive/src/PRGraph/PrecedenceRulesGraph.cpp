@@ -242,8 +242,7 @@ namespace concurrency {
           concurrency::AlgorithmNode* algoNode = itA->second.get();
           debug() << "Detaching condition algorithm '" << algo->name() << "' from the CF realm.." << endmsg;
           for ( auto parent : algoNode->getParentDecisionHubs() ) {
-            parent->m_children.erase( std::remove( parent->m_children.begin(), parent->m_children.end(), algoNode ),
-                                      parent->m_children.end() );
+            std::erase( parent->m_children, algoNode );
             // clean up also auxiliary BGL-based graph of precedence rules
             if ( m_enableAnalysis ) boost::remove_edge( node( algoNode->name() ), node( parent->name() ), m_PRGraph );
           }

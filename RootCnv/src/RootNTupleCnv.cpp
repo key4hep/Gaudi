@@ -145,7 +145,7 @@ static inline void putRange( ostream& os, NTuple::_Data<T>* it ) {
 static inline string _tr( string s ) {
   string local = std::move( s );
   auto   p     = std::begin( local );
-  if ( local.compare( 0, 7, "<local>" ) == 0 ) p += 7;
+  if ( local.starts_with( "<local>" ) ) p += 7;
   std::replace_if(
       p, std::end( local ), []( const char& c ) { return !isalnum( c ); }, '_' );
   return local;
@@ -565,7 +565,7 @@ StatusCode RootNTupleCnv::createRep( DataObject* pObj, IOpaqueAddress*& pAddr ) 
           return makeError( "Create item[FAIL]: " + it->name() );
         }
         os << '}';
-        if ( branches.find( n ) == branches.end() ) {
+        if ( !branches.contains( n ) ) {
           string tmp;
           char   text[32];
           switch ( it->ndim() ) {

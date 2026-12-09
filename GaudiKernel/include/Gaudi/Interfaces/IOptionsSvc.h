@@ -68,9 +68,7 @@ namespace Gaudi {
       template <class UnaryPredicate>
       std::vector<std::tuple<std::string, std::string>> items( UnaryPredicate predicate ) const {
         auto v = this->items();
-        v.erase( std::remove_if( begin( v ), end( v ),
-                                 [&predicate]( const auto& element ) { return !predicate( element ); } ),
-                 v.end() );
+        std::erase_if( v, [&predicate]( const auto& element ) { return !predicate( element ); } );
         return v;
       }
       /** Return all known options with their values for which the key matches the given regular expression. */

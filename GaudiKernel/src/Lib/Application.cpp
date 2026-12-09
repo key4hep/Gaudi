@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -19,7 +19,7 @@
 #include <GaudiKernel/INamedInterface.h>
 #include <GaudiKernel/IProperty.h>
 #include <GaudiKernel/ISvcLocator.h>
-#include <gsl/span>
+#include <span>
 #include <type_traits>
 
 #define GAUDI_ASSERT_THROW_NAME( cond, msg, name )                                                                     \
@@ -109,7 +109,7 @@ extern "C" {
 // helper to invoke the factory from Python
 Gaudi::Application* _py_Gaudi__Application__create( const char* name, const c_opt_t* options, unsigned long n ) {
   Gaudi::Application::Options opts;
-  gsl::span                   py_opts{ options, static_cast<std::remove_cv_t<decltype( gsl::dynamic_extent )>>( n ) };
+  std::span                   py_opts{ options, static_cast<std::size_t>( n ) };
   for ( auto& opt : py_opts ) { opts[opt.key] = opt.value; }
   return Gaudi::Application::create( name, std::move( opts ) ).release();
 }

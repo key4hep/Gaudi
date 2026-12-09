@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -56,7 +56,7 @@ StatusCode AlgorithmManager::createAlgorithm( const std::string& algtype, const 
   }
   std::string actualalgtype( algtype );
   // a '\' in front of the type name prevents alias replacement
-  if ( ( actualalgtype.size() > 8 ) && ( actualalgtype.compare( 0, 8, "unalias:" ) == 0 ) ) {
+  if ( ( actualalgtype.size() > 8 ) && actualalgtype.starts_with( "unalias:" ) ) {
     actualalgtype = actualalgtype.substr( 8 );
   } else {
     auto typeAlias = m_algTypeAliases.find( algtype );
@@ -104,7 +104,7 @@ SmartIF<IAlgorithm>& AlgorithmManager::algorithm( const Gaudi::Utils::TypeNameSt
 }
 
 bool AlgorithmManager::existsAlgorithm( std::string_view name ) const {
-  return m_algsMap.find( std::string( name ) ) != m_algsMap.end();
+  return m_algsMap.contains( std::string( name ) );
 }
 
 std::vector<IAlgorithm*> AlgorithmManager::getAlgorithms() const {

@@ -18,29 +18,17 @@
 
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <sstream>
 
 namespace {
 
-  // erase_if functions for containers which do NOT invalidate iterators
-  // after the erase point, eg.std::{unordered_}{,multi}map, std::{forward_,}list.
-  // To be explicit: this does NOT work with std::vector.
-
-  // TODO: replace with std::experimental::erase_if (Libraries Fundamental TS v2)
-
-  template <typename Container, typename Iterator, typename Predicate>
-  void erase_if( Container& c, Iterator first, Iterator last, Predicate pred ) {
-    while ( first != last ) {
-      if ( pred( *first ) )
-        first = c.erase( first );
-      else
-        ++first;
-    }
-  }
-
-  template <typename Container, typename Iterator, typename Predicate>
-  void erase_if( Container& c, std::pair<Iterator, Iterator> range, Predicate pred ) {
-    return erase_if( c, std::move( range.first ), std::move( range.second ), std::forward<Predicate>( pred ) );
+  // Erase the elements of a multimap in the range returned by equal_range for which pred is true
+  // (std::erase_if only works on the whole container).
+  template <typename Map, typename Predicate>
+  void erase_in_range_if( Map& m, std::pair<typename Map::iterator, typename Map::iterator> range, Predicate pred ) {
+    auto [first, last] = range;
+    while ( first != last ) first = pred( *first ) ? m.erase( first ) : std::next( first );
   }
 
   std::string colTrans( std::string_view col, int offset ) {
@@ -398,14 +386,14 @@ void MessageSvc::eraseStream( int message_type ) { m_streamMap.erase( message_ty
 
 void MessageSvc::eraseStream( int key, std::ostream* stream ) {
   if ( stream ) {
-    erase_if( m_streamMap, m_streamMap.equal_range( key ),
-              [&]( StreamMap::const_reference j ) { return j.second.second == stream; } );
+    erase_in_range_if( m_streamMap, m_streamMap.equal_range( key ),
+                       [&]( StreamMap::const_reference j ) { return j.second.second == stream; } );
   }
 }
 
 void MessageSvc::eraseStream( std::ostream* stream ) {
   if ( stream ) {
-    erase_if( m_streamMap, [&]( StreamMap::const_reference j ) { return j.second.second == stream; } );
+    std::erase_if( m_streamMap, [&]( StreamMap::const_reference j ) { return j.second.second == stream; } );
   }
 }
 
@@ -427,8 +415,8 @@ void MessageSvc::eraseMessage( const StatusCode& key ) {
 void MessageSvc::eraseMessage( const StatusCode& key, const Message& msg ) {
   auto lock = std::scoped_lock{ m_messageMapMutex };
 
-  erase_if( m_messageMap, m_messageMap.equal_range( key ),
-            [&]( MessageMap::const_reference j ) { return j.second == msg; } );
+  erase_in_range_if( m_messageMap, m_messageMap.equal_range( key ),
+                     [&]( MessageMap::const_reference j ) { return j.second == msg; } );
 }
 
 int MessageSvc::outputLevel() const { return m_outputLevel; }

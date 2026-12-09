@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -45,13 +45,13 @@ namespace {
       case nlohmann::detail::value_t::object:
         // check verything in lhs is in rhs
         for ( auto it = lhs.cbegin(); it != lhs.cend(); ++it ) {
-          if ( rhs.find( it.key() ) == rhs.end() ) return false;
+          if ( !rhs.contains( it.key() ) ) return false;
           // call recusrsively ourselves
           if ( !CompareJson( it.value(), rhs[it.key()] ) ) return false;
         }
         // check rhs has no extra keys
         for ( auto it = rhs.cbegin(); it != rhs.cend(); ++it ) {
-          if ( lhs.find( it.key() ) == lhs.end() ) return false;
+          if ( !lhs.contains( it.key() ) ) return false;
         }
         return true;
       default:

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2019 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -32,7 +32,7 @@ namespace Gaudi::TestSuite::Conditions::details {
 
   const std::any* ConditionsStore::getConditionAny( const ConditionKey& key, const ConditionContext& ctx ) const {
     auto lg = std::scoped_lock{ m_storageMtx };
-    if ( m_storage.find( ctx ) == end( m_storage ) ) {
+    if ( !m_storage.contains( ctx ) ) {
       std::cout << "ConditionsStore: first access to store " << ctx << '\n';
       auto& store = m_storage[ctx];
       for ( const auto& key : m_requestedKeys ) {

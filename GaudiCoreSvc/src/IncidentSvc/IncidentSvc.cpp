@@ -151,7 +151,7 @@ IncidentSvc::removeListenerFromList( ListenerMap::iterator i, IIncidentListener*
       if ( match( j ) )
         debug() << "Removing [" << i->first << "] listener '" << getListenerName( j.iListener ) << "'" << endmsg;
     } );
-    c.erase( std::remove_if( std::begin( c ), std::end( c ), match ), std::end( c ) );
+    std::erase_if( c, match );
   } else {
     std::for_each( std::begin( c ), std::end( c ), [&]( Listener& i ) {
       if ( match( i ) ) i.singleShot = true; // will trigger removal as soon as it is safe

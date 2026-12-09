@@ -127,7 +127,7 @@ namespace Gaudi {
             if ( prop != info.properties.end() ) {
               std::string msg = "factory '" + info.getprop( "ClassName" ) + "' is deprecated" +
                                 ( prop->second.empty() ? "" : ( ": " + prop->second ) );
-              if ( m_werror.find( "deprecated" ) != m_werror.end() ) {
+              if ( m_werror.contains( "deprecated" ) ) {
                 logger().error( msg );
                 return std::any_cast<F>( std::any() );
               } else {

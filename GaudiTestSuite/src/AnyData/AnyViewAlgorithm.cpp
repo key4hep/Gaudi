@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2023 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -12,7 +12,7 @@
 #include <Gaudi/Functional/Producer.h>
 #include <GaudiKernel/Algorithm.h>
 #include <GaudiKernel/DataObjectHandle.h>
-#include <gsl/span>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -31,7 +31,7 @@ struct ProduceStringView : Gaudi::Functional::Producer<std::string(), writeViewF
 DECLARE_COMPONENT( ProduceStringView )
 
 struct ProduceIntView
-    : Gaudi::Functional::Producer<std::vector<int>(), writeViewFor<std::vector<int>, gsl::span<const int>>> {
+    : Gaudi::Functional::Producer<std::vector<int>(), writeViewFor<std::vector<int>, std::span<const int>>> {
   ProduceIntView( const std::string& name, ISvcLocator* svcLoc )
       : Producer{ name, svcLoc, { "Output", "/Event/Test/IntView" } } {}
 
@@ -51,11 +51,11 @@ struct GetStringView : Gaudi::Functional::Consumer<void( std::string_view const&
 };
 DECLARE_COMPONENT( GetStringView )
 
-struct GetIntView : Gaudi::Functional::Consumer<void( gsl::span<const int> const& ), BaseClass_t> {
+struct GetIntView : Gaudi::Functional::Consumer<void( std::span<const int> const& ), BaseClass_t> {
   GetIntView( const std::string& name, ISvcLocator* svcLoc )
       : Consumer{ name, svcLoc, { "Input", "/Event/Test/IntView" } } {}
 
-  void operator()( const gsl::span<const int>& view ) const override {
+  void operator()( const std::span<const int>& view ) const override {
     info() << "got a span with data at : " << view.data() << endmsg;
     auto& out = info();
     for ( int i : view ) out << i << " ";
