@@ -5,6 +5,8 @@
 // DO NOT MODIFY, but use the org.freehep.aid.Aid utility to regenerate it.
 // =========================================================================
 #pragma once
+// SPDX-FileCopyrightText: 2002 AIDA team
+// SPDX-License-Identifier: LGPL-3.0-or-later
 
 //  This file is part of the AIDA library
 //  Copyright (C) 2002 by the AIDA team.  All rights reserved.
