@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,9 +10,13 @@
 \***********************************************************************************/
 #pragma once
 #include <GaudiKernel/DataObject.h>
+#include <concepts>
 #include <cstddef>
 #include <iterator>
 #include <optional>
+#include <ranges>
+#include <span>
+#include <type_traits>
 #include <typeindex>
 #include <utility>
 
@@ -51,8 +55,30 @@ struct GAUDI_API AnyDataWrapperBase : DataObject {
   virtual Ptr payload() const = 0;
 };
 
+/// Read-only contiguous storage, independent of the payload's container and allocator.
+/// The view remains valid only while the payload is alive and its storage is unchanged.
 template <typename T>
-class GAUDI_API AnyDataWrapper : public AnyDataWrapperBase {
+struct GAUDI_API ContiguousView {
+  virtual ~ContiguousView()               = default;
+  virtual std::span<const T> view() const = 0;
+};
+
+namespace details {
+  template <typename T, typename Wrapper>
+  struct ContiguousViewFor {};
+
+  template <typename T, typename Wrapper>
+    requires std::ranges::contiguous_range<const T> && std::ranges::sized_range<const T> &&
+             std::constructible_from<std::span<const std::ranges::range_value_t<const T>>, const T&>
+  struct ContiguousViewFor<T, Wrapper> : ContiguousView<std::ranges::range_value_t<const T>> {
+    std::span<const std::ranges::range_value_t<const T>> view() const override {
+      return std::span<const std::ranges::range_value_t<const T>>{ static_cast<const Wrapper*>( this )->getData() };
+    }
+  };
+} // namespace details
+
+template <typename T>
+class GAUDI_API AnyDataWrapper : public AnyDataWrapperBase, public ::details::ContiguousViewFor<T, AnyDataWrapper<T>> {
 protected:
   T m_data;
 

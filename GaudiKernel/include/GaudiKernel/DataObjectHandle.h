@@ -24,6 +24,11 @@
 //
 namespace details {
   template <typename T>
+  inline constexpr bool is_readonly_span_v = false;
+  template <typename T, std::size_t Extent>
+  inline constexpr bool is_readonly_span_v<std::span<const T, Extent>> = true;
+
+  template <typename T>
   using Converter_t = T ( * )( const DataObject* );
 
   template <typename Range, typename StorageType>
@@ -42,11 +47,22 @@ namespace details {
   template <typename ValueType, typename Range = Gaudi::Range_<typename ValueType::ConstVector>>
   Converter_t<Range> select_range_converter( const DataObject* obj ) {
     using Selection = typename ValueType::Selection;
-    auto sel        = dynamic_cast<const Selection*>( obj );
-    if ( sel ) return &make_range<Range, typename ValueType::Selection>;
-    auto con = dynamic_cast<std::add_const_t<typename ValueType::Container>*>( obj );
-    if ( con ) return &make_range<Range, typename ValueType::Container>;
+    if ( dynamic_cast<const Selection*>( obj ) ) return &make_range<Range, Selection>;
+    if ( dynamic_cast<const typename ValueType::Container*>( obj ) )
+      return &make_range<Range, typename ValueType::Container>;
     return nullptr;
+  }
+
+  [[noreturn]] GAUDI_API void throwRangeConversionError( std::string_view key, const std::type_info& requested,
+                                                         const DataObject& object );
+
+  template <typename ValueType, typename Range>
+  Range convert_range( const DataObject* object, Converter_t<Range>& converter, std::string_view key ) {
+    if ( !converter ) {
+      converter = select_range_converter<ValueType, Range>( object );
+      if ( !converter ) throwRangeConversionError( key, typeid( ValueType ), *object );
+    }
+    return converter( object );
   }
 
   template <typename T>
@@ -234,16 +250,7 @@ auto DataObjectHandle<Gaudi::Range_<ValueType>>::get( const EventContext& ctx ) 
     throw GaudiException( "Cannot retrieve \'" + objKey() + "\' from transient store.",
                           m_owner ? owner()->name() : "no owner", StatusCode::FAILURE );
   }
-  if ( !m_converter ) {
-    m_converter = ::details::select_range_converter<ValueType>( dataObj );
-    if ( !m_converter ) {
-      throw GaudiException( "The type requested for " + objKey() + " (" + System::typeinfoName( typeid( ValueType ) ) +
-                                ")" + " cannot be obtained from object in event store" + " (" +
-                                System::typeinfoName( typeid( *dataObj ) ) + ").",
-                            "Wrong DataObjectType", StatusCode::FAILURE );
-    }
-  }
-  return ( *m_converter )( dataObj );
+  return ::details::convert_range<ValueType>( dataObj, m_converter, objKey() );
 }
 
 //---------------------------------------------------------------------------
@@ -285,16 +292,7 @@ auto DataObjectHandle<Gaudi::NamedRange_<ValueType>>::get( const EventContext& c
     throw GaudiException( "Cannot retrieve \'" + objKey() + "\' from transient store.",
                           m_owner ? owner()->name() : "no owner", StatusCode::FAILURE );
   }
-  if ( !m_converter ) {
-    m_converter = ::details::select_range_converter<ValueType, Range>( dataObj );
-    if ( !m_converter ) {
-      throw GaudiException( "The type requested for " + objKey() + " (" + System::typeinfoName( typeid( ValueType ) ) +
-                                ")" + " cannot be obtained from object in event store" + " (" +
-                                System::typeinfoName( typeid( *dataObj ) ) + ").",
-                            "Wrong DataObjectType", StatusCode::FAILURE );
-    }
-  }
-  return ( *m_converter )( dataObj );
+  return ::details::convert_range<ValueType>( dataObj, m_converter, objKey() );
 }
 
 //
@@ -335,16 +333,7 @@ auto DataObjectHandle<std::optional<Gaudi::NamedRange_<ValueType>>>::get( const 
     -> std::optional<Range> {
   auto dataObj = fetch( ctx );
   if ( !dataObj ) return std::nullopt;
-  if ( !m_converter ) {
-    m_converter = ::details::select_range_converter<ValueType, Range>( dataObj );
-    if ( !m_converter ) {
-      throw GaudiException( "The type requested for " + objKey() + " (" + System::typeinfoName( typeid( ValueType ) ) +
-                                ")" + " cannot be obtained from object in event store" + " (" +
-                                System::typeinfoName( typeid( *dataObj ) ) + ").",
-                            "Wrong DataObjectType", StatusCode::FAILURE );
-    }
-  }
-  return ( *m_converter )( dataObj );
+  return ::details::convert_range<ValueType>( dataObj, m_converter, objKey() );
 }
 
 //---------------------------------------------------------------------------
@@ -529,6 +518,31 @@ public:
   template <typename... Args>
   DataObjectReadHandle( std::tuple<Args...>&& args )
       : DataObjectReadHandle( std::move( args ), std::index_sequence_for<Args...>{} ) {}
+
+  /// Read an existing span or borrow matching contiguous storage from the event.
+  auto getView( const EventContext& ctx ) const
+    requires ::details::is_readonly_span_v<T>
+  {
+    auto view = getViewIfExists( ctx );
+    if ( !view ) {
+      throw GaudiException( "Cannot retrieve '" + this->objKey() + "' from transient store.",
+                            this->owner() ? this->owner()->name() : "no owner", StatusCode::FAILURE );
+    }
+    return *view;
+  }
+
+  auto getViewIfExists( const EventContext& ctx ) const
+    requires ::details::is_readonly_span_v<T>
+  {
+    const auto* object = this->fetch( ctx );
+    if ( !object ) return std::optional<T>{};
+    if ( const auto* storage = dynamic_cast<const ContiguousView<typename T::value_type>*>( object ) ) {
+      auto view = storage->view();
+      if ( T::extent == std::dynamic_extent || view.size() == T::extent )
+        return std::optional<T>{ std::in_place, view.data(), view.size() };
+    }
+    ::details::throwRangeConversionError( this->objKey(), typeid( T ), *object );
+  }
 };
 
 template <typename T, typename U = T>
