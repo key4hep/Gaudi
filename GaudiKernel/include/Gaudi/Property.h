@@ -12,6 +12,7 @@
 
 #include <Gaudi/Details/Property.h>
 #include <Gaudi/Details/PropertyBase.h>
+#include <Gaudi/EnumEntries.h>
 #include <Gaudi/PropertyFwd.h>
 #include <GaudiKernel/IProperty.h>
 #include <GaudiKernel/Kernel.h>
@@ -434,8 +435,17 @@ namespace Gaudi {
       } catch ( const std::exception& err ) {
         using Details::Property::parsingErrorPolicy;
         using Details::Property::ParsingErrorPolicy;
-        const std::string errMsg =
+        auto errMsg =
             "Cannot convert '" + source + "' for property '" + name() + "' in class '" + ownerTypeName() + "'";
+        if constexpr ( Enum::Registered<ValueType> ) {
+          if constexpr ( requires { VerifierType::allowedEnumNames(); } ) {
+            errMsg += "; allowed names: " + VerifierType::allowedEnumNames();
+          } else {
+            errMsg += "; allowed names: " + Enum::allowedNames( ValueType{} );
+          }
+        } else if constexpr ( requires { requires Enum::Registered<typename ValueType::value_type>; } ) {
+          errMsg += "; allowed names: " + Enum::allowedNames( typename ValueType::value_type{} );
+        }
         switch ( parsingErrorPolicy() ) {
         case ParsingErrorPolicy::Ignore:
           break;

@@ -10,6 +10,7 @@
 \***********************************************************************************/
 #pragma once
 
+#include <Gaudi/EnumEntries.h>
 #include <GaudiKernel/HashMap.h>
 #include <GaudiKernel/Map.h>
 #include <GaudiKernel/SerializeSTL.h>
@@ -44,6 +45,22 @@ namespace Gaudi {
      */
     template <class TYPE>
     std::ostream& toStream( const TYPE& obj, std::ostream& s );
+
+    template <Enum::Registered E>
+    std::string toString( const E& value ) {
+      return std::string{ Enum::name( value ) };
+    }
+
+    template <Enum::Registered E>
+    std::ostream& toStream( const E& value, std::ostream& stream ) {
+      return stream << std::quoted( Enum::name( value ), '\'' );
+    }
+
+    template <Enum::Registered E>
+    std::ostream& operator<<( std::ostream& stream, E value ) {
+      return toStream( value, stream );
+    }
+
     /** the helper function to print the sequence
      *  @param first (INPUT)  begin-iterator for the sequence
      *  @param last  (INPUT)  end-iterator for the sequence
