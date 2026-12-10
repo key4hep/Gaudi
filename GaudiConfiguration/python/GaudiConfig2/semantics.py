@@ -17,7 +17,11 @@ from collections.abc import MutableMapping, MutableSequence, MutableSet
 
 import GaudiKernel.GaudiHandles
 from GaudiKernel.DataHandle import DataHandle, DataHandleVector
-from GaudiKernel.GaudiHandles import GaudiHandle
+from GaudiKernel.GaudiHandles import (
+    GaudiHandle,
+    PrivateToolHandle,
+    PrivateToolHandleArray,
+)
 
 from . import Configurable, Configurables
 
@@ -306,6 +310,16 @@ class ComponentSemantics(PropertySemantics):
         return self.store(value)
 
 
+def _relative_private_tool_option(option, prefix):
+    """Remove the owner prefix ToolSvc adds during private-tool lookup."""
+    if isinstance(option, str) and not option.endswith(":PUBLIC"):
+        tool_type, separator, name = option.partition("/")
+        local_name = name.removeprefix(prefix)
+        if separator and local_name and local_name != name:
+            return f"{tool_type}/{local_name}"
+    return option
+
+
 class ComponentHandleSemantics(PropertySemantics):
     """
     Semantics for component (tool, service) handles. On access, it will create the
@@ -346,6 +360,12 @@ class ComponentHandleSemantics(PropertySemantics):
 
         raise TypeError(f"cannot assign {value!r} ({type(value)}) to {self.name}")
 
+    def _normalize_options(self, options, owner_name):
+        """Export a private-tool handle with an owner-relative name."""
+        if self.handle_type is PrivateToolHandle:
+            return _relative_private_tool_option(options, f"{owner_name}.")
+        return options
+
     def default(self, value):
         return self.store(value)
 
@@ -384,6 +404,17 @@ class GaudiHandleArraySemantics(DefaultSemantics):
         return _GaudiHandleArrayOptionValue(
             handle.toStringProperty() for handle in value
         )
+
+    def _normalize_options(self, options, owner_name):
+        """Export a private-tool array with owner-relative names."""
+        if self.handle_type is PrivateToolHandleArray and isinstance(
+            options, _GaudiHandleArrayOptionValue
+        ):
+            prefix = f"{owner_name}."
+            options[:] = [
+                _relative_private_tool_option(option, prefix) for option in options
+            ]
+        return options
 
     def merge(self, b, a):
         for comp in b:
