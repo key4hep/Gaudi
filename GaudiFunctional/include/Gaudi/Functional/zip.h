@@ -61,7 +61,7 @@ namespace Gaudi::Functional::details {
 #ifndef NDEBUG
       verifySizes( args... );
 #endif
-      return std::ranges::zip_view( std::forward<Args>( args )... );
+      return std::views::zip( std::forward<Args>( args )... );
     }
 
     /// Zips multiple containers together to form a single const range
@@ -70,7 +70,7 @@ namespace Gaudi::Functional::details {
 #ifndef NDEBUG
       verifySizes( args... );
 #endif
-      return std::ranges::as_const_view( std::ranges::zip_view( std::forward<Args>( args )... ) );
+      return std::ranges::as_const_view( std::views::zip( std::forward<Args>( args )... ) );
     }
   } // namespace zip
 } // namespace Gaudi::Functional::details
