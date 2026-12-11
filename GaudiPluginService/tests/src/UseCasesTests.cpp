@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE( source_location ) {
   Registry&            reg   = Registry::instance();
   Registry::Properties props = reg.getInfo( "Component1" ).properties;
 
-  BOOST_CHECK( props["declaration_location"] == "UseCasesLib.cpp:37" );
+  BOOST_CHECK( props["declaration_location"] == "UseCasesLib.cpp:29" );
 }
 
 BOOST_AUTO_TEST_CASE( custom_factory ) {
