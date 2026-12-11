@@ -199,9 +199,6 @@ SmartIF<IService>& Gaudi::BootSvcLocator::service( const Gaudi::Utils::TypeNameS
   return s_appmgrInstance ? s_svclocInstance->service( typeName, createIf ) : s_bootService;
 }
 
-#ifdef GAUDI_HASCLASSVISIBILITY
-#  pragma GCC visibility push( default )
-#endif
 // Python bootstrap helpers
 extern "C" {
 #define PyHelper( x ) py_bootstrap_##x
@@ -256,6 +253,3 @@ PyFSMHelper( finalize )
 PyFSMHelper( terminate )
 // clang-format on
 }
-#ifdef GAUDI_HASCLASSVISIBILITY
-#  pragma GCC visibility pop
-#endif

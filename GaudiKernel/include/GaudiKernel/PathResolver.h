@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,12 +10,11 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <string>
 
 namespace System {
 
-  class GAUDI_API PathResolver
+  class PathResolver
 
   {
   public:
@@ -81,6 +80,6 @@ namespace System {
     static SearchPathStatus check_search_path( const std::string& search_path );
   };
 
-  GAUDI_API std::string PathResolverFindXMLFile( const std::string& logical_file_name );
-  GAUDI_API std::string PathResolverFindDataFile( const std::string& logical_file_name );
+  std::string PathResolverFindXMLFile( const std::string& logical_file_name );
+  std::string PathResolverFindDataFile( const std::string& logical_file_name );
 } // namespace System

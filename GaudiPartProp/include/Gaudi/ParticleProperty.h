@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2023 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,7 @@
 #pragma once
 
 #include <Gaudi/ParticleID.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/PhysicalConstants.h>
 #include <cmath>
 #include <functional>
@@ -34,7 +34,7 @@ namespace Gaudi {
    *  @author Iain Last,G.Corti
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    */
-  class GAUDI_API ParticleProperty final {
+  class ParticleProperty final {
   public:
     /** @struct Compare
      *  The comparison criteria for particle properties
@@ -226,7 +226,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date  2008-08-03
      */
-    GAUDI_API
+
     std::ostream& printAsTable_( const std::vector<const Gaudi::ParticleProperty*>& particles, std::ostream& stream,
                                  const Gaudi::Interfaces::IParticlePropertySvc* service = 0 );
 
@@ -282,7 +282,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date  2008-08-03
      */
-    GAUDI_API
+
     std::string printAsTable( const std::vector<const Gaudi::ParticleProperty*>& particles,
                               const Gaudi::Interfaces::IParticlePropertySvc*     service = 0 );
 
@@ -339,7 +339,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date  2008-08-03
      */
-    GAUDI_API
+
     MsgStream& printAsTable( const std::vector<const Gaudi::ParticleProperty*>& particles, MsgStream& stream,
                              const Gaudi::Interfaces::IParticlePropertySvc* service = 0 );
 
@@ -351,7 +351,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@itep.ru
      *  @date  2010-01-04
      */
-    GAUDI_API
+
     std::ostream& printAsTable_( const std::vector<Gaudi::ParticleID>& particles, std::ostream& stream,
                                  const Gaudi::Interfaces::IParticlePropertySvc* service = 0 );
 
@@ -368,7 +368,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@itep.ru
      *  @date  2010-01-04
      */
-    GAUDI_API
+
     std::string printAsTable( const std::vector<Gaudi::ParticleID>&          particles,
                               const Gaudi::Interfaces::IParticlePropertySvc* service = 0 );
 
@@ -386,7 +386,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@itep.ru
      *  @date  2010-01-04
      */
-    GAUDI_API
+
     MsgStream& printAsTable( const std::vector<Gaudi::ParticleID>& particles, MsgStream& stream,
                              const Gaudi::Interfaces::IParticlePropertySvc* service = 0 );
 
@@ -406,11 +406,11 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date  2008-08-03
      */
-    GAUDI_API
+
     std::ostream& toStream( const std::vector<const Gaudi::ParticleProperty*>& particles, std::ostream& stream );
   } // namespace Utils
 } // namespace Gaudi
 namespace std {
-  GAUDI_API
+
   const Gaudi::ParticleProperty* abs( const Gaudi::ParticleProperty* p );
 } // namespace std

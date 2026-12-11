@@ -273,7 +273,7 @@ namespace Io {
   typedef std::function<StatusCode( FILEMGR_CALLBACK_ARGS )> bfcn_action_t;
 } // namespace Io
 
-class GAUDI_API IFileMgr : virtual public IService {
+class IFileMgr : virtual public IService {
 
 public:
   DeclareInterfaceID( IFileMgr, 1, 0 );

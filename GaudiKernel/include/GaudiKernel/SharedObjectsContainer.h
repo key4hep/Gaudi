@@ -11,7 +11,7 @@
 #pragma once
 
 #include <GaudiKernel/ClassID.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/ObjectContainerBase.h>
 #include <algorithm>
 #include <vector>

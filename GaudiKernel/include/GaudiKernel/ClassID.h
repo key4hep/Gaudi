@@ -10,8 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
-
 /// Class ID definition
 typedef unsigned int CLID;
 

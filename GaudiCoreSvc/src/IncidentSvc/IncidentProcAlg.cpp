@@ -18,7 +18,7 @@
 #include <GaudiKernel/MsgStream.h>
 #include <GaudiKernel/ThreadLocalContext.h>
 
-class GAUDI_API IncidentProcAlg : public Gaudi::Algorithm {
+class IncidentProcAlg : public Gaudi::Algorithm {
 public:
   IncidentProcAlg( const std::string& name, ISvcLocator* pSvcLocator );
 

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/StatusCode.h>
 #include <string>
 #include <typeinfo>
@@ -29,7 +28,7 @@ class ISelectStatement;
 
     @author M.Frank
 */
-class GAUDI_API INTupleItem {
+class INTupleItem {
 protected:
   /// Set the properties of the INTupleItem
   virtual void setType( long typ ) = 0;
@@ -83,7 +82,7 @@ public:
 
     @author M.Frank
 */
-class GAUDI_API INTuple {
+class INTuple {
 protected:
   /// Internally used by abstract classes
   virtual INTupleItem* i_find( const std::string& name ) const = 0;

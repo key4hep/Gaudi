@@ -26,7 +26,6 @@
 #include <GaudiKernel/IRndmGenSvc.h>
 #include <GaudiKernel/ISvcLocator.h>
 #include <GaudiKernel/IToolSvc.h>
-#include <GaudiKernel/Kernel.h>
 
 #include <GaudiKernel/AlgTool.h>
 #include <GaudiKernel/Chrono.h>

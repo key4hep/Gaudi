@@ -30,7 +30,7 @@ class IRegistry;
     @author Markus Frank
     @version 1.0
 */
-class GAUDI_API Converter : public implements<IConverter> {
+class Converter : public implements<IConverter> {
 public:
   using Factory = Gaudi::PluginService::Factory<IConverter*( ISvcLocator* )>;
 
@@ -123,7 +123,7 @@ private:
 };
 
 // Identified class for converters' factories
-class GAUDI_API ConverterID final {
+class ConverterID final {
 public:
   ConverterID( long stype, CLID clid ) : m_stype( stype ), m_clid( clid ) {}
   inline bool operator==( const ConverterID& id ) const { return m_stype == id.m_stype && m_clid == id.m_clid; }

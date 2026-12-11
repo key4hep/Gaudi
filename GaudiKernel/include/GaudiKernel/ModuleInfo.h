@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <string>
 #include <vector>
 
@@ -26,21 +25,21 @@ namespace System {
   /// Definition of the process handle
   typedef void* ProcessHandle;
   /// Get the name of the (executable/DLL) file without file-type
-  GAUDI_API const std::string& moduleName();
+  const std::string& moduleName();
   /// Get the full name of the (executable/DLL) file
-  GAUDI_API const std::string& moduleNameFull();
+  const std::string& moduleNameFull();
   /// Get type of the module
-  GAUDI_API ModuleType moduleType();
+  ModuleType moduleType();
   /// Handle to running process
-  GAUDI_API ProcessHandle processHandle();
+  ProcessHandle processHandle();
   /// Handle to currently executed module
-  GAUDI_API ImageHandle moduleHandle();
+  ImageHandle moduleHandle();
   /// Handle to the executable file running
-  GAUDI_API ImageHandle exeHandle();
+  ImageHandle exeHandle();
   /// Name of the executable file running
-  GAUDI_API const std::string& exeName();
+  const std::string& exeName();
   /// Vector of names of linked modules
-  GAUDI_API const std::vector<std::string> linkedModules();
+  const std::vector<std::string> linkedModules();
   /// Attach module handle
-  GAUDI_API void setModuleHandle( ImageHandle handle );
+  void setModuleHandle( ImageHandle handle );
 } // namespace System

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -12,7 +12,7 @@
 
 #include <GaudiKernel/ChronoEntity.h>
 #include <GaudiKernel/IChronoSvc.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <string>
 
 /** @class Chrono GaudiKernel/Chrono.h
@@ -24,7 +24,7 @@
  * @author Vanya Belyaev
  * @date    Nov 26, 1999
  */
-class GAUDI_API Chrono {
+class Chrono {
 public:
   /** Constructor from Chrono Service and the tag
    *

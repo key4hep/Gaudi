@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,6 @@
 #pragma once
 
 #include <Gaudi/Concepts.h>
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/StatusCode.h>
 #include <GaudiKernel/System.h>
 #include <ostream>
@@ -35,7 +34,7 @@
  * @author Pere Mato
  * @author Sebastien Ponce
  */
-class GAUDI_API InterfaceID final {
+class InterfaceID final {
 public:
   /// constructor from components
   constexpr InterfaceID( unsigned long id, unsigned long major, unsigned long minor = 0 )
@@ -222,7 +221,7 @@ namespace Gaudi {
     @author Markus Frank
     @author Marco Clemencic
 */
-class GAUDI_API IInterface {
+class IInterface {
 public:
   /// Interface ID
   using iid = Gaudi::InterfaceId<IInterface, 0, 0>;

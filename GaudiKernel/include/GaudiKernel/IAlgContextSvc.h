@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -22,7 +22,7 @@
  *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
  *  @date 2007-03-07 (modified)
  */
-class GAUDI_API IAlgContextSvc : virtual public IInterface {
+class IAlgContextSvc : virtual public IInterface {
 public:
   /// InterfaceID
   DeclareInterfaceID( IAlgContextSvc, 4, 0 );
@@ -73,7 +73,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@phys.syr.edu
      *  @date   2007-03-07
      */
-    class GAUDI_API AlgContext final {
+    class AlgContext final {
     public:
       /** constructor from the service and the algorithm
        *  Internally invokes IAlgContextSvc::setCurrentAlg

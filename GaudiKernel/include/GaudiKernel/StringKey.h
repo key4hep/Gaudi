@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/StatusCode.h>
 #include <compare>
 #include <iosfwd>
@@ -65,7 +64,7 @@ namespace Gaudi {
    *  @author Frank Winklmeier
    *  @date   2009-04-08
    */
-  class GAUDI_API StringKey {
+  class StringKey {
   public:
     /// Default constructor from empty string
     StringKey() : StringKey( std::string_view{} ) {}
@@ -172,7 +171,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Iavn.Belyaev@nikhef.nl
      *  @date 2009-10-07
      */
-    GAUDI_API std::ostream& toStream( const Gaudi::StringKey& key, std::ostream& s );
+    std::ostream& toStream( const Gaudi::StringKey& key, std::ostream& s );
   } // namespace Utils
   /** printout of the object
    *  reply on the native printout for the string
@@ -194,7 +193,7 @@ namespace Gaudi {
      *  @param input the input string
      *  @return status code
      */
-    GAUDI_API StatusCode parse( Gaudi::StringKey& result, std::string_view input );
+    StatusCode parse( Gaudi::StringKey& result, std::string_view input );
     /** parse the vector of keys from the string
      *  @see Gaudi::Parsers
      *  @see Gaudi::Parsers::parse
@@ -204,11 +203,11 @@ namespace Gaudi {
      *  @param input the input string
      *  @return status code
      */
-    GAUDI_API StatusCode parse( std::vector<Gaudi::StringKey>& result, std::string_view input );
+    StatusCode parse( std::vector<Gaudi::StringKey>& result, std::string_view input );
 
     // Required for IAlgorithm::AlgResources_t
-    GAUDI_API StatusCode parse( std::map<Gaudi::StringKey, unsigned int>& result, std::string_view input );
-    GAUDI_API StatusCode parse( std::map<Gaudi::StringKey, unsigned int, std::less<>>& result, std::string_view input );
+    StatusCode parse( std::map<Gaudi::StringKey, unsigned int>& result, std::string_view input );
+    StatusCode parse( std::map<Gaudi::StringKey, unsigned int, std::less<>>& result, std::string_view input );
   } // namespace Parsers
 } // namespace Gaudi
 

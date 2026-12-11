@@ -15,7 +15,7 @@
 #include <GaudiKernel/IHiveWhiteBoard.h>
 #include <GaudiKernel/IIncidentListener.h>
 #include <GaudiKernel/IIncidentSvc.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/MsgStream.h>
 #include <GaudiKernel/Service.h>
 #include <GaudiKernel/ServiceHandle.h>

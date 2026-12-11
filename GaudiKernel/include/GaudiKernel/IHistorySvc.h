@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -39,7 +39,7 @@ class HistoryObj;
     @author Charles Leggett
 */
 
-class GAUDI_API IHistorySvc : virtual public IService {
+class IHistorySvc : virtual public IService {
 public:
   /// InterfaceID
   DeclareInterfaceID( IHistorySvc, 2, 0 );

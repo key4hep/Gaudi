@@ -50,7 +50,7 @@ namespace DataSvcHelpers {
  * @author Danilo Piparo
  * @version 1.1
  */
-class GAUDI_API TsDataSvc : public extends<Service, IDataProviderSvc, IDataManagerSvc> {
+class TsDataSvc : public extends<Service, IDataProviderSvc, IDataManagerSvc> {
 
   /// Pointer to data loader service
   IConversionSvc* m_dataLoader = nullptr;

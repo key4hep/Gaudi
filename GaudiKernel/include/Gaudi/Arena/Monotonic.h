@@ -11,7 +11,7 @@
 #pragma once
 
 #include <Gaudi/Allocator/Arena.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <boost/container/small_vector.hpp>
 #include <cstddef>
 #include <numeric>

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -133,7 +133,7 @@ namespace GaudiPython {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-10-09
      */
-    static GAUDI_API DataObject* findobject( IDataProviderSvc* dpsvc, const std::string& path );
+    static DataObject* findobject( IDataProviderSvc* dpsvc, const std::string& path );
     // ==========================================================================
     /** the generic function to get object from TES
      *  @see IDataProviderSvc
@@ -146,8 +146,8 @@ namespace GaudiPython {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-10-09
      */
-    static GAUDI_API DataObject* getobject( IDataProviderSvc* dpsvc, const std::string& path,
-                                            const bool retrieve = true, const bool disableDoD = false );
+    static DataObject* getobject( IDataProviderSvc* dpsvc, const std::string& path, const bool retrieve = true,
+                                  const bool disableDoD = false );
     // ==========================================================================
     static IAlgTool* tool( IToolSvc* toolsvc, const std::string& type, const std::string& name, IInterface* p,
                            bool cif ) {

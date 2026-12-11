@@ -13,7 +13,6 @@
 #include <cstddef>
 
 #include <GaudiKernel/IInterface.h>
-#include <GaudiKernel/Kernel.h>
 
 class AthMpEvtLoopMgr;
 
@@ -46,24 +45,24 @@ namespace Gaudi {
     public:
       /** number of Worker Threads (for MT)
        */
-      static GAUDI_API std::size_t numThreads() { return n_threads; }
+      static std::size_t numThreads() { return n_threads; }
 
       /** number of Concurrent Events (for MT)
        */
-      static GAUDI_API std::size_t numConcurrentEvents() { return n_concEvts; }
+      static std::size_t numConcurrentEvents() { return n_concEvts; }
 
       /** number of forked child processes (for MP)
        */
-      static GAUDI_API std::size_t numProcs() { return n_procs; }
+      static std::size_t numProcs() { return n_procs; }
 
       /** serial operation, or some form of concurrency
        */
-      static GAUDI_API bool concurrent() { return ( n_threads || n_concEvts || n_procs ); }
+      static bool concurrent() { return ( n_threads || n_concEvts || n_procs ); }
 
     private:
-      static GAUDI_API void setNumThreads( const std::size_t& nT ) { n_threads = nT; }
-      static GAUDI_API void setNumConcEvents( const std::size_t& nE ) { n_concEvts = nE; }
-      static GAUDI_API void setNumProcs( const std::size_t& nP ) { n_procs = nP; }
+      static void setNumThreads( const std::size_t& nT ) { n_threads = nT; }
+      static void setNumConcEvents( const std::size_t& nE ) { n_concEvts = nE; }
+      static void setNumProcs( const std::size_t& nP ) { n_procs = nP; }
 
     private:
       static std::size_t n_threads;  // worker threads for MT
@@ -80,7 +79,7 @@ namespace Gaudi {
      * methods, so that only classes deriving from it can modify the number of worker
      * threads, concurrent events or child processes.
      */
-    class GAUDI_API ConcurrencyManager : virtual public IInterface {
+    class ConcurrencyManager : virtual public IInterface {
     public:
       /// InterfaceID
       DeclareInterfaceID( ConcurrencyManager, 1, 0 );

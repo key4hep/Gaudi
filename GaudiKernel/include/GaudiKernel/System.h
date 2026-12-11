@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/ModuleInfo.h>
 #include <GaudiKernel/Timing.h>
 #include <string>
@@ -42,56 +41,56 @@ namespace System {
   /// Definition of the "generic" DLL entry point function
   typedef void* ( *Creator )();
   /// Load dynamic link library
-  GAUDI_API unsigned long loadDynamicLib( const std::string& name, ImageHandle* handle );
+  unsigned long loadDynamicLib( const std::string& name, ImageHandle* handle );
   /// unload dynamic link library
-  GAUDI_API unsigned long unloadDynamicLib( ImageHandle handle );
+  unsigned long unloadDynamicLib( ImageHandle handle );
   /// Get a specific function defined in the DLL
-  GAUDI_API unsigned long getProcedureByName( ImageHandle handle, const std::string& name, EntryPoint* pFunction );
+  unsigned long getProcedureByName( ImageHandle handle, const std::string& name, EntryPoint* pFunction );
   /// Get a specific function defined in the DLL
-  GAUDI_API unsigned long getProcedureByName( ImageHandle handle, const std::string& name, Creator* pFunction );
+  unsigned long getProcedureByName( ImageHandle handle, const std::string& name, Creator* pFunction );
   /// Get last system known error
-  GAUDI_API unsigned long getLastError();
+  unsigned long getLastError();
   /// Get last system error as string
-  GAUDI_API const std::string getLastErrorString();
+  const std::string getLastErrorString();
   /// Retrieve error code as string for a given error
-  GAUDI_API const std::string getErrorString( unsigned long error );
+  const std::string getErrorString( unsigned long error );
   /// Get platform independent information about the class type
-  GAUDI_API const std::string typeinfoName( const std::type_info& );
-  GAUDI_API const std::string typeinfoName( const char* );
+  const std::string typeinfoName( const std::type_info& );
+  const std::string typeinfoName( const char* );
   /// Host name
-  GAUDI_API const std::string& hostName();
+  const std::string& hostName();
   /// OS name
-  GAUDI_API const std::string& osName();
+  const std::string& osName();
   /// OS version
-  GAUDI_API const std::string& osVersion();
+  const std::string& osVersion();
   /// Machine type
-  GAUDI_API const std::string& machineType();
+  const std::string& machineType();
   /// User login name
-  GAUDI_API const std::string& accountName();
+  const std::string& accountName();
   /// Number of arguments passed to the commandline
-  GAUDI_API long numCmdLineArgs();
+  long numCmdLineArgs();
   /// Number of arguments passed to the commandline (==numCmdLineArgs()); just to match argv call...
-  GAUDI_API long argc();
+  long argc();
   /// Command line arguments including executable name as arg[0] as vector of strings
-  GAUDI_API const std::vector<std::string> cmdLineArgs();
+  const std::vector<std::string> cmdLineArgs();
   /// char** command line arguments including executable name as arg[0]; You may not modify them!
-  GAUDI_API char** argv();
+  char** argv();
   /// get a particular environment variable (returning "UNKNOWN" if not set)
-  GAUDI_API std::string getEnv( const char* var );
+  std::string getEnv( const char* var );
   /// get a particular environment variable, storing the value in the passed string if the
   /// variable is set. Returns true if the variable is set, false otherwise.
-  GAUDI_API bool getEnv( const char* var, std::string& value );
-  inline bool    getEnv( const std::string& var, std::string& value ) { return getEnv( var.c_str(), value ); }
+  bool        getEnv( const char* var, std::string& value );
+  inline bool getEnv( const std::string& var, std::string& value ) { return getEnv( var.c_str(), value ); }
   /// get all environment variables
-  GAUDI_API std::vector<std::string> getEnv();
+  std::vector<std::string> getEnv();
   /// Set an environment variables.
   /// If value is empty, the variable is removed from the environment.
   /// When overwrite is 0, the variable is not set if already present.
   /// Returns 0 on success, -1 on failure.
   /// See man 3 setenv.
-  GAUDI_API int setEnv( const std::string& name, const std::string& value, int overwrite = 1 );
+  int setEnv( const std::string& name, const std::string& value, int overwrite = 1 );
   /// Check if an environment variable is set or not.
-  GAUDI_API bool isEnvSet( const char* var );
+  bool isEnvSet( const char* var );
 #ifdef __linux
   /// A Thread handle
   typedef pthread_t ThreadHandle;
@@ -103,7 +102,7 @@ namespace System {
   /// thread handle "accessor"
   inline ThreadHandle threadSelf() { return (void*)0; }
 #endif
-  GAUDI_API int  backTrace( void** addresses, const int depth );
-  GAUDI_API bool backTrace( std::string& btrace, const int depth, const int offset = 0 );
-  GAUDI_API bool getStackLevel( void* addresses, void*& addr, std::string& fnc, std::string& lib );
+  int  backTrace( void** addresses, const int depth );
+  bool backTrace( std::string& btrace, const int depth, const int offset = 0 );
+  bool getStackLevel( void* addresses, void*& addr, std::string& fnc, std::string& lib );
 } // namespace System

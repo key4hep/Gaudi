@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -12,7 +12,7 @@
 
 #define CHECK_KEYED_CONTAINER
 
-#include <GaudiKernel/Kernel.h> // GAUDI_API
+//
 #include <vector>
 
 template <class K>
@@ -46,19 +46,19 @@ namespace Containers {
 
   /** Function to be called to indicate that an object cannot be inserted
       to the container. Internally an exception is thrown.                    */
-  GAUDI_API void cannotInsertToContainer();
+  void cannotInsertToContainer();
 
   /** Function to be called to indicate that the container is found to be
       inconsistent. Internally an exception is thrown.                        */
-  GAUDI_API void containerIsInconsistent();
+  void containerIsInconsistent();
 
   /** Function to be called to indicate that an operation should be
       performed on the container or it's contained data, which is not
       allowed. Internally an exception is thrown.                             */
-  GAUDI_API void invalidContainerOperation();
+  void invalidContainerOperation();
 
   /** Function to be called when an object key cannot be assigned.            */
-  GAUDI_API void cannotAssignObjectKey();
+  void cannotAssignObjectKey();
 
   /** Definition of the key traits class.
 

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -50,7 +50,7 @@ using AIDA::IProfile2D;
 
     @author Pavel Binko and Anatael Cabrera
 */
-class GAUDI_API IHistogramSvc : virtual public IDataProviderSvc {
+class IHistogramSvc : virtual public IDataProviderSvc {
 public:
   /// InterfaceID
   DeclareInterfaceID( IHistogramSvc, 5, 0 );

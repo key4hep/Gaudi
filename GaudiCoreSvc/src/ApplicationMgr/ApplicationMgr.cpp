@@ -27,7 +27,6 @@
 #include <GaudiKernel/IProperty.h>
 #include <GaudiKernel/IStateful.h>
 #include <GaudiKernel/ISvcManager.h>
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/PropertyHolder.h>
 #include <GaudiKernel/Service.h>
 

@@ -23,7 +23,7 @@
 #include <string>
 #include <vector>
 
-class GAUDI_API HiveTestAlgorithm : public Gaudi::Algorithm {
+class HiveTestAlgorithm : public Gaudi::Algorithm {
 public:
   /**
    ** Constructor(s)

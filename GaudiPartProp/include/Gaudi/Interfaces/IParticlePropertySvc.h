@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2023 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,7 @@
 #pragma once
 
 #include <GaudiKernel/IInterface.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <vector>
 
 namespace Gaudi {
@@ -26,7 +26,7 @@ namespace Gaudi::Interfaces {
    *  @author G.Corti
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    */
-  class GAUDI_API IParticlePropertySvc : public extend_interfaces<IInterface> {
+  class IParticlePropertySvc : public extend_interfaces<IInterface> {
   public:
     DeclareInterfaceID( Gaudi::Interfaces::IParticlePropertySvc, 2, 0 );
 

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "COPYING".                                            *
@@ -31,7 +31,7 @@ namespace Gaudi::Details {
    * \author Vanya BELYAEV ibelyaev@physics.syr.edu
    * \author Marco Clemencic
    */
-  class GAUDI_API PropertyBase {
+  class PropertyBase {
 
   public:
     /// property name
@@ -151,7 +151,7 @@ namespace Gaudi::Details {
 
   /// Optional reference to a property that can be used to refer to a sting or
   /// to the string representation of a property instance value
-  class GAUDI_API WeakPropertyRef {
+  class WeakPropertyRef {
     friend PropertyBase;
 
   public:

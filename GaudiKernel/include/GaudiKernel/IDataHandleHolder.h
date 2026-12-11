@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -20,7 +20,7 @@
 
 class IDataHandleVisitor;
 
-class GAUDI_API IDataHandleHolder : virtual public INamedInterface {
+class IDataHandleHolder : virtual public INamedInterface {
 public:
   virtual std::vector<Gaudi::DataHandle*> inputHandles() const  = 0;
   virtual std::vector<Gaudi::DataHandle*> outputHandles() const = 0;

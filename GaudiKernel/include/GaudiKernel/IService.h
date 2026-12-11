@@ -22,7 +22,7 @@
 */
 class ISvcManager;
 
-class GAUDI_API IService : virtual public extend_interfaces<INamedInterface, IStateful> {
+class IService : virtual public extend_interfaces<INamedInterface, IStateful> {
 
 public:
   /// InterfaceID

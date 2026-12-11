@@ -244,8 +244,8 @@ namespace {
  * @author Gerhard Raven
  * @version 1.0
  */
-class GAUDI_API EvtStoreSvc : public extends<Service, IDataProviderSvc, IDataManagerSvc, IHiveWhiteBoard,
-                                             Gaudi::Concurrency::ConcurrencyManager> {
+class EvtStoreSvc : public extends<Service, IDataProviderSvc, IDataManagerSvc, IHiveWhiteBoard,
+                                   Gaudi::Concurrency::ConcurrencyManager> {
 #if defined( BUILD_UNIT_TESTS )
   friend struct TestStore;
 #endif

@@ -17,7 +17,7 @@
 class EventContext;
 struct TimelineEvent;
 
-class GAUDI_API ITimelineSvc : virtual public IService {
+class ITimelineSvc : virtual public IService {
 
 public:
   /// InterfaceID

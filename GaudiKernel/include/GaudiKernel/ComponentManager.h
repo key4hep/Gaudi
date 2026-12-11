@@ -19,7 +19,7 @@
  *
  * @author Marco Clemencic
  */
-class GAUDI_API ComponentManager : public CommonMessaging<implements<IComponentManager>> {
+class ComponentManager : public CommonMessaging<implements<IComponentManager>> {
 public:
   /// Constructor.
   /// @param application    the manager of managers

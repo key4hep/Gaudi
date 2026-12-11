@@ -147,7 +147,7 @@ private:
 };
 
 template <typename BASE>
-class GAUDI_API CommonMessaging : public add_serviceLocator<add_name<BASE>>, public CommonMessagingBase {
+class CommonMessaging : public add_serviceLocator<add_name<BASE>>, public CommonMessagingBase {
 public:
   using base_class = CommonMessaging;
 

@@ -30,7 +30,7 @@ namespace {
 } // namespace
 
 template <class BASE>
-class GAUDI_API DataHandleHolderBase : public extends<BASE, IDataHandleHolder> {
+class DataHandleHolderBase : public extends<BASE, IDataHandleHolder> {
 public:
   using extends<BASE, IDataHandleHolder>::extends;
 

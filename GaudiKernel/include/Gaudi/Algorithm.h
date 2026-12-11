@@ -82,7 +82,7 @@ namespace Gaudi {
    *  @author David Quarrie
    *  @date   1998
    */
-  class GAUDI_API Algorithm
+  class Algorithm
       : public DataHandleHolderBase<
             PropertyHolder<CommonMessaging<implements<IAlgorithm, IDataHandleHolder, IProperty, IStateful>>>> {
   public:

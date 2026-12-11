@@ -35,7 +35,7 @@ class ISvcManager;
  *  @author Pere Mato
  *  @author Marco Clemencic
  */
-class GAUDI_API Service : public PropertyHolder<CommonMessaging<implements<IService, IProperty, IStateful>>> {
+class Service : public PropertyHolder<CommonMessaging<implements<IService, IProperty, IStateful>>> {
 public:
   using Factory = Gaudi::PluginService::Factory<IService*( const std::string&, ISvcLocator* )>;
 

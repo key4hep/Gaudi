@@ -11,7 +11,6 @@
 #define ROOTHISTCNV_ROOTDIRFCN_CPP
 
 #include "RootDirFcn.h"
-#include <GaudiKernel/Kernel.h>
 
 #include <TDirectory.h>
 #include <TFile.h>

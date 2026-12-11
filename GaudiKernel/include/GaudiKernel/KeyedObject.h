@@ -34,7 +34,7 @@ namespace GaudiDict {
  *
  */
 template <class KEY>
-class GAUDI_API KeyedObject : public ContainedObject {
+class KeyedObject : public ContainedObject {
   friend struct GaudiDict::KeyedObjectDict<KEY>;
 
 public:

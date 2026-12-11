@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -37,7 +37,7 @@ class IRndmGenFactory;
     @author  M.Frank
     @version 1.0
 */
-class GAUDI_API IRndmGenSvc : virtual public IService {
+class IRndmGenSvc : virtual public IService {
 public:
   /// InterfaceID
   DeclareInterfaceID( IRndmGenSvc, 2, 1 );

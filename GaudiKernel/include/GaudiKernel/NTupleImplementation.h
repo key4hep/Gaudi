@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/NTuple.h>
 #include <GaudiKernel/SmartIF.h>
 #include <memory>
@@ -20,7 +19,7 @@ class IConversionSvc;
 
 namespace NTuple {
   // Concrete N tuple class definition
-  class GAUDI_API TupleImp : public Tuple {
+  class TupleImp : public Tuple {
   protected:
     /// Container with N tuple _Columns
     ItemContainer m_items;

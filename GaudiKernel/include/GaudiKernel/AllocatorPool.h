@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -57,7 +57,6 @@
 
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <memory>
 
 namespace GaudiUtils {
@@ -68,7 +67,7 @@ namespace GaudiUtils {
    *
    *  @date 2006-02-14
    */
-  class GAUDI_API AllocatorPool final {
+  class AllocatorPool final {
   public:
     /// Create a pool of elements of size n
     explicit AllocatorPool( unsigned int n = 0 );

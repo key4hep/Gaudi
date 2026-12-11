@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -42,7 +42,7 @@ namespace Gaudi {
    *  @author M.Frank
    */
   template <class INTERFACE, class IMPLEMENTATION>
-  class GAUDI_API Generic2D : virtual public INTERFACE, virtual public HistogramBase {
+  class Generic2D : virtual public INTERFACE, virtual public HistogramBase {
   public:
     typedef Generic2D<INTERFACE, IMPLEMENTATION> Base;
 

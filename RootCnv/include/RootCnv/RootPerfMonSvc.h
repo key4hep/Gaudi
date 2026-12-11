@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -45,7 +45,7 @@ namespace Gaudi {
    *  @version 1.0
    *  @date    20/12/2009
    */
-  class GAUDI_API RootPerfMonSvc : public extends<Service, IIncidentListener> {
+  class RootPerfMonSvc : public extends<Service, IIncidentListener> {
   protected:
     Gaudi::Property<std::string> m_ioPerfStats{
         this, "IOPerfStats", "", "Enable TTree IOperfStats if not empty; otherwise perf stat file name" };

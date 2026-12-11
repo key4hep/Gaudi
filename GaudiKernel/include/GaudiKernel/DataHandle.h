@@ -211,6 +211,6 @@ namespace Gaudi {
     StatusCode parse( DataHandle&, std::string_view );
   }
   namespace Utils {
-    GAUDI_API std::ostream& toStream( const DataHandle& v, std::ostream& o );
+    std::ostream& toStream( const DataHandle& v, std::ostream& o );
   }
 } // namespace Gaudi

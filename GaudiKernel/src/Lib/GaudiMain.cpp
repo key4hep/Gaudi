@@ -18,7 +18,7 @@
 #include <span>
 #include <string_view>
 
-extern "C" GAUDI_API int GaudiMain( int argc, char** argv ) {
+extern "C" int GaudiMain( int argc, char** argv ) {
   Gaudi::Application::Options opts;
 
   std::string_view appType{ "Gaudi::Application" };

@@ -32,7 +32,7 @@ namespace Gaudi {
 
 //---------------------------------------------------------------------------
 
-class GAUDI_API DataHandleVectorProperty : public PropertyWithHandlers<> {
+class DataHandleVectorProperty : public PropertyWithHandlers<> {
 public:
   DataHandleVectorProperty( const std::string& name, Gaudi::DataHandleVectorBase& ref );
   DataHandleVectorProperty& operator=( const Gaudi::DataHandleVectorBase& value );
@@ -53,7 +53,7 @@ protected:
   Gaudi::DataHandleVectorBase* m_pValue = nullptr;
 };
 
-class GAUDI_API DataHandleProperty : public PropertyWithHandlers<> {
+class DataHandleProperty : public PropertyWithHandlers<> {
 public:
   DataHandleProperty( const std::string& name, Gaudi::DataHandle& ref );
   DataHandleProperty& operator=( const Gaudi::DataHandle& value );

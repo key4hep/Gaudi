@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -16,7 +16,7 @@
 /// Version for one interface.
 /// @author Marco Clemencic
 template <typename BASE, typename... Interfaces>
-class GAUDI_API extends : public BASE, virtual public extend_interfaces<Interfaces...> {
+class extends : public BASE, virtual public extend_interfaces<Interfaces...> {
 
 public:
   /// Typedef to this class.

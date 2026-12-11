@@ -50,12 +50,7 @@
 #  pragma clang diagnostic push
 #  pragma clang diagnostic ignored "-Wkeyword-macro"
 #endif
-#define class class GAUDI_API
-#ifdef __clang__
-#  pragma clang diagnostic pop
-#endif
 #include <AIDA/IBaseHistogram.h>
-#undef class
 // ============================================================================
 // Instantiation of a static factory class used by clients to create
 // instances of this service

@@ -40,7 +40,7 @@ namespace DataSvcHelpers {
  * @author Sebastien Ponce
  * @version 1.0
  */
-class GAUDI_API DataSvc : public extends<Service, IDataProviderSvc, IDataManagerSvc> {
+class DataSvc : public extends<Service, IDataProviderSvc, IDataManagerSvc> {
 
   /// Pointer to data loader service
   SmartIF<IConversionSvc> m_dataLoader = nullptr;

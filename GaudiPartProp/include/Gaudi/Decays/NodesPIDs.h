@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2023 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -31,7 +31,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Any : public Decays::iNode {
+    class Any : public Decays::iNode {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Any* clone() const override;
@@ -51,7 +51,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Pid : public Decays::iNode {
+    class Pid : public Decays::iNode {
     public:
       /// constructor from the decay item
       Pid( const Decays::Decay::Item& item );
@@ -91,7 +91,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API CC : public Pid {
+    class CC : public Pid {
     public:
       /// constructor from the decay item
       CC( const Decays::Decay::Item& item );
@@ -116,7 +116,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Lepton : public Any {
+    class Lepton : public Any {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Lepton* clone() const override;
@@ -131,7 +131,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Nu : public Lepton {
+    class Nu : public Lepton {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Nu* clone() const override;
@@ -148,7 +148,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Ell : public Lepton {
+    class Ell : public Lepton {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Ell* clone() const override;
@@ -165,7 +165,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API EllPlus : public Ell {
+    class EllPlus : public Ell {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       EllPlus* clone() const override;
@@ -181,7 +181,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API EllMinus : public Ell {
+    class EllMinus : public Ell {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       EllMinus* clone() const override;
@@ -198,7 +198,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Hadron : public Any {
+    class Hadron : public Any {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Hadron* clone() const override;
@@ -213,7 +213,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Meson : public Hadron {
+    class Meson : public Hadron {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Meson* clone() const override;
@@ -228,7 +228,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Baryon : public Hadron {
+    class Baryon : public Hadron {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Baryon* clone() const override;
@@ -243,7 +243,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Charged : public Any {
+    class Charged : public Any {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Charged* clone() const override;
@@ -258,7 +258,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Positive : public Charged {
+    class Positive : public Charged {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Positive* clone() const override;
@@ -273,7 +273,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Negative : public Charged {
+    class Negative : public Charged {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Negative* clone() const override;
@@ -288,7 +288,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Neutral : public Charged {
+    class Neutral : public Charged {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Neutral* clone() const override;
@@ -303,7 +303,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Nucleus : public Any {
+    class Nucleus : public Any {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       Nucleus* clone() const override;
@@ -318,7 +318,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API HasQuark : public Any {
+    class HasQuark : public Any {
     public:
       /// constructor from the quark
       HasQuark( Gaudi::ParticleID::Quark quark );
@@ -339,7 +339,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API JSpin : public Any {
+    class JSpin : public Any {
     public:
       enum { InvalidSpin = 501 };
 
@@ -369,7 +369,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API SSpin : public JSpin {
+    class SSpin : public JSpin {
     public:
       /// constructor from the 2S+1
       SSpin( const int spin );
@@ -386,7 +386,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API LSpin : public SSpin {
+    class LSpin : public SSpin {
     public:
       /// constructor from the 2L+1
       LSpin( const int spin );
@@ -403,7 +403,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-05-11
      */
-    class GAUDI_API CTau : public Decays::iNode {
+    class CTau : public Decays::iNode {
     public:
       /// constructor from c-tau range
       CTau( const double low, const double high, const Gaudi::Interfaces::IParticlePropertySvc* svc = nullptr );
@@ -487,7 +487,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-05-11
      */
-    class GAUDI_API ShortLived_ : public CTau {
+    class ShortLived_ : public CTau {
     public:
       /// constructor with high edge and service
       ShortLived_( const double high, const Gaudi::Interfaces::IParticlePropertySvc* svc = 0 );
@@ -504,7 +504,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-05-11
      */
-    struct GAUDI_API LongLived_ : CTau {
+    struct LongLived_ : CTau {
       /// constructor with high edge and service
       LongLived_( const double high, const Gaudi::Interfaces::IParticlePropertySvc* svc = 0 );
       /// constructor service
@@ -520,7 +520,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-05-11
      */
-    class GAUDI_API Stable : public LongLived_ {
+    class Stable : public LongLived_ {
     public:
       /// constructor service
       Stable( const Gaudi::Interfaces::IParticlePropertySvc* svc = 0 );
@@ -535,7 +535,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-05-11
      */
-    class GAUDI_API StableCharged : public Stable {
+    class StableCharged : public Stable {
     public:
       /// constructor service
       StableCharged( const Gaudi::Interfaces::IParticlePropertySvc* svc = 0 );
@@ -552,7 +552,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-05-11
      */
-    class GAUDI_API Mass : public CTau {
+    class Mass : public CTau {
     public:
       /// constructor from mass-range
       Mass( const double low, const double high, const Gaudi::Interfaces::IParticlePropertySvc* svc = 0 );
@@ -570,7 +570,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-05-11
      */
-    class GAUDI_API Light : public Mass {
+    class Light : public Mass {
     public:
       /// constructor from mass-range
       Light( const double high, const Gaudi::Interfaces::IParticlePropertySvc* svc = 0 );
@@ -586,7 +586,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-05-11
      */
-    class GAUDI_API Heavy : public Mass {
+    class Heavy : public Mass {
     public:
       /// constructor from mass-range
       Heavy( const double low, const Gaudi::Interfaces::IParticlePropertySvc* svc = 0 );
@@ -605,7 +605,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@iep.ru
      *  @date 2017-02-24
      */
-    class GAUDI_API PosID : public Decays::iNode {
+    class PosID : public Decays::iNode {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       PosID* clone() const override;
@@ -627,7 +627,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@iep.ru
      *  @date 2017-02-24
      */
-    class GAUDI_API NegID : public Decays::iNode {
+    class NegID : public Decays::iNode {
     public:
       /// MANDATORY: clone method ("virtual constructor")
       NegID* clone() const override;
@@ -641,7 +641,7 @@ namespace Gaudi::Decays {
       StatusCode validate( const Gaudi::Interfaces::IParticlePropertySvc* svc ) const override;
     };
 
-    class GAUDI_API Symbol : public Decays::iNode {
+    class Symbol : public Decays::iNode {
     public:
       /// the constructor from the symbol
       Symbol( const std::string& sym );

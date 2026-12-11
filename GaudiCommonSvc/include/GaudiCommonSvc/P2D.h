@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2019 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -28,7 +28,7 @@ namespace Gaudi {
    *
    * @author  M.Frank
    */
-  class GAUDI_API Profile2D : public DataObject, public Generic2D<AIDA::IProfile2D, TProfile2D> {
+  class Profile2D : public DataObject, public Generic2D<AIDA::IProfile2D, TProfile2D> {
   public:
     /// Default Constructor
     Profile2D() : Base( new TProfile2D() ) {
