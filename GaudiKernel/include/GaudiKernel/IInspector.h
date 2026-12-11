@@ -18,7 +18,7 @@
 
     Inspector base class
 */
-class GAUDI_API IInspector : virtual public IInterface {
+class IInspector : virtual public IInterface {
 public:
   /// InterfaceID
   DeclareInterfaceID( IInspector, 1, 0 );

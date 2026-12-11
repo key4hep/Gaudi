@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/detected.h>
 #include <algorithm>
 #include <utility>
@@ -37,7 +36,7 @@ namespace Gaudi {
      *  @param index invalid index
      *  @param size  range size
      */
-    GAUDI_API void rangeException( const long index, const size_t size );
+    void rangeException( const long index, const size_t size );
 
     /// helper structure to get container type
     template <class CONTAINER>

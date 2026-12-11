@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -59,9 +59,9 @@ protected:
 
 public:
   /// Standard constructor: Connect to message service for output
-  GAUDI_API MsgStream( IMessageSvc* svc, int buffer_length = 128 );
+  MsgStream( IMessageSvc* svc, int buffer_length = 128 );
   /// Standard constructor: Connect to message service for output
-  GAUDI_API MsgStream( IMessageSvc* svc, std::string source, int buffer_length = 128 );
+  MsgStream( IMessageSvc* svc, std::string source, int buffer_length = 128 );
   /// Copy constructor
   MsgStream( const MsgStream& msg )
       : m_service( msg.m_service )
@@ -75,7 +75,7 @@ public:
     } catch ( ... ) {}
   }
   /// Standard destructor
-  GAUDI_API virtual ~MsgStream() = default;
+  virtual ~MsgStream() = default;
   /// Initialize report of new message: activate if print level is sufficient.
   MsgStream& report( int lvl ) {
     lvl = ( lvl >= MSG::NUM_LEVELS ) ? MSG::ALWAYS : ( lvl < MSG::NIL ) ? MSG::NIL : lvl;
@@ -92,7 +92,7 @@ public:
     return *this;
   }
   /// Output method
-  virtual GAUDI_API MsgStream& doOutput();
+  virtual MsgStream& doOutput();
   /// Access string buffer
   const std::string& buffer() const { return m_buffer; }
   /// Access string MsgStream
@@ -179,26 +179,26 @@ public:
   }
 
   /// Set the text color
-  GAUDI_API void setColor( MSG::Color col );
+  void setColor( MSG::Color col );
   /// Set the foreground and background colors
-  GAUDI_API void setColor( MSG::Color fg, MSG::Color bg );
+  void setColor( MSG::Color fg, MSG::Color bg );
 
   /// Reset the colors to defaults
-  GAUDI_API void resetColor();
+  void resetColor();
 
   /// Enable/disable the count of inactive messages.
   /// Returns the previous state.
-  static GAUDI_API bool enableCountInactive( bool value = true );
+  static bool enableCountInactive( bool value = true );
 
   /// Returns the state of the counting of inactive messages (enabled/disabled).
-  static GAUDI_API bool countInactive();
+  static bool countInactive();
 };
 
 /// MsgStream Modifier: endmsg. Calls the output method of the MsgStream
 inline MsgStream& endmsg( MsgStream& s ) { return s.doOutput(); }
 
 /// MsgStream format utility "a la sprintf(...)"
-GAUDI_API std::string format( const char*, ... );
+std::string format( const char*, ... );
 
 #if defined( __GNUC__ )
 #  ifndef __APPLE__

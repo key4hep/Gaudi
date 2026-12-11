@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -31,7 +31,7 @@ namespace MSG {
 
     @author Iain Last
 */
-class GAUDI_API IMessageSvc : virtual public IInterface {
+class IMessageSvc : virtual public IInterface {
 public:
   /// InterfaceID
   DeclareInterfaceID( IMessageSvc, 2, 0 );
@@ -142,7 +142,7 @@ public:
   virtual int messageCount( MSG::Level level ) const = 0;
 };
 
-class GAUDI_API IInactiveMessageCounter : virtual public IInterface {
+class IInactiveMessageCounter : virtual public IInterface {
 public:
   /// InterfaceID
   DeclareInterfaceID( IInactiveMessageCounter, 2, 0 );

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -15,14 +15,14 @@
 #include <array>
 #include <sstream> //included for stringbuf
 // ============================================================================
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiPython/GaudiPython.h>
 // ============================================================================
 
 namespace GaudiPython {
-  int GAUDI_API call_python_method( PyObject* self, const char* method, char* buf );
+  int call_python_method( PyObject* self, const char* method, char* buf );
 
-  class GAUDI_API CallbackStreamBuf : public std::stringbuf {
+  class CallbackStreamBuf : public std::stringbuf {
   private:
     class PyObject_t {
       PyObject* m_obj;

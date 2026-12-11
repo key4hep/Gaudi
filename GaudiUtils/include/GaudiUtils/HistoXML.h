@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -56,7 +56,7 @@ namespace Gaudi {
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const TH1D& histo, std::ostream& stream );
+      std::ostream& toXml( const TH1D& histo, std::ostream& stream );
       // ======================================================================
       /** stream the ROOT histogram into output stream as XML
        *  @see TBufferXML
@@ -64,7 +64,7 @@ namespace Gaudi {
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const TH2D& histo, std::ostream& stream );
+      std::ostream& toXml( const TH2D& histo, std::ostream& stream );
       // ======================================================================
       /** stream the ROOT histogram into output stream as XML
        *  @see TBufferXML
@@ -72,7 +72,7 @@ namespace Gaudi {
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const TH3D& histo, std::ostream& stream );
+      std::ostream& toXml( const TH3D& histo, std::ostream& stream );
       // ======================================================================
       /** stream the ROOT histogram into output stream as XML
        *  @see TBufferXML
@@ -80,7 +80,7 @@ namespace Gaudi {
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const TProfile& histo, std::ostream& stream );
+      std::ostream& toXml( const TProfile& histo, std::ostream& stream );
       // ======================================================================
       /** stream the ROOT histogram into output stream as XML
        *  @see TBufferXML
@@ -88,31 +88,31 @@ namespace Gaudi {
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const TProfile2D& histo, std::ostream& stream );
+      std::ostream& toXml( const TProfile2D& histo, std::ostream& stream );
       // ======================================================================
       /** stream the AIDA histogram into the output stream as XML
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const AIDA::IHistogram1D& histo, std::ostream& stream );
+      std::ostream& toXml( const AIDA::IHistogram1D& histo, std::ostream& stream );
       // ======================================================================
       /** stream the AIDA histogram into the output stream as XML
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const AIDA::IHistogram2D& histo, std::ostream& stream );
+      std::ostream& toXml( const AIDA::IHistogram2D& histo, std::ostream& stream );
       // ======================================================================
       /** stream the AIDA histogram into the output stream as XML
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const AIDA::IHistogram3D& histo, std::ostream& stream );
+      std::ostream& toXml( const AIDA::IHistogram3D& histo, std::ostream& stream );
       // ======================================================================
       /** stream the AIDA histogram into the output stream as XML
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const AIDA::IProfile1D& histo, std::ostream& stream );
+      std::ostream& toXml( const AIDA::IProfile1D& histo, std::ostream& stream );
       // =======================================================================
       /** stream the ROOT histogram into output stream as XML
        *  @see TBufferXML
@@ -120,7 +120,7 @@ namespace Gaudi {
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const TH1F& histo, std::ostream& stream );
+      std::ostream& toXml( const TH1F& histo, std::ostream& stream );
       // ======================================================================
       /** stream the ROOT histogram into output stream as XML
        *  @see TBufferXML
@@ -128,7 +128,7 @@ namespace Gaudi {
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const TH2F& histo, std::ostream& stream );
+      std::ostream& toXml( const TH2F& histo, std::ostream& stream );
       // ======================================================================
       /** stream the ROOT histogram into output stream as XML
        *  @see TBufferXML
@@ -136,13 +136,13 @@ namespace Gaudi {
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const TH3F& histo, std::ostream& stream );
+      std::ostream& toXml( const TH3F& histo, std::ostream& stream );
       // ======================================================================
       /** stream the AIDA histogram into the output stream as XML
        *  @param histo  (INPUT)  the histogram to be streamed
        *  @param stream (OUTPUT) the stream
        */
-      GAUDI_API std::ostream& toXml( const AIDA::IProfile2D& histo, std::ostream& stream );
+      std::ostream& toXml( const AIDA::IProfile2D& histo, std::ostream& stream );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -153,7 +153,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH1D& result, std::string_view input );
+      StatusCode fromXml( TH1D& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -164,7 +164,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH2D& result, std::string_view input );
+      StatusCode fromXml( TH2D& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -175,7 +175,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH3D& result, std::string_view input );
+      StatusCode fromXml( TH3D& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -186,7 +186,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TProfile& result, std::string_view input );
+      StatusCode fromXml( TProfile& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -197,7 +197,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TProfile2D& result, std::string_view input );
+      StatusCode fromXml( TProfile2D& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -208,7 +208,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH1F& result, std::string_view input );
+      StatusCode fromXml( TH1F& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -219,7 +219,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH2F& result, std::string_view input );
+      StatusCode fromXml( TH2F& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -230,7 +230,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH3F& result, std::string_view input );
+      StatusCode fromXml( TH3F& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -241,7 +241,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH1D*& result, std::string_view input );
+      StatusCode fromXml( TH1D*& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -252,7 +252,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH2D*& result, std::string_view input );
+      StatusCode fromXml( TH2D*& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -263,7 +263,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TH3D*& result, std::string_view input );
+      StatusCode fromXml( TH3D*& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -274,7 +274,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TProfile*& result, std::string_view input );
+      StatusCode fromXml( TProfile*& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -285,7 +285,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( TProfile2D*& result, std::string_view input );
+      StatusCode fromXml( TProfile2D*& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -296,7 +296,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( AIDA::IHistogram1D& result, std::string_view input );
+      StatusCode fromXml( AIDA::IHistogram1D& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -307,7 +307,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( AIDA::IHistogram2D& result, std::string_view input );
+      StatusCode fromXml( AIDA::IHistogram2D& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -318,7 +318,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( AIDA::IHistogram3D& result, std::string_view input );
+      StatusCode fromXml( AIDA::IHistogram3D& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -329,7 +329,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( AIDA::IProfile1D& result, std::string_view input );
+      StatusCode fromXml( AIDA::IProfile1D& result, std::string_view input );
       // ======================================================================
       /** parse the histogram from standard ROOT XML
        *
@@ -340,7 +340,7 @@ namespace Gaudi {
        *  @param input  (INPUT)   the input XML string
        *  @return status code
        */
-      GAUDI_API StatusCode fromXml( AIDA::IProfile2D& result, std::string_view input );
+      StatusCode fromXml( AIDA::IProfile2D& result, std::string_view input );
       // ======================================================================
     } // namespace Histos
     // ========================================================================

@@ -101,10 +101,6 @@ namespace {
   };
 } // namespace
 
-#ifdef GAUDI_HASCLASSVISIBILITY
-#  pragma GCC visibility push( default )
-#endif
-
 extern "C" {
 // helper to invoke the factory from Python
 Gaudi::Application* _py_Gaudi__Application__create( const char* name, const c_opt_t* options, unsigned long n ) {
@@ -116,7 +112,3 @@ Gaudi::Application* _py_Gaudi__Application__create( const char* name, const c_op
 int  _py_Gaudi__Application__run( Gaudi::Application* self ) { return self->run(); }
 void _py_Gaudi__Application__delete( Gaudi::Application* self ) { delete self; }
 }
-
-#ifdef GAUDI_HASCLASSVISIBILITY
-#  pragma GCC visibility pop
-#endif

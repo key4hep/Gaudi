@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2023 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,7 @@
 #pragma once
 
 #include <GaudiKernel/HashMap.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <cmath>
 #include <cstdint>
 #include <iosfwd>
@@ -40,7 +40,7 @@ namespace Gaudi {
    * @date 22/03/2018
    * @author Philip Ilten
    */
-  class GAUDI_API ParticleID final {
+  class ParticleID final {
   public:
     /// PDG ID digits (base 10) are: n nr nl nq1 ne2 nq3 nj.
     enum Location { nj = 1, nq3, nq2, nq1, nl, nr, n, n8, n9, n10 };

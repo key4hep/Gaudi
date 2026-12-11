@@ -15,7 +15,7 @@
 #include <GaudiKernel/IStateful.h>
 #include <GaudiKernel/ISvcLocator.h>
 #include <GaudiKernel/ISvcManager.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/Map.h>
 #include <GaudiKernel/SmartIF.h>
 

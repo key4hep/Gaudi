@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -42,7 +42,7 @@ namespace Gaudi {
      * Function to get the new state according to the required transition, checking
      * if the transition is allowed.
      */
-    State GAUDI_API ChangeState( const Transition transition, const State state );
+    State ChangeState( const Transition transition, const State state );
 
     /// Pretty print of states.
     inline std::ostream& operator<<( std::ostream& s, const Gaudi::StateMachine::State& st ) {

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -30,7 +30,7 @@ namespace Gaudi {
    *  @version 1.0
    *  @date    20/10/2007
    */
-  class GAUDI_API IDataConnection {
+  class IDataConnection {
   protected:
     /// Connection name/identifier
     std::string m_name;
@@ -94,7 +94,7 @@ namespace Gaudi {
    *  @version 1.0
    *  @date    20/10/2007
    */
-  class GAUDI_API IIODataManager : virtual public IInterface {
+  class IIODataManager : virtual public IInterface {
   public:
     /// InterfaceID
     DeclareInterfaceID( IIODataManager, 2, 0 );

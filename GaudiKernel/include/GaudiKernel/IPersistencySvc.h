@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,6 @@
 #pragma once
 
 #include <GaudiKernel/IInterface.h>
-#include <GaudiKernel/Kernel.h>
 
 class IConversionSvc;
 
@@ -22,7 +21,7 @@ class IConversionSvc;
     @author Markus Frank
     @version 1.0
 */
-class GAUDI_API IPersistencySvc : virtual public IInterface {
+class IPersistencySvc : virtual public IInterface {
 public:
   /// InterfaceID
   DeclareInterfaceID( IPersistencySvc, 2, 0 );

@@ -26,21 +26,20 @@
 #include <utility>
 #include <vector>
 
-#define PARSERS_DECL_FOR_SINGLE( Type ) GAUDI_API StatusCode parse( Type& result, std::string_view input );
+#define PARSERS_DECL_FOR_SINGLE( Type ) StatusCode parse( Type& result, std::string_view input );
 
 #define PARSERS_DECL_FOR_PAIR( FirstType, SecondType )                                                                 \
-  GAUDI_API StatusCode parse( std::pair<FirstType, SecondType>& result, std::string_view input );
+  StatusCode parse( std::pair<FirstType, SecondType>& result, std::string_view input );
 
-#define PARSERS_DECL_FOR_LIST( InnerType )                                                                             \
-  GAUDI_API StatusCode parse( std::vector<InnerType>& result, std::string_view input );
+#define PARSERS_DECL_FOR_LIST( InnerType ) StatusCode parse( std::vector<InnerType>& result, std::string_view input );
 
 #define PARSERS_DECL_FOR_SET( InnerType )                                                                              \
-  GAUDI_API StatusCode parse( std::set<InnerType>& result, std::string_view input );                                   \
-  GAUDI_API StatusCode parse( std::unordered_set<InnerType>& result, std::string_view input );
+  StatusCode parse( std::set<InnerType>& result, std::string_view input );                                             \
+  StatusCode parse( std::unordered_set<InnerType>& result, std::string_view input );
 
 #define PARSERS_DECL_FOR_STRMAP( ValueType )                                                                           \
-  GAUDI_API StatusCode parse( std::map<std::string, ValueType>& result, std::string_view input );                      \
-  GAUDI_API StatusCode parse( std::map<std::string, ValueType, std::less<>>& result, std::string_view input );
+  StatusCode parse( std::map<std::string, ValueType>& result, std::string_view input );                                \
+  StatusCode parse( std::map<std::string, ValueType, std::less<>>& result, std::string_view input );
 
 /** @file
  *  The declaration of major parsing functions used e.g
@@ -252,7 +251,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV  ibelyaev@physics.syr.edu
      *  @date 2006-05-14
      */
-    GAUDI_API StatusCode parse( std::vector<std::pair<double, double>>& result, std::string_view input );
+    StatusCode parse( std::vector<std::pair<double, double>>& result, std::string_view input );
     /** parse the <c>std::vector\<std::pair\<int,int\> \></c> value
      *
      *  @see Gaudi::Parsers::VectorGrammar
@@ -266,7 +265,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV  ibelyaev@physics.syr.edu
      *  @date 2006-05-14
      */
-    GAUDI_API StatusCode parse( std::vector<std::pair<int, int>>& result, std::string_view input );
+    StatusCode parse( std::vector<std::pair<int, int>>& result, std::string_view input );
     /** parse the <c>std::vector\<std::vector\<std::string\> \></c> value
      *
      *  @see Gaudi::Parsers::VectorGrammar
@@ -279,7 +278,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV  ibelyaev@physics.syr.edu
      *  @date 2006-05-14
      */
-    GAUDI_API StatusCode parse( std::vector<std::vector<std::string>>& result, std::string_view input );
+    StatusCode parse( std::vector<std::vector<std::string>>& result, std::string_view input );
     /** parse the <c>std::vector\<std::vector\<double\> \></c> value
      *
      *  @see Gaudi::Parsers::VectorGrammar
@@ -292,7 +291,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV  ibelyaev@physics.syr.edu
      *  @date 2006-05-14
      */
-    GAUDI_API StatusCode parse( std::vector<std::vector<double>>& result, std::string_view input );
+    StatusCode parse( std::vector<std::vector<double>>& result, std::string_view input );
     /** parse the <c>std::vector\<std::vector\<float\> \></c> value
      *
      *  @see Gaudi::Parsers::VectorGrammar
@@ -301,7 +300,7 @@ namespace Gaudi {
      *  @param input  (input) the string to be parsed
      *  @return status code
      */
-    GAUDI_API StatusCode parse( std::vector<std::vector<float>>& result, std::string_view input );
+    StatusCode parse( std::vector<std::vector<float>>& result, std::string_view input );
     /** parse the <c>std::vector\<std::vector\<int\> \></c> value
      *
      *  @see Gaudi::Parsers::VectorGrammar
@@ -310,7 +309,7 @@ namespace Gaudi {
      *  @param input  (input) the string to be parsed
      *  @return status code
      */
-    GAUDI_API StatusCode parse( std::vector<std::vector<int>>& result, std::string_view input );
+    StatusCode parse( std::vector<std::vector<int>>& result, std::string_view input );
     // map< TYPE, TYPE >
     /** parse the <c>std::map\<int , int\></c> value
      *
@@ -324,7 +323,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV  ibelyaev@physics.syr.edu
      *  @date 2006-05-14
      */
-    GAUDI_API StatusCode parse( std::map<int, int>& result, std::string_view input );
+    StatusCode parse( std::map<int, int>& result, std::string_view input );
     /** parse the <c>std::map\<int , double\></c> value
      *
      *  @see Gaudi::Parsers::MapGrammar
@@ -338,7 +337,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV  ibelyaev@physics.syr.edu
      *  @date 2006-05-14
      */
-    GAUDI_API StatusCode parse( std::map<int, double>& result, std::string_view input );
+    StatusCode parse( std::map<int, double>& result, std::string_view input );
     /** parse the <c>std::map\<int,std::string\> \></c> objects
      *
      *  @see Gaudi::Parsers::MapGrammar
@@ -346,7 +345,7 @@ namespace Gaudi {
      *  @author Alexander MAZUROV Alexander.Mazurov@gmail.com
      *  @date 2007-12-06
      */
-    GAUDI_API StatusCode parse( std::map<int, std::string>& result, std::string_view input );
+    StatusCode parse( std::map<int, std::string>& result, std::string_view input );
     /** parse the <c>std::map\<unsigned int,std::string\> \></c> objects
      *
      *  @see Gaudi::Parsers::MapGrammar
@@ -354,13 +353,13 @@ namespace Gaudi {
      *  @author Alexander MAZUROV Alexander.Mazurov@gmail.com
      *  @date 2007-12-06
      */
-    GAUDI_API StatusCode parse( std::map<unsigned int, std::string>& result, std::string_view input );
+    StatusCode parse( std::map<unsigned int, std::string>& result, std::string_view input );
     /** parse the <c>GaudiUtils::Map\<K, V, M\></c> objects
      *
      *  @see Gaudi::Parsers::MapGrammar
      */
     template <typename K, typename V, typename M>
-    GAUDI_API StatusCode parse( GaudiUtils::Map<K, V, M>& result, std::string_view input ) {
+    StatusCode parse( GaudiUtils::Map<K, V, M>& result, std::string_view input ) {
       return parse( static_cast<M&>( result ), input );
     }
     /** parse the pair expression (map-component)  " 'name' :value"
@@ -389,7 +388,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV  ibelyaev@physics.syr.edu
      *  @date 2006-05-12
      */
-    GAUDI_API StatusCode parse( std::string& name, std::string& value, std::string_view input );
+    StatusCode parse( std::string& name, std::string& value, std::string_view input );
     /** helper function, needed for implementation of "Histogram Property"
      *  @param histo  the histogram description (output)
      *  @param input the string to be parsed
@@ -398,7 +397,7 @@ namespace Gaudi {
      *  @author Alexander MAZUROV Alexander.Mazurov@gmail.com
      *  @date 2007-09-17
      */
-    GAUDI_API StatusCode parse( Gaudi::Histo1DDef& histo, std::string_view input );
+    StatusCode parse( Gaudi::Histo1DDef& histo, std::string_view input );
     /** parser function for C-arrays
      *  @param params C-array
      *  @param input the string to be parsed

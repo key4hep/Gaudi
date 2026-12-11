@@ -46,7 +46,7 @@ class IRegistry;
  *  @author Markus Frank
  *  @author Sebastien Ponce
  */
-class GAUDI_API IDataProviderSvc : virtual public IInterface {
+class IDataProviderSvc : virtual public IInterface {
 
   /// Helper function to convert item numbers to path strings
   /// i.e. int -> "/" + int

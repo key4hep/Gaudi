@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -23,7 +23,7 @@
 /** @class FileIncident
  *  @brief This class is the FileIncident.
  **/
-class GAUDI_API FileIncident : public Incident {
+class FileIncident : public Incident {
 public:
   /// standard constructor
   FileIncident( std::string source, std::string type, std::string fileName );

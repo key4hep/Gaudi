@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -66,7 +66,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-05
      */
-    GAUDI_API StatusCode parse( Gaudi::XYZPoint& result, std::string_view input );
+    StatusCode parse( Gaudi::XYZPoint& result, std::string_view input );
     /** parse 3D-vector
      *
      *  Valid representations of 3D-vector:
@@ -102,7 +102,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-05
      */
-    GAUDI_API StatusCode parse( Gaudi::XYZVector& result, std::string_view input );
+    StatusCode parse( Gaudi::XYZVector& result, std::string_view input );
     /** parse LorentzVector
      *
      *  Valid representations of Lorenzt vector
@@ -171,37 +171,37 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-05
      */
-    GAUDI_API StatusCode parse( Gaudi::LorentzVector& result, std::string_view input );
+    StatusCode parse( Gaudi::LorentzVector& result, std::string_view input );
     /** parse the vector of points
      *  @param resut (OUTPUT) the parser vector
      *  @param input (INPIUT) the string to be parsed
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-05
      */
-    GAUDI_API StatusCode parse( std::vector<Gaudi::XYZPoint>& result, std::string_view input );
+    StatusCode parse( std::vector<Gaudi::XYZPoint>& result, std::string_view input );
     /** parse the vector of vectors
      *  @param resut (OUTPUT) the parser vector
      *  @param input (INPIUT) the string to be parsed
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-05
      */
-    GAUDI_API StatusCode parse( std::vector<Gaudi::XYZVector>& result, std::string_view input );
+    StatusCode parse( std::vector<Gaudi::XYZVector>& result, std::string_view input );
     /** parse the vector of vectors
      *  @param resut (OUTPUT) the parser vector
      *  @param input (INPIUT) the string to be parsed
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-05
      */
-    GAUDI_API StatusCode parse( std::vector<Gaudi::LorentzVector>& result, std::string_view input );
+    StatusCode parse( std::vector<Gaudi::LorentzVector>& result, std::string_view input );
   } // namespace Parsers
 } // namespace Gaudi
 namespace Gaudi {
   namespace Utils {
     /// print XYZ point
-    GAUDI_API std::ostream& toStream( const Gaudi::XYZPoint& obj, std::ostream& s );
+    std::ostream& toStream( const Gaudi::XYZPoint& obj, std::ostream& s );
     /// print XYZ vector
-    GAUDI_API std::ostream& toStream( const Gaudi::XYZVector& obj, std::ostream& s );
+    std::ostream& toStream( const Gaudi::XYZVector& obj, std::ostream& s );
     /// print Lorentz vector
-    GAUDI_API std::ostream& toStream( const Gaudi::LorentzVector& obj, std::ostream& s );
+    std::ostream& toStream( const Gaudi::LorentzVector& obj, std::ostream& s );
   } // namespace Utils
 } // namespace Gaudi

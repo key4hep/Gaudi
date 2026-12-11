@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -40,7 +40,7 @@
     Author:  M.Frank
     Version: 1.0
 */
-class GAUDI_API SelectStatement : public implements<ISelectStatement> {
+class SelectStatement : public implements<ISelectStatement> {
 public:
   /// Standard Constructor initializing select string
   explicit SelectStatement( const std::string& s, long typ ) : m_select( s ), m_isActive( false ), m_type( typ ) {}

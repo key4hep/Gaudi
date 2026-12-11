@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -28,7 +28,7 @@
 
 namespace GaudiPython {
   /// call the python method
-  GAUDI_API StatusCode call_python_method( PyObject* self, const char* method );
+  StatusCode call_python_method( PyObject* self, const char* method );
 } // namespace GaudiPython
 
 namespace GaudiPython {
@@ -36,7 +36,7 @@ namespace GaudiPython {
   /** @class PyAlgorithm
    *  Python Algorithm base class
    */
-  class GAUDI_API PyAlgorithm : public Algorithm {
+  class PyAlgorithm : public Algorithm {
   public:
     /** constructor
      *  @param self python objects

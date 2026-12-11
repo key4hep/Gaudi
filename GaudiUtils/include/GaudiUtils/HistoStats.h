@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -18,7 +18,7 @@
 // ============================================================================
 // Gaudi
 // ============================================================================
-#include <GaudiKernel/Kernel.h>
+
 // ============================================================================
 // forward declarations
 // ============================================================================
@@ -36,7 +36,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date 2007-08-06
      */
-    class GAUDI_API HistoStats {
+    class HistoStats {
     public: // 1D Histograms
       // ======================================================================
       /** get the "bin-by-bin"-moment around the specified  "value"

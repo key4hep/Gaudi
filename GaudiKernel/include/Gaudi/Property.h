@@ -15,7 +15,7 @@
 #include <Gaudi/EnumEntries.h>
 #include <Gaudi/PropertyFwd.h>
 #include <GaudiKernel/IProperty.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/SmartIF.h>
 #include <GaudiKernel/TaggedBool.h>
 #include <GaudiKernel/ToStream.h>
@@ -628,7 +628,7 @@ class GaudiHandleBase;
 // definition is not needed. The rest goes into the .cpp file.
 // The goal is to decouple the header files, to avoid that the whole
 // world depends on GaudiHandle.h
-class GAUDI_API GaudiHandleProperty : public PropertyWithHandlers<> {
+class GaudiHandleProperty : public PropertyWithHandlers<> {
 public:
   GaudiHandleProperty( std::string name, GaudiHandleBase& ref );
 
@@ -665,7 +665,7 @@ private:
 // forward-declaration is sufficient here
 class GaudiHandleArrayBase;
 
-class GAUDI_API GaudiHandleArrayProperty : public PropertyWithHandlers<> {
+class GaudiHandleArrayProperty : public PropertyWithHandlers<> {
 public:
   GaudiHandleArrayProperty( std::string name, GaudiHandleArrayBase& ref );
 
@@ -718,7 +718,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date   2006-09-09
      */
-    GAUDI_API bool hasProperty( const IProperty* p, std::string_view name );
+    bool hasProperty( const IProperty* p, std::string_view name );
     /** simple function which check the existence of the property with
      *  the given name.
      *
@@ -736,7 +736,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date   2006-09-09
      */
-    GAUDI_API bool hasProperty( const IInterface* p, std::string_view name );
+    bool hasProperty( const IInterface* p, std::string_view name );
     /** simple function which gets the property with given name
      *  from the component
      *
@@ -754,7 +754,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date   2006-09-09
      */
-    GAUDI_API Gaudi::Details::PropertyBase* getProperty( const IProperty* p, std::string_view name );
+    Gaudi::Details::PropertyBase* getProperty( const IProperty* p, std::string_view name );
     /** simple function which gets the property with given name
      *  from the component
      *
@@ -772,7 +772,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date   2006-09-09
      */
-    GAUDI_API Gaudi::Details::PropertyBase* getProperty( const IInterface* p, std::string_view name );
+    Gaudi::Details::PropertyBase* getProperty( const IInterface* p, std::string_view name );
     /** check  the property by name from  the list of the properties
      *
      *  @code
@@ -795,7 +795,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date   2006-09-09
      */
-    GAUDI_API bool hasProperty( const std::vector<const Gaudi::Details::PropertyBase*>* p, std::string_view name );
+    bool hasProperty( const std::vector<const Gaudi::Details::PropertyBase*>* p, std::string_view name );
     /** get the property by name from  the list of the properties
      *
      *  @code
@@ -818,8 +818,8 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date   2006-09-09
      */
-    GAUDI_API const Gaudi::Details::PropertyBase*
-                    getProperty( const std::vector<const Gaudi::Details::PropertyBase*>* p, std::string_view name );
+    const Gaudi::Details::PropertyBase* getProperty( const std::vector<const Gaudi::Details::PropertyBase*>* p,
+                                                     std::string_view                                        name );
     /** simple function to set the property of the given object from the value
      *
      *  @code
@@ -884,8 +884,8 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date 2007-05-13
      */
-    GAUDI_API StatusCode setProperty( IProperty* component, const std::string& name, const std::string& value,
-                                      const std::string& doc = "" );
+    StatusCode setProperty( IProperty* component, const std::string& name, const std::string& value,
+                            const std::string& doc = "" );
     /** the full specialization of the
      *  method setProperty( IProperty, std::string, const TYPE&)
      *  for C-strings
@@ -899,8 +899,8 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date 2007-05-13
      */
-    GAUDI_API StatusCode setProperty( IProperty* component, const std::string& name, const char* value,
-                                      const std::string& doc = "" );
+    StatusCode setProperty( IProperty* component, const std::string& name, const char* value,
+                            const std::string& doc = "" );
     /** the full specialization of the
      *  method setProperty( IProperty, std::string, const TYPE&)
      *  for C-arrays
@@ -977,8 +977,8 @@ namespace Gaudi {
      * @author Vanya BELYAEV ibelyaev@physics.syr.edu
      * @date 2007-05-13
      */
-    GAUDI_API StatusCode setProperty( IProperty* component, const std::string& name,
-                                      const Gaudi::Details::PropertyBase* property, const std::string& doc = "" );
+    StatusCode setProperty( IProperty* component, const std::string& name, const Gaudi::Details::PropertyBase* property,
+                            const std::string& doc = "" );
     /** simple function to set the property of the given object from another
      *  property
      *
@@ -1000,8 +1000,8 @@ namespace Gaudi {
      * @author Vanya BELYAEV ibelyaev@physics.syr.edu
      * @date 2007-05-13
      */
-    GAUDI_API StatusCode setProperty( IProperty* component, const std::string& name,
-                                      const Gaudi::Details::PropertyBase& property, const std::string& doc = "" );
+    StatusCode setProperty( IProperty* component, const std::string& name, const Gaudi::Details::PropertyBase& property,
+                            const std::string& doc = "" );
     /** simple function to set the property of the given object from another
      *  property
      *
@@ -1068,8 +1068,8 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date 2007-05-13
      */
-    GAUDI_API StatusCode setProperty( IInterface* component, const std::string& name, const std::string& value,
-                                      const std::string& doc = "" );
+    StatusCode setProperty( IInterface* component, const std::string& name, const std::string& value,
+                            const std::string& doc = "" );
     /** the full specialization of the
      *  method setProperty( IInterface , std::string, const TYPE&)
      *  for C-strings
@@ -1082,8 +1082,8 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date 2007-05-13
      */
-    GAUDI_API StatusCode setProperty( IInterface* component, const std::string& name, const char* value,
-                                      const std::string& doc = "" );
+    StatusCode setProperty( IInterface* component, const std::string& name, const char* value,
+                            const std::string& doc = "" );
     /** the full specialization of the
      *  method setProperty( IInterface, std::string, const TYPE&)
      *  for C-arrays
@@ -1124,8 +1124,8 @@ namespace Gaudi {
      * @author Vanya BELYAEV ibelyaev@physics.syr.edu
      * @date 2007-05-13
      */
-    GAUDI_API StatusCode setProperty( IInterface* component, const std::string& name,
-                                      const Gaudi::Details::PropertyBase* property, const std::string& doc = "" );
+    StatusCode setProperty( IInterface* component, const std::string& name,
+                            const Gaudi::Details::PropertyBase* property, const std::string& doc = "" );
     /** simple function to set the property of the given object from another
      *  property
      *
@@ -1147,8 +1147,8 @@ namespace Gaudi {
      * @author Vanya BELYAEV ibelyaev@physics.syr.edu
      * @date 2007-05-13
      */
-    GAUDI_API StatusCode setProperty( IInterface* component, const std::string& name,
-                                      const Gaudi::Details::PropertyBase& property, const std::string& doc = "" );
+    StatusCode setProperty( IInterface* component, const std::string& name,
+                            const Gaudi::Details::PropertyBase& property, const std::string& doc = "" );
     /** simple function to set the property of the given object from another
      *  property
      *

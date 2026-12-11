@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -23,7 +23,7 @@
     @author C. Cioffi
     @date   14/11/2003
 */
-class GAUDI_API IEvtSelector : virtual public IInterface {
+class IEvtSelector : virtual public IInterface {
 public:
   /// InterfaceID
   DeclareInterfaceID( IEvtSelector, 2, 0 );

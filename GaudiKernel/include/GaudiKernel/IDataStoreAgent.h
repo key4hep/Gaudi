@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <functional>
 
 class IRegistry;
@@ -21,7 +20,7 @@ class IRegistry;
 
     @author Markus Frank
 */
-class GAUDI_API IDataStoreAgent {
+class IDataStoreAgent {
 public:
   /// destructor
   virtual ~IDataStoreAgent() = default;

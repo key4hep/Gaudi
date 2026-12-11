@@ -780,7 +780,7 @@ namespace Gaudi {
      *  @param input the input string
      *  @return status code
      */
-    GAUDI_API StatusCode parse( GaudiUtils::VectorMap<std::string, double>& result, std::string_view input );
+    StatusCode parse( GaudiUtils::VectorMap<std::string, double>& result, std::string_view input );
     /** parse the vector of keys from the string
      *  @see Gaudi::Parsers
      *  @see Gaudi::Parsers::parse
@@ -791,6 +791,6 @@ namespace Gaudi {
      *  @param input the input string
      *  @return status code
      */
-    GAUDI_API StatusCode parse( GaudiUtils::VectorMap<Gaudi::StringKey, double>& result, std::string_view input );
+    StatusCode parse( GaudiUtils::VectorMap<Gaudi::StringKey, double>& result, std::string_view input );
   } // namespace Parsers
 } // namespace Gaudi

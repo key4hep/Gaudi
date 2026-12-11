@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <string>
 
 class IAppMgrUI;
@@ -26,21 +25,20 @@ class IInterface;
 
 namespace Gaudi {
 
-  GAUDI_API IAppMgrUI*   createApplicationMgrEx( const std::string& dllname, const std::string& factname );
-  GAUDI_API IAppMgrUI*   createApplicationMgr( const std::string& dllname, const std::string& factname );
-  GAUDI_API IAppMgrUI*   createApplicationMgr( const std::string& dllname );
-  GAUDI_API IAppMgrUI*   createApplicationMgr();
-  GAUDI_API IInterface*  createInstance( const std::string& name, const std::string& factname,
-                                         const std::string& ddlname );
-  GAUDI_API ISvcLocator* svcLocator();
+  IAppMgrUI*   createApplicationMgrEx( const std::string& dllname, const std::string& factname );
+  IAppMgrUI*   createApplicationMgr( const std::string& dllname, const std::string& factname );
+  IAppMgrUI*   createApplicationMgr( const std::string& dllname );
+  IAppMgrUI*   createApplicationMgr();
+  IInterface*  createInstance( const std::string& name, const std::string& factname, const std::string& ddlname );
+  ISvcLocator* svcLocator();
   /** Set new instance of service locator.
       @param    newInstance  Current instance of service locator.
       @return   Previous instance of service locator object.
   */
-  GAUDI_API ISvcLocator* setInstance( ISvcLocator* newInstance );
+  ISvcLocator* setInstance( ISvcLocator* newInstance );
   /** Set new instance of service locator.
       @param    newInstance  Current instance of service locator.
       @return   Previous instance of service locator object.
   */
-  GAUDI_API IAppMgrUI* setInstance( IAppMgrUI* newInstance );
+  IAppMgrUI* setInstance( IAppMgrUI* newInstance );
 } // namespace Gaudi

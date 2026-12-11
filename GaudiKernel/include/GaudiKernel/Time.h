@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,7 @@
 #pragma once
 
 #include <GaudiKernel/GaudiException.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/StatusCode.h>
 #include <GaudiKernel/StreamBuffer.h>
 #include <cstdint>
@@ -31,7 +31,7 @@
  *  @author Marco Clemencic
  *  @date   2005-12-14
  */
-struct GAUDI_API TimeException : GaudiException {
+struct TimeException : GaudiException {
   // Standard constructor
   TimeException( std::string Message = "unspecified exception", std::string Tag = "*Gaudi::Time*",
                  StatusCode Code = StatusCode::FAILURE )
@@ -60,7 +60,7 @@ namespace Gaudi {
    *  @author Marco Clemencic
    *  @date   2005-12-15
    */
-  class GAUDI_API TimeSpan {
+  class TimeSpan {
     friend class Time;
 
   public:
@@ -229,7 +229,7 @@ namespace Gaudi {
    *  @author Marco Clemencic
    *  @date   2005-12-15
    */
-  class GAUDI_API Time {
+  class Time {
     friend class TimeSpan;
 
   public:

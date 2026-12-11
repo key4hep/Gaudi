@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -38,7 +38,7 @@ class IAddressCreator;
 */
 
 namespace GaudiMP {
-  class GAUDI_API TESSerializer : virtual public IDataStoreAgent {
+  class TESSerializer : virtual public IDataStoreAgent {
     typedef std::vector<DataStoreItem*> Items;
     typedef std::vector<std::string>    ItemNames;
     typedef std::vector<DataObject*>    Objects;

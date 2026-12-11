@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -20,7 +20,7 @@ struct extend_interfaces;
 // -----------------------------------------------------------------------------
 /// Base class to be used to extend an interface.
 template <typename... Interfaces>
-struct GAUDI_API extend_interfaces : virtual public Interfaces... {
+struct extend_interfaces : virtual public Interfaces... {
   /// take union of the ext_iids of all Interfaces...
   using ext_iids = typename Gaudi::interface_list_cat<typename Interfaces::ext_iids...>::type;
 

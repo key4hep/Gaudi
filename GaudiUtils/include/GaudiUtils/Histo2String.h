@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -54,7 +54,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const TH1D& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const TH1D& histo, std::ostream& stream, const bool asXML = false );
     // =========================================================================
     /** stream the ROOT histogram into output stream
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -64,7 +64,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const TH2D& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const TH2D& histo, std::ostream& stream, const bool asXML = false );
     // =========================================================================
     /** stream the ROOT histogram into output stream
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -74,7 +74,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const TH3D& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const TH3D& histo, std::ostream& stream, const bool asXML = false );
     // =========================================================================
     /** stream the ROOT histogram into output stream
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -84,7 +84,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const TH1F& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const TH1F& histo, std::ostream& stream, const bool asXML = false );
     // =========================================================================
     /** stream the ROOT histogram into output stream
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -94,7 +94,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const TH2F& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const TH2F& histo, std::ostream& stream, const bool asXML = false );
     // ========================================================================
     /** stream the AIDA histogram into output stream
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -104,7 +104,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const TH3F& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const TH3F& histo, std::ostream& stream, const bool asXML = false );
     // ========================================================================
     /** stream the AIDA histogram into output stream
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -114,7 +114,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const AIDA::IHistogram1D& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const AIDA::IHistogram1D& histo, std::ostream& stream, const bool asXML = false );
     // ========================================================================
     /** stream the AIDA histogram into output stream
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -124,7 +124,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const AIDA::IHistogram2D& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const AIDA::IHistogram2D& histo, std::ostream& stream, const bool asXML = false );
     // ========================================================================
     /** stream the AIDA histogram into output stream
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -134,7 +134,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::ostream& toStream( const AIDA::IHistogram3D& histo, std::ostream& stream, const bool asXML = false );
+    std::ostream& toStream( const AIDA::IHistogram3D& histo, std::ostream& stream, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -143,7 +143,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH1D& histo, const bool asXML = false );
+    std::string toString( const TH1D& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -152,7 +152,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH2D& histo, const bool asXML = false );
+    std::string toString( const TH2D& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -161,7 +161,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH3D& histo, const bool asXML = false );
+    std::string toString( const TH3D& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -170,7 +170,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH1F& histo, const bool asXML = false );
+    std::string toString( const TH1F& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -179,7 +179,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH2F& histo, const bool asXML = false );
+    std::string toString( const TH2F& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -188,7 +188,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH3F& histo, const bool asXML = false );
+    std::string toString( const TH3F& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -197,7 +197,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const AIDA::IHistogram1D& histo, const bool asXML = false );
+    std::string toString( const AIDA::IHistogram1D& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -206,7 +206,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const AIDA::IHistogram2D& histo, const bool asXML = false );
+    std::string toString( const AIDA::IHistogram2D& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -215,7 +215,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const AIDA::IHistogram3D& histo, const bool asXML = false );
+    std::string toString( const AIDA::IHistogram3D& histo, const bool asXML = false );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -224,7 +224,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const AIDA::IHistogram1D* histo );
+    std::string toString( const AIDA::IHistogram1D* histo );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -233,7 +233,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( AIDA::IHistogram1D* histo );
+    std::string toString( AIDA::IHistogram1D* histo );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -242,7 +242,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH1D* histo );
+    std::string toString( const TH1D* histo );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -251,7 +251,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( TH1D* histo );
+    std::string toString( TH1D* histo );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -260,7 +260,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH2D* histo );
+    std::string toString( const TH2D* histo );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -269,7 +269,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( TH2D* histo );
+    std::string toString( TH2D* histo );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -278,7 +278,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( const TH3D* histo );
+    std::string toString( const TH3D* histo );
     // ========================================================================
     /** convert the histogram into the string
      *  @param histo  (INPUT)  the histogram to be streamed
@@ -287,7 +287,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2009-09-26
      */
-    GAUDI_API std::string toString( TH3D* histo );
+    std::string toString( TH3D* histo );
     // ========================================================================
   } // namespace Utils
   // ==========================================================================

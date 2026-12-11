@@ -23,7 +23,7 @@
  *  @author   Vanya BELYAEV Ivan.Belyaev@itep.ru
  *  @date December 1, 1999
  */
-class GAUDI_API ChronoEntity {
+class ChronoEntity {
 public:
   /// default constructor
   ChronoEntity() = default;

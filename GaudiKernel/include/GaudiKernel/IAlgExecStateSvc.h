@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -91,7 +91,7 @@ namespace EventStatus {
  *  @author Charles Leggett
  *  @date   2016-04-12
  */
-class GAUDI_API IAlgExecStateSvc : virtual public IInterface {
+class IAlgExecStateSvc : virtual public IInterface {
 public:
   /// InterfaceID
   DeclareInterfaceID( IAlgExecStateSvc, 2, 0 );

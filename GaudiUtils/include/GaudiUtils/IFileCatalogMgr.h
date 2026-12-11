@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -31,7 +31,7 @@ namespace Gaudi {
    *  @version 1.0
    *  @date    20/10/2007
    */
-  class GAUDI_API IFileCatalogMgr : virtual public IInterface {
+  class IFileCatalogMgr : virtual public IInterface {
   public:
     /// InterfaceID
     DeclareInterfaceID( IFileCatalogMgr, 2, 0 );

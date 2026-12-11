@@ -11,7 +11,7 @@
 #include <GaudiKernel/ContainedObject.h>
 #include <GaudiKernel/GaudiException.h>
 #include <GaudiKernel/HashMap.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/KeyedObjectManager.h>
 #include <map>
 #include <vector>

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/SystemBase.h>
 
 #include <sys/time.h>
@@ -45,7 +44,7 @@ namespace System {
   enum TimeType { Year, Month, Day, Hour, Min, Sec, milliSec, microSec, nanoSec, Native };
 
   /// Convert time from OS native time to requested representation (Experts only)
-  GAUDI_API long long adjustTime( TimeType typ, long long timevalue );
+  long long adjustTime( TimeType typ, long long timevalue );
 
   /// Convert the time from OS native time to requested representation (Experts only)
   template <TimeType T>
@@ -56,7 +55,7 @@ namespace System {
         @param timevalue Time value to be converted.
         @return          Requested value in the indicated units.
     */
-  GAUDI_API long long ellapsedTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
+  long long ellapsedTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
   /** CPU kernel mode time of process in milliseconds.
       @param typ     Indicator or the unit the time will be returned.
       @param fetch   Indicator of the information to be fetched.
@@ -64,7 +63,7 @@ namespace System {
       @param pid     Process ID of which the information will be returned
       @return        Requested value in the indicated units.
   */
-  GAUDI_API long long kernelTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
+  long long kernelTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
   /** CPU user mode time of process in milliseconds.
       @param typ     Indicator or the unit the time will be returned.
       @param fetch   Indicator of the information to be fetched.
@@ -72,7 +71,7 @@ namespace System {
       @param pid     Process ID of which the information will be returned
       @return        Requested value in the indicated units.
   */
-  GAUDI_API long long userTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
+  long long userTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
   /** Consumed CPU time of process in milliseconds.
       @param typ     Indicator or the unit the time will be returned.
       @param fetch   Indicator of the information to be fetched.
@@ -80,7 +79,7 @@ namespace System {
       @param pid     Process ID of which the information will be returned
       @return        Requested value in the indicated units.
   */
-  GAUDI_API long long cpuTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
+  long long cpuTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
   /** Maximum processing time left for this process.
       @param typ     Indicator or the unit the time will be returned.
       @param fetch   Indicator of the information to be fetched.
@@ -88,7 +87,7 @@ namespace System {
       @param pid     Process ID of which the information will be returned
       @return        Requested value in the indicated units.
   */
-  GAUDI_API long long remainingTime( TimeType typ = milliSec, InfoType fetch = Quota, long pid = -1 );
+  long long remainingTime( TimeType typ = milliSec, InfoType fetch = Quota, long pid = -1 );
   /** Process Creation time.
       @param typ     Indicator or the unit the time will be returned.
       @param fetch   Indicator of the information to be fetched.
@@ -96,17 +95,17 @@ namespace System {
       @param pid     Process ID of which the information will be returned
       @return        Requested value in the indicated units.
   */
-  GAUDI_API long long creationTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
+  long long creationTime( TimeType typ = milliSec, InfoType fetch = Times, long pid = -1 );
   /** Maximum processing time left for this process.
       @param typ     Indicator or the unit the time will be returned.
       @return        Requested value in the indicated units.
   */
-  GAUDI_API long long systemStart( TimeType typ = Sec );
+  long long systemStart( TimeType typ = Sec );
   /** Maximum processing time left for this process.
       @param typ     Indicator or the unit the time will be returned.
       @return        Requested value in the indicated units.
   */
-  GAUDI_API long long upTime( TimeType typ = Hour );
+  long long upTime( TimeType typ = Hour );
   /** Retrieve absolute system time
       @param typ     Indicator or the unit the time will be returned.
       @return        Requested value in the indicated units.
@@ -114,15 +113,15 @@ namespace System {
 
   /// Get current time in specificed units via template parameter (inlined)
   template <TimeType T>
-  GAUDI_API long long currentTime();
+  long long currentTime();
 
   /// Get current time in specificed units
-  GAUDI_API long long currentTime( TimeType typ = milliSec );
+  long long currentTime( TimeType typ = milliSec );
 
   /** Retrieve the number of ticks since system startup
       @return        Requested value in the indicated units.
   */
-  GAUDI_API long long tickCount();
+  long long tickCount();
 
   /** Simple class to hold the time information of a process.
    *
@@ -187,7 +186,7 @@ namespace System {
    * Get the process time data for a process (by default the current) as a
    * \c ProcessTime object.
    */
-  GAUDI_API ProcessTime getProcessTime( long pid = -1 );
+  ProcessTime getProcessTime( long pid = -1 );
 } // namespace System
 
 // implementation of the templated functions

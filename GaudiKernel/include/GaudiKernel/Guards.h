@@ -102,7 +102,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date   2007-03-07
      */
-    class GAUDI_API ExceptionGuard {
+    class ExceptionGuard {
     public:
       /* constructor form the object/scope, function and log-stream
        * @param obj the object/scope
@@ -200,7 +200,7 @@ namespace Gaudi {
      *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
      *  @date 2007-03-07
      */
-    class GAUDI_API AuditorGuard final {
+    class AuditorGuard final {
     public:
       // user facing constructors
       AuditorGuard( std::string name, IAuditor* svc, std::string const& evt );

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,7 @@
 #pragma once
 
 #include <GaudiKernel/ClassID.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/KeyedTraits.h>
 #include <vector>
 
@@ -22,13 +22,13 @@ namespace Containers {
   /// Object manipulator type definition
   typedef long ( *MANIPULATOR )( void* );
   /// Parametrisation class for hashmap-like implementation.
-  struct GAUDI_API hashmap;
+  struct hashmap;
   /// Parametrisation class for map-like implementation.
-  struct GAUDI_API map;
+  struct map;
   /// Parametrisation class for redirection array - like implementation.
-  struct GAUDI_API array;
+  struct array;
   /// Parametrisation class for vector-like implementation.
-  struct GAUDI_API vector;
+  struct vector;
 
   /** KeyedObjectManager
    *  Class to manage keyed objects. This class is instantiated for two
@@ -44,7 +44,7 @@ namespace Containers {
    *
    */
   template <class SETUP>
-  class GAUDI_API KeyedObjectManager {
+  class KeyedObjectManager {
   private:
     typedef std::vector<void*> seq_type;
     /// Container holding array like container

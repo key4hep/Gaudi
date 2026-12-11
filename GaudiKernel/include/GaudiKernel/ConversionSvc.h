@@ -13,7 +13,7 @@
 #include <GaudiKernel/IAddressCreator.h>
 #include <GaudiKernel/IConversionSvc.h>
 #include <GaudiKernel/IDataProviderSvc.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/Service.h>
 #include <algorithm>
 #include <utility>
@@ -50,7 +50,7 @@
     @author Markus Frank
     @version 1.0
 */
-class GAUDI_API ConversionSvc : public extends<Service, IConversionSvc, IAddressCreator> {
+class ConversionSvc : public extends<Service, IConversionSvc, IAddressCreator> {
   class WorkerEntry final {
     CLID        m_class;
     IConverter* m_converter;

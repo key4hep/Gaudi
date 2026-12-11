@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,14 +10,13 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 namespace Gaudi {
   class Time;
 }
 
 /// @class IValidity IValidity.h GaudiKernel/IValidity.h
 /// Interface for objects with a validity
-class GAUDI_API IValidity {
+class IValidity {
 public:
   /// Check if the object is valid (it can be always invalid).
   virtual bool isValid() const = 0;

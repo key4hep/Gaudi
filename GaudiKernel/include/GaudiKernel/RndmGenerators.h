@@ -24,7 +24,7 @@ namespace Rndm {
 
   /** Parameters for the Gauss random number generation
    */
-  class GAUDI_API Gauss : public IRndmGen::Param {
+  class Gauss : public IRndmGen::Param {
   protected:
     /// Generator is the friend
     friend class Generator<Gauss>;
@@ -48,7 +48,7 @@ namespace Rndm {
 
   /** Parameters for the Gauss random number generation
    */
-  class GAUDI_API Exponential : public IRndmGen::Param {
+  class Exponential : public IRndmGen::Param {
   protected:
     /// Mean value of the exponential distribution
     double m_mean;
@@ -66,7 +66,7 @@ namespace Rndm {
 
   /** Parameters for the Chi2 distributed random number generation
    */
-  class GAUDI_API Chi2 : public IRndmGen::Param {
+  class Chi2 : public IRndmGen::Param {
     friend class Generator<Chi2>;
 
   protected:
@@ -86,7 +86,7 @@ namespace Rndm {
 
   /** Parameters for the BreitWigner distributed random number generation
    */
-  class GAUDI_API BreitWigner : public IRndmGen::Param {
+  class BreitWigner : public IRndmGen::Param {
     friend class Generator<BreitWigner>;
 
   protected:
@@ -108,7 +108,7 @@ namespace Rndm {
 
   /** Parameters for the Landau distributed random number generation
    */
-  class GAUDI_API Landau : public IRndmGen::Param {
+  class Landau : public IRndmGen::Param {
     friend class Generator<Landau>;
 
   protected:
@@ -131,7 +131,7 @@ namespace Rndm {
   /** Parameters for the BreitWigner distributed random number generation
       with cut off;
   */
-  class GAUDI_API BreitWignerCutOff : public IRndmGen::Param {
+  class BreitWignerCutOff : public IRndmGen::Param {
     friend class Generator<BreitWignerCutOff>;
 
   protected:
@@ -156,7 +156,7 @@ namespace Rndm {
 
   /** Parameters for the StudentT distributed random number generation
    */
-  class GAUDI_API StudentT : public IRndmGen::Param {
+  class StudentT : public IRndmGen::Param {
     friend class Generator<StudentT>;
 
   protected:
@@ -176,7 +176,7 @@ namespace Rndm {
 
   /** Parameters for the Gamma distributed  random number generation
    */
-  class GAUDI_API Gamma : public IRndmGen::Param {
+  class Gamma : public IRndmGen::Param {
     friend class Generator<Gamma>;
 
   protected:
@@ -201,7 +201,7 @@ namespace Rndm {
   /** Parameters for the Poisson distributed random number generation with
    *  a given mean.
    */
-  class GAUDI_API Poisson : public IRndmGen::Param {
+  class Poisson : public IRndmGen::Param {
     friend class Generator<Poisson>;
 
   protected:
@@ -222,7 +222,7 @@ namespace Rndm {
   /** Parameters for the Binomial distributed random number generation.
       The returned values are in fact integers
   */
-  class GAUDI_API Binomial : public IRndmGen::Param {
+  class Binomial : public IRndmGen::Param {
   protected:
     /// Number of events the binomial destribution corresponds to
     long m_nEvent;
@@ -245,7 +245,7 @@ namespace Rndm {
   /** Parameters for the flat random number generation within boundaries
    *  [minimum, maximum]
    */
-  class GAUDI_API Flat : public IRndmGen::Param {
+  class Flat : public IRndmGen::Param {
   protected:
     /// Lower boundary for random numbers
     double m_minimum;
@@ -267,7 +267,7 @@ namespace Rndm {
 
   /** Parameters for the bit value generation: returns values 0 and 1
    */
-  class GAUDI_API Bit : public IRndmGen::Param {
+  class Bit : public IRndmGen::Param {
   public:
     /// Standard Constructor
     Bit() : IRndmGen::Param( IID_IRndmBit ) {}
@@ -293,7 +293,7 @@ namespace Rndm {
       if IntType = 1 no interpolation is performed and the result is a
       discrete distribution.
   */
-  class GAUDI_API DefinedPdf : public IRndmGen::Param {
+  class DefinedPdf : public IRndmGen::Param {
   protected:
     /// Vector containing probability distribution function
     std::vector<double> m_pdf;
@@ -316,7 +316,7 @@ namespace Rndm {
 
   /** Parameters for the Gaussian tail number generation
    */
-  class GAUDI_API GaussianTail : public IRndmGen::Param {
+  class GaussianTail : public IRndmGen::Param {
   protected:
     /// Cut on the Gaussian tail distribution
     double m_cut;
@@ -351,7 +351,7 @@ namespace Rndm {
         }
       }
   */
-  class GAUDI_API Numbers {
+  class Numbers {
   protected:
     /// Pointer to random number generator
     SmartIF<IRndmGen> m_generator;

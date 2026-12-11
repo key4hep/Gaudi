@@ -41,7 +41,7 @@ namespace Gaudi {
    * @author  M.Frank
    * @version 1.0
    */
-  class GAUDI_API RootNTupleCnv : public RootStatCnv {
+  class RootNTupleCnv : public RootStatCnv {
   protected:
     /// Update the transient object: NTuples end here when reading records
     StatusCode i__updateObjRoot( RootAddress* rpA, INTuple* tupl, TTree* tree, RootDataConnection* con );

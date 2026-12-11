@@ -15,7 +15,7 @@
 #include <GaudiKernel/IAlgManager.h>
 #include <GaudiKernel/IAlgorithm.h>
 #include <GaudiKernel/IStateful.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/SmartIF.h>
 
 // STL includes

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -40,7 +40,7 @@ namespace NTuple {
    @author Markus Frank
    @version 1.0
 */
-class GAUDI_API INTupleSvc : virtual public IDataProviderSvc {
+class INTupleSvc : virtual public IDataProviderSvc {
 public:
   /// InterfaceID
   DeclareInterfaceID( INTupleSvc, 2, 0 );

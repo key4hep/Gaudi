@@ -51,7 +51,7 @@ namespace Gaudi {
    *  @version 1.0
    *  @date    20/12/2009
    */
-  class GAUDI_API RootConnectionSetup final {
+  class RootConnectionSetup final {
   private:
     /// Reference to message service
     std::unique_ptr<MsgStream> m_msgSvc;
@@ -109,7 +109,7 @@ namespace Gaudi {
    *  @version 1.0
    *  @date    20/12/2009
    */
-  class GAUDI_API RootDataConnection : virtual public Gaudi::IDataConnection {
+  class RootDataConnection : virtual public Gaudi::IDataConnection {
   public:
     enum class Status : StatusCode::code_t { ROOT_READ_ERROR = 0x2, ROOT_OPEN_ERROR = 0x4 };
 

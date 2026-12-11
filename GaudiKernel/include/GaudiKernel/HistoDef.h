@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <iosfwd>
 #include <string>
 
@@ -27,7 +26,7 @@ namespace Gaudi {
    *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
    *  @date   2007-09-17
    */
-  class GAUDI_API Histo1DDef final {
+  class Histo1DDef final {
   public:
     /** full constructor from edges, #bins and the title
      *  @param low  the low  edge of the histogram
@@ -84,22 +83,21 @@ namespace Gaudi {
      *  @param path full path in Histogram Data Store
      *  @param hist histogram desctription
      */
-    GAUDI_API AIDA::IHistogram1D* book( IHistogramSvc* svc, const std::string& path, const Gaudi::Histo1DDef& hist );
+    AIDA::IHistogram1D* book( IHistogramSvc* svc, const std::string& path, const Gaudi::Histo1DDef& hist );
     /** helper function to book 1D-histogram
      *  @param svc  pointer to Histogram Service
      *  @param dir  directory path in Histogram Data Store
      *  @param id   historgam identifier
      *  @param hist histogram desctription
      */
-    GAUDI_API AIDA::IHistogram1D* book( IHistogramSvc* svc, const std::string& dir, const std::string& id,
-                                        const Gaudi::Histo1DDef& hist );
+    AIDA::IHistogram1D* book( IHistogramSvc* svc, const std::string& dir, const std::string& id,
+                              const Gaudi::Histo1DDef& hist );
     /** helper function to book 1D-histogram
      *  @param svc pointer to Histogram Service
      *  @param dir  directory path in Histogram Data Store
      *  @param id  historgam identifier
      *  @param hist histogram desctription
      */
-    GAUDI_API AIDA::IHistogram1D* book( IHistogramSvc* svc, const std::string& dir, const int id,
-                                        const Gaudi::Histo1DDef& hist );
+    AIDA::IHistogram1D* book( IHistogramSvc* svc, const std::string& dir, const int id, const Gaudi::Histo1DDef& hist );
   } // namespace Histos
 } // namespace Gaudi

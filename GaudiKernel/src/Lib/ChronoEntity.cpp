@@ -9,7 +9,7 @@
 * or submit itself to any jurisdiction.                                             *
 \***********************************************************************************/
 #include <GaudiKernel/ChronoEntity.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/System.h>
 #include <algorithm>
 #include <boost/format.hpp>

@@ -23,7 +23,7 @@ namespace Gaudi {
    * Concrete auditors, derived from the Auditor base class are controlled
    * via this interface.
    */
-  class GAUDI_API IAuditor : virtual public INamedInterface {
+  class IAuditor : virtual public INamedInterface {
   public:
     DeclareInterfaceID( IAuditor, 1, 0 );
 

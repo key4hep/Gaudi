@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2023 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -13,7 +13,7 @@
 #include <Gaudi/Decays/Decay.h>
 #include <Gaudi/Decays/iNode.h>
 #include <Gaudi/ParticleID.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/SmartIF.h>
 #include <GaudiKernel/StatusCode.h>
 #include <algorithm>
@@ -71,7 +71,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Invalid : public Decays::iNode {
+    class Invalid : public Decays::iNode {
     public:
       /// MANDATORY: default constructor
       Invalid() = default;
@@ -93,7 +93,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API _Node {
+    class _Node {
     public:
       /// the default constructor
       _Node();
@@ -166,7 +166,7 @@ namespace Gaudi::Decays {
     };
   } // namespace Nodes
 
-  class GAUDI_API NodeList {
+  class NodeList {
   public:
     /// the actual type of the sequence of nodes
     typedef std::vector<Decays::Nodes::_Node> Nodes_;
@@ -224,7 +224,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Or : public Decays::iNode {
+    class Or : public Decays::iNode {
     public:
       /// constructor from two nodes
       Or( const Decays::iNode& n1, const Decays::iNode& n2 );
@@ -267,7 +267,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API And : public Decays::iNode {
+    class And : public Decays::iNode {
     public:
       /// constructor from two nodes
       And( const Decays::iNode& n1, const Decays::iNode& n2 );
@@ -306,7 +306,7 @@ namespace Gaudi::Decays {
      *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
      *  @date 2008-04-12
      */
-    class GAUDI_API Not : public Decays::iNode {
+    class Not : public Decays::iNode {
     public:
       /// constructor from the node
       Not( const Decays::iNode& node );
@@ -382,112 +382,112 @@ namespace Gaudi::Decays {
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::Or operator||( const Decays::iNode& o1, const std::string& o2 );
 
   /** Create the "OR" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::Or operator||( const Decays::iNode& o1, const Gaudi::ParticleID& o2 );
 
   /** Create the "OR" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::Or operator||( const Decays::iNode& o1, const Decays::Decay::Item& o2 );
 
   /** Create the "OR" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::Or operator||( const Decays::iNode& o1, const Gaudi::ParticleProperty* o2 );
 
   /** Create the "OR" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::Or operator||( const std::string& o2, const Decays::iNode& o1 );
 
   /** Create the "OR" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::Or operator||( const Gaudi::ParticleID& o2, const Decays::iNode& o1 );
 
   /** Create the "OR" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::Or operator||( const Decays::Decay::Item& o2, const Decays::iNode& o1 );
 
   /** Create the "OR" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::Or operator||( const Gaudi::ParticleProperty* o2, const Decays::iNode& o1 );
 
   /** Create the "AND" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::And operator&&( const Decays::iNode& o1, const std::string& o2 );
 
   /** Create the "AND" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::And operator&&( const Decays::iNode& o1, const Gaudi::ParticleID& o2 );
 
   /** Create the "AND" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::And operator&&( const Decays::iNode& o1, const Decays::Decay::Item& o2 );
 
   /** Create the "AND" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::And operator&&( const Decays::iNode& o1, const Gaudi::ParticleProperty* o2 );
 
   /** Create the "AND" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::And operator&&( const std::string& o2, const Decays::iNode& o1 );
 
   /** Create the "AND" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::And operator&&( const Gaudi::ParticleID& o2, const Decays::iNode& o1 );
 
   /** Create the "AND" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::And operator&&( const Decays::Decay::Item& o2, const Decays::iNode& o1 );
 
   /** Create the "AND" of two nodes
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  GAUDI_API
+
   Decays::Nodes::And operator&&( const Gaudi::ParticleProperty* o2, const Decays::iNode& o1 );
 
 } // namespace Gaudi::Decays

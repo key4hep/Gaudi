@@ -12,7 +12,7 @@
 
 // Framework includes
 #include <GaudiKernel/IClassManager.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/SmartIF.h>
 
 // STL includes

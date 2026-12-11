@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2023 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/StatusCode.h>
 #include <functional>
 #include <iosfwd>
@@ -32,7 +31,7 @@ namespace Gaudi::Decays {
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date   2008-04-12
    */
-  class GAUDI_API iNode {
+  class iNode {
   public:
     /** the basic operation: comparison of the particle PID with the node
      *  @param   pid the particle to be compared
@@ -71,7 +70,7 @@ namespace Gaudi::Decays {
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2008-04-12
    */
-  class GAUDI_API Node : public iNode {
+  class Node : public iNode {
   public:
     /// constructor from the node
     Node( const Decays::iNode& node );

@@ -65,7 +65,7 @@ namespace Gaudi {
  *  \author Marco Clemencic
  */
 template <class BASE>
-class GAUDI_API PropertyHolder : public BASE {
+class PropertyHolder : public BASE {
   static_assert( std::is_base_of_v<IProperty, BASE> && std::is_base_of_v<INamedInterface, BASE>,
                  "PropertyHolder template argument must inherit from IProperty and INamedInterface" );
 

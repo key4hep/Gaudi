@@ -31,7 +31,7 @@ namespace details {
 } // namespace details
 
 // ugly hack to circumvent the usage of std::any
-struct GAUDI_API AnyDataWrapperBase : DataObject {
+struct AnyDataWrapperBase : DataObject {
   virtual std::optional<std::size_t> size() const = 0;
 
   class Ptr {
@@ -58,7 +58,7 @@ struct GAUDI_API AnyDataWrapperBase : DataObject {
 /// Read-only contiguous storage, independent of the payload's container and allocator.
 /// The view remains valid only while the payload is alive and its storage is unchanged.
 template <typename T>
-struct GAUDI_API ContiguousView {
+struct ContiguousView {
   virtual ~ContiguousView()               = default;
   virtual std::span<const T> view() const = 0;
 };
@@ -78,7 +78,7 @@ namespace details {
 } // namespace details
 
 template <typename T>
-class GAUDI_API AnyDataWrapper : public AnyDataWrapperBase, public ::details::ContiguousViewFor<T, AnyDataWrapper<T>> {
+class AnyDataWrapper : public AnyDataWrapperBase, public ::details::ContiguousViewFor<T, AnyDataWrapper<T>> {
 protected:
   T m_data;
 
@@ -101,7 +101,7 @@ public:
 };
 
 template <typename ViewType, typename OwnedType>
-class GAUDI_API AnyDataWithViewWrapper : public AnyDataWrapper<ViewType> {
+class AnyDataWithViewWrapper : public AnyDataWrapper<ViewType> {
   OwnedType m_owned;
 
 public:

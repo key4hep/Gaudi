@@ -28,7 +28,7 @@ namespace details {
   }
 } // namespace details
 
-class GAUDI_API GaudiHandleInfo {
+class GaudiHandleInfo {
 protected:
   /** Some basic information and helper functions shared between various handles/arrays.
    @param myComponentType: string indicating what type of component the handle is pointing to.
@@ -99,7 +99,7 @@ private:
     This base class implements common features.
     @author Martin.Woudstra@cern.ch
 */
-class GAUDI_API GaudiHandleBase : public GaudiHandleInfo {
+class GaudiHandleBase : public GaudiHandleInfo {
   //
   // Ctors etc
   //
@@ -185,7 +185,7 @@ private:
     @author Martin.Woudstra@cern.ch
 */
 template <class T>
-class GAUDI_API GaudiHandle : public GaudiHandleBase {
+class GaudiHandle : public GaudiHandleBase {
   //
   // Constructors etc.
   //
@@ -343,7 +343,7 @@ private:
    This is a non-templated class to one Property can handle all kinds of concrete handles.
 */
 
-class GAUDI_API GaudiHandleArrayBase : public GaudiHandleInfo {
+class GaudiHandleArrayBase : public GaudiHandleInfo {
 protected:
   GaudiHandleArrayBase( std::string myComponentType, std::string myParentName )
       : GaudiHandleInfo( std::move( myComponentType ), std::move( myParentName ) ) {}
@@ -412,7 +412,7 @@ public:
 
 /** T is the concrete handle type, e.g. ToolHandle<IMyTool> */
 template <class T>
-class GAUDI_API GaudiHandleArray : public GaudiHandleArrayBase {
+class GaudiHandleArray : public GaudiHandleArrayBase {
 public:
   //
   // public nested types

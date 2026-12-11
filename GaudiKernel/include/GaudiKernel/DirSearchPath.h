@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -13,7 +13,7 @@
  * @brief search for files in a list of directories
  * @author Paolo Calafiura <pcalafiura@lbl.gov> - ATLAS Collaboration
  */
-#include <GaudiKernel/Kernel.h>           /* GAUDI_API */
+/* */
 #include <boost/filesystem/exception.hpp> /*filesystem_error*/
 #include <boost/filesystem/path.hpp>
 #include <functional> /* binary_function */
@@ -25,7 +25,7 @@
  * @brief search for files in a list of directories
  * @author Paolo Calafiura <pcalafiura@lbl.gov> - ATLAS Collaboration
  */
-class GAUDI_API DirSearchPath {
+class DirSearchPath {
 public:
   typedef boost::filesystem::path path;
 

@@ -34,7 +34,7 @@ namespace Gaudi {
     @author D.Quarrie
     @author Marco Clemencic
 */
-class GAUDI_API IAlgorithm : virtual public extend_interfaces<INamedInterface, IStateful> {
+class IAlgorithm : virtual public extend_interfaces<INamedInterface, IStateful> {
 public:
   friend AlgResourcePool;
 

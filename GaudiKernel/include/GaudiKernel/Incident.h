@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,7 @@
 #pragma once
 
 #include <GaudiKernel/EventContext.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <string>
 
 /** @class Incident Incident.h GaudiKernel/Incident.h
@@ -21,7 +21,7 @@
  *  @author P. Mato
  *  @date   2001/01/19
  */
-class GAUDI_API Incident {
+class Incident {
 public:
   /// Default Constructor
   Incident( const std::string& source, ///< Incident source (service or algorithm name)

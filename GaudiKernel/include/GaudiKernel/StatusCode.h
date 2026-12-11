@@ -10,13 +10,13 @@
 \***********************************************************************************/
 #pragma once
 
+#include <GaudiKernel/Kernel.h> // For transistive backwards compatibility
+
 #include <boost/preprocessor/facilities/overload.hpp>
 #include <functional>
 #include <ostream>
 #include <type_traits>
 #include <utility>
-
-#include <GaudiKernel/Kernel.h>
 
 template <typename T>
 struct is_StatusCode_enum : std::false_type {};

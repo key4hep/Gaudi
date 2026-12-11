@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -11,7 +11,7 @@
 #pragma once
 
 #include <Gaudi/Decays/Nodes.h>
-#include <GaudiKernel/Kernel.h>
+
 #include <GaudiKernel/VectorMap.h>
 #include <map>
 #include <string>
@@ -42,7 +42,7 @@ namespace Gaudi::Decays {
    *  @author Vanya BELYAEV Ivan.Belyaev@nikhef.nl
    *  @date 2009-05-07
    */
-  class GAUDI_API Symbols {
+  class Symbols {
   public:
     enum { InvalidService = 400, InvalidSymbol, NoParticles, NoSymbols };
 

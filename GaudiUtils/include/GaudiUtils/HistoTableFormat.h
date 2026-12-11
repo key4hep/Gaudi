@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -12,7 +12,7 @@
 // ============================================================================
 // Include files
 // ============================================================================
-#include <GaudiKernel/Kernel.h>
+
 #include <string>
 // ============================================================================
 // forward declarations
@@ -113,7 +113,7 @@ namespace Gaudi {
          *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
          *  @date   2007-08-08
          */
-        GAUDI_API std::string format( const int ID = Default );
+        std::string format( const int ID = Default );
         // ====================================================================
         /** get the recommended header by enum
          *  @see Gaudi::Utils::Histos::Formats::Format
@@ -122,7 +122,7 @@ namespace Gaudi {
          *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
          *  @date   2007-08-08
          */
-        GAUDI_API std::string header( const int ID = Default );
+        std::string header( const int ID = Default );
         // ====================================================================
       } // namespace Formats
       // ======================================================================
@@ -130,7 +130,7 @@ namespace Gaudi {
        *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
        *  @date   2007-08-08
        */
-      GAUDI_API std::string path( const AIDA::IBaseHistogram* aida );
+      std::string path( const AIDA::IBaseHistogram* aida );
       // ======================================================================
       /** Make the string representation of the histogram
        *  according to the specified format.
@@ -170,7 +170,7 @@ namespace Gaudi {
        *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
        *  @date   2007-08-08
        */
-      GAUDI_API std::string format( const AIDA::IHistogram1D* histo, const std::string& fmt );
+      std::string format( const AIDA::IHistogram1D* histo, const std::string& fmt );
       // ======================================================================
       /** Make the string representation of the profile histogram
        *  according to the specified format.
@@ -195,7 +195,7 @@ namespace Gaudi {
        *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
        *  @date   2007-08-08
        */
-      GAUDI_API std::string format( const AIDA::IProfile1D* histo, const std::string& fmt );
+      std::string format( const AIDA::IProfile1D* histo, const std::string& fmt );
       // ======================================================================
       /** format a full row in table, including ID, label, path or any other
        *  "extra" identifier in string form
@@ -225,8 +225,8 @@ namespace Gaudi {
        *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
        *  @date   2007-08-08
        */
-      GAUDI_API std::string format( const AIDA::IHistogram1D* histo, const std::string& ID, const std::string& fmt1,
-                                    const std::string& fmt2 );
+      std::string format( const AIDA::IHistogram1D* histo, const std::string& ID, const std::string& fmt1,
+                          const std::string& fmt2 );
       // ======================================================================
       /** format a full row in table, including ID, label, path or any other
        *  "extra" identifier in string form
@@ -256,8 +256,8 @@ namespace Gaudi {
        *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
        *  @date   2007-08-08
        */
-      GAUDI_API std::string format( const AIDA::IProfile1D* histo, const std::string& ID, const std::string& fmt1,
-                                    const std::string& fmt2 );
+      std::string format( const AIDA::IProfile1D* histo, const std::string& ID, const std::string& fmt1,
+                          const std::string& fmt2 );
       // ========================================================================
       /** print the simple sequence (list-like) of histograms as table
        *
@@ -424,7 +424,7 @@ namespace Gaudi {
        *  @author Vanya BELYAEV ibelyaev@physics.syr.edu
        *  @date   2007-08-07
        */
-      GAUDI_API std::string format( const std::string& val1, const std::string& val2, const std::string& fmt );
+      std::string format( const std::string& val1, const std::string& val2, const std::string& fmt );
       // ======================================================================
       /** @class Table HistoTableFormat.h GaudiUtils/HistoTableFormat.h
        *  Simple class for the customizeble printout of the histogram tables
@@ -433,7 +433,7 @@ namespace Gaudi {
        *  @date   2007-08-07
        */
       // ========================================================================
-      class GAUDI_API Table {
+      class Table {
       public:
         /// constructor from enum
         Table( const int ID = 0 );

@@ -30,7 +30,7 @@ namespace Gaudi {
    *  @date 2023
    */
 
-  class GAUDI_API AsynchronousAlgorithm : public Gaudi::Algorithm {
+  class AsynchronousAlgorithm : public Gaudi::Algorithm {
   public:
     using Gaudi::Algorithm::Algorithm;
     StatusCode sysInitialize() override;

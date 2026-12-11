@@ -39,7 +39,7 @@ namespace Gaudi {
    * @author  M.Frank
    * @version 1.0
    */
-  class GAUDI_API RootAddress : virtual public GenericAddress {
+  class RootAddress : virtual public GenericAddress {
   public:
     /// Pointer to ROOT select statement (filled for N-tuples only)
     TTreeFormula* select = nullptr;

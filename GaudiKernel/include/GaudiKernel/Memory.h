@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -10,7 +10,6 @@
 \***********************************************************************************/
 #pragma once
 
-#include <GaudiKernel/Kernel.h>
 #include <GaudiKernel/SystemBase.h>
 
 /** Note: OS specific details for memory usage
@@ -49,55 +48,55 @@ namespace System {
   /// Unit of memory
   enum MemoryUnit { Byte, kByte, MByte, GByte, TByte, PByte, EByte };
   /// Convert time from kByte to requested representation (Experts only)
-  GAUDI_API long adjustMemory( MemoryUnit typ, long value );
+  long adjustMemory( MemoryUnit typ, long value );
   /// Basic Process Information: Process ID
-  GAUDI_API long procID();
+  long procID();
   /// Basic Process Information: Parent's process ID
-  GAUDI_API long parentID( InfoType fetch = ProcessBasics, long pid = -1 );
+  long parentID( InfoType fetch = ProcessBasics, long pid = -1 );
   /// Basic Process Information: Affinity mask
-  GAUDI_API long affinityMask( InfoType fetch = ProcessBasics, long pid = -1 );
+  long affinityMask( InfoType fetch = ProcessBasics, long pid = -1 );
   /// Basic Process Information: Exit status (does not really make sense for the running process, but for others!)
-  GAUDI_API long exitStatus( InfoType fetch = ProcessBasics, long pid = -1 );
+  long exitStatus( InfoType fetch = ProcessBasics, long pid = -1 );
   /// Basic Process Information: Base priority
-  GAUDI_API long basePriority( InfoType fetch = ProcessBasics, long pid = -1 );
+  long basePriority( InfoType fetch = ProcessBasics, long pid = -1 );
   /// Basic Process Information: priority boost
-  GAUDI_API long priorityBoost( InfoType fetch = PriorityBoost, long pid = -1 );
+  long priorityBoost( InfoType fetch = PriorityBoost, long pid = -1 );
 
   /// Basic Process Information: Number of page faults
-  GAUDI_API long numPageFault( InfoType fetch = Memory, long pid = -1 );
+  long numPageFault( InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: Current page file usage
-  GAUDI_API long pagefileUsage( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long pagefileUsage( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: Peak usage of page file
-  GAUDI_API long pagefileUsagePeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long pagefileUsagePeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: Peak usage of page file
-  GAUDI_API long pagefileUsageLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
+  long pagefileUsageLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
 
   /// Basic Process Information: Current usage of non paged memory
-  GAUDI_API long nonPagedMemory( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long nonPagedMemory( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: Peak usage of non paged memory
-  GAUDI_API long nonPagedMemoryPeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long nonPagedMemoryPeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// System Process Limits: Maximum amount of non-paged memory this process is allowed to use
-  GAUDI_API long nonPagedMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
+  long nonPagedMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
 
   /// Basic Process Information: Amount of paged memory currently occupied by the process 'pid'
-  GAUDI_API long pagedMemory( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long pagedMemory( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: Maximum of paged memory occupied by the process 'pid'
-  GAUDI_API long pagedMemoryPeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long pagedMemoryPeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: Amount of paged memory that can be occupied by the process 'pid'
-  GAUDI_API long pagedMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
+  long pagedMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
 
   /// System Process Limits: Minimum amount of virtual memory this process may use
-  GAUDI_API long minMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
+  long minMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
   /// System Process Limits: Maximum amount of virtual memory this process is allowed to use
-  GAUDI_API long maxMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
+  long maxMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
   /// Basic Process Information: priority boost
-  GAUDI_API long mappedMemory( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long mappedMemory( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: priority boost
-  GAUDI_API long mappedMemoryPeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long mappedMemoryPeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: priority boost
-  GAUDI_API long virtualMemory( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long virtualMemory( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// Basic Process Information: priority boost
-  GAUDI_API long virtualMemoryPeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
+  long virtualMemoryPeak( MemoryUnit unit = kByte, InfoType fetch = Memory, long pid = -1 );
   /// System Process Limits: Maximum amount of the page file this process is allowed to use
-  GAUDI_API long virtualMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
+  long virtualMemoryLimit( MemoryUnit unit = kByte, InfoType fetch = Quota, long pid = -1 );
 } // namespace System

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -21,7 +21,7 @@ class StreamBuffer;
 
     @author M.Frank
 */
-class GAUDI_API ISerialize : virtual public IInterface {
+class ISerialize : virtual public IInterface {
 public:
   /// InterfaceID
   DeclareInterfaceID( ISerialize, 2, 0 );

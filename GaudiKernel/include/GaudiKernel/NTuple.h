@@ -119,7 +119,7 @@ namespace NTuple {
   /** Abstract class describing basic data in an Ntuple.
    */
   template <class TYP>
-  class GAUDI_API _Data : virtual public INTupleItem {
+  class _Data : virtual public INTupleItem {
   protected:
     /// Pointer to data buffer
     TYP* m_buffer = nullptr;
@@ -136,7 +136,7 @@ namespace NTuple {
   /** Abstract class describing a column in a N tuple.
    */
   template <class TYP>
-  class GAUDI_API _Item : virtual public _Data<TYP> {
+  class _Item : virtual public _Data<TYP> {
   public:
     /// Create instance
     static _Item* create( INTuple* tup, const std::string& name, const std::type_info& info, TYP min, TYP max,
@@ -156,7 +156,7 @@ namespace NTuple {
   /** Abstract class describing a column-array in a N tuple.
    */
   template <class TYP>
-  class GAUDI_API _Array : virtual public _Data<TYP> {
+  class _Array : virtual public _Data<TYP> {
   public:
     /// Create instance
     static _Array* create( INTuple* tup, const std::string& name, const std::type_info& info, const std::string& index,
@@ -185,7 +185,7 @@ namespace NTuple {
   /** Abstract class describing a matrix column in a N tuple.
    */
   template <class TYP>
-  class GAUDI_API _Matrix : virtual public _Data<TYP> {
+  class _Matrix : virtual public _Data<TYP> {
   protected:
     /// Number of rows per column
     long m_rows;

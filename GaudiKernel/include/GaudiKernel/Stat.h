@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -45,7 +45,7 @@
  *   @author Vanya BELYAEV Ivan.Belyaev@lapp.in2p3.fr
  *   @date 2007-08-02
  */
-class GAUDI_API Stat {
+class Stat {
 public:
   /**  constructor from StatEntity, name and group :
    *
@@ -244,12 +244,12 @@ private:
   SmartIF<IStatSvc> m_stat; ///< Stat  service
 };
 /// external operator for addition of Stat and a number
-GAUDI_API Stat operator+( const Stat& stat, const double value );
+Stat operator+( const Stat& stat, const double value );
 /// external operator for subtraction of Stat and a number
-GAUDI_API Stat operator-( const Stat& stat, const double value );
+Stat operator-( const Stat& stat, const double value );
 /// external operator for addition of Stat and a number
-GAUDI_API Stat operator+( const double value, const Stat& stat );
+Stat operator+( const double value, const Stat& stat );
 /// external operator for addition of Stat and Stat
-GAUDI_API Stat operator+( const Stat& stat, const Stat& value );
+Stat operator+( const Stat& stat, const Stat& value );
 /// external printout operator to std::ostream
-GAUDI_API std::ostream& operator<<( std::ostream& stream, const Stat& stat );
+std::ostream& operator<<( std::ostream& stream, const Stat& stat );
