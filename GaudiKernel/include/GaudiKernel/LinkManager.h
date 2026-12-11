@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include <atomic>
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -27,12 +29,23 @@ public:
    *       is just fine.
    */
   class Link final {
+    friend class SmartRefBase;
+
     /// String containing path of symbolic link
     std::string m_path;
     /// Pointer to object behind the link
-    DataObject* m_pObject = nullptr;
+    mutable DataObject* m_pObject = nullptr;
     /// Link ID
     long m_id = INVALID;
+
+    const DataObject* cacheObject( DataObject* candidate ) const {
+      auto cache = std::atomic_ref{ m_pObject };
+      if ( !candidate ) return cache.load();
+
+      DataObject* current = nullptr;
+      if ( cache.compare_exchange_strong( current, candidate ) ) return candidate;
+      return current;
+    }
 
   public:
     /// Standard constructor
@@ -43,10 +56,12 @@ public:
     /// Equality operator: check paths only
     bool operator==( const Link& link ) const { return link.m_path == m_path; }
     /// Update object pointer
-    void setObject( const DataObject* pObject ) { m_pObject = const_cast<DataObject*>( pObject ); }
+    void setObject( const DataObject* pObject ) {
+      std::atomic_ref{ m_pObject }.store( const_cast<DataObject*>( pObject ) );
+    }
     /// Const access to data object
-    const DataObject* object() const { return m_pObject; }
-    DataObject*       object() { return m_pObject; }
+    const DataObject* object() const { return std::atomic_ref{ m_pObject }.load(); }
+    DataObject*       object() { return std::atomic_ref{ m_pObject }.load(); }
     /// Access to path of object
     const std::string& path() const { return m_path; }
     /// Link identifier

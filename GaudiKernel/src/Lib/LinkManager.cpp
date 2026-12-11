@@ -21,8 +21,8 @@ LinkManager::~LinkManager() {
 
 /// Access to the object's address from the link
 IOpaqueAddress* LinkManager::Link::address() {
-  if ( m_pObject ) {
-    IRegistry* pReg = m_pObject->registry();
+  if ( auto* target = object(); target ) {
+    IRegistry* pReg = target->registry();
     if ( pReg ) return pReg->address();
   }
   return nullptr;

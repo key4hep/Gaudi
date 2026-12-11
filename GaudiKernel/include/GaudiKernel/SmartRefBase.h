@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include <atomic>
+
 #include <GaudiKernel/StreamBuffer.h>
 
 class ObjectContainerBase;
@@ -41,13 +43,17 @@ public:
   /// Object data: ID of the object within the identifiable container (if any)
   mutable long m_linkID;
   /// Object data: Pointer to the identifiable object the link originates
-  mutable const DataObject* m_data;
+  mutable const DataObject* m_data = nullptr;
   /// Object data: Pointer to the Contained object (if applicable)
   mutable const ContainedObject* m_contd;
 
   mutable long m_type;
 
   enum { DATAOBJECT, CONTAINEDOBJECT };
+
+  const DataObject* data() const { return std::atomic_ref{ m_data }.load(); }
+  void              setData( const DataObject* object ) const { std::atomic_ref{ m_data }.store( object ); }
+  const DataObject* source() const;
 
   /// Load on demand of ContainedObject like references
   const ContainedObject* accessData( const ContainedObject* typ ) const;
@@ -60,11 +66,11 @@ public:
   bool isEqualEx( const ContainedObject* pObj, const SmartRefBase& c ) const;
   /// Equality operator for ContainedObject like references
   bool isEqual( const ContainedObject* /* pObj */, const SmartRefBase& c ) const {
-    return ( m_hintID == c.m_hintID && m_linkID == c.m_linkID && m_data == c.m_data && m_contd == c.m_contd );
+    return ( m_hintID == c.m_hintID && m_linkID == c.m_linkID && data() == c.data() && m_contd == c.m_contd );
   }
   /// Equality operator for DataObject like references
   bool isEqual( const DataObject* /* pObj */, const SmartRefBase& c ) const {
-    return m_linkID == c.m_linkID && m_data == c.m_data;
+    return m_linkID == c.m_linkID && data() == c.data();
   }
   /// Output streamer for DataObject like references
   void writeObject( const DataObject* pObject, StreamBuffer& s ) const { s.addIdentifiedLink( pObject, m_hintID ); }

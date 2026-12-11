@@ -4,6 +4,7 @@
 
 #include <GaudiKernel/ContainedObject.h>
 #include <GaudiKernel/SmartRefBase.h>
+#include <atomic>
 #include <typeinfo>
 #include <utility>
 
@@ -79,8 +80,8 @@ public:
   SmartRef( const SmartRef& copy ) {
     m_base.m_hintID = copy.m_base.m_hintID;
     m_base.m_linkID = copy.m_base.m_linkID;
-    m_target        = copy.m_target;
-    _setEnvironment( copy.m_base.m_data, copy.m_base.m_contd );
+    m_target        = copy.data();
+    _setEnvironment( copy.m_base.data(), copy.m_base.m_contd );
   }
   /// Constructor
   SmartRef( long hint, long link, const TYPE* obj = nullptr ) {
@@ -112,10 +113,10 @@ public:
     _setEnvironment( pObj, nullptr );
   }
   /// Check if link should be followed: link must be valid and object not yet loaded
-  bool shouldFollowLink( const DataObject* ) const { return !m_target && m_base.m_hintID != INVALID; }
+  bool shouldFollowLink( const DataObject* ) const { return !data() && m_base.m_hintID != INVALID; }
   /// Check if link should be followed: link must be valid and object not yet loaded
   bool shouldFollowLink( const ContainedObject* ) const {
-    return !m_target && m_base.m_hintID != INVALID && m_base.m_linkID != INVALID;
+    return !data() && m_base.m_hintID != INVALID && m_base.m_linkID != INVALID;
   }
   /// Access hint id:
   long hintID() const { return m_base.m_hintID; }
@@ -126,27 +127,33 @@ public:
   /// Access to embedded type
   const std::type_info* type() const { return &typeid( TYPE ); }
   /// Access to raw data pointer
-  TYPE*       data() { return const_cast<TYPE*>( m_target ); }
-  const TYPE* data() const { return m_target; }
-  /// Access to the object
+  TYPE*       data() { return const_cast<TYPE*>( std::as_const( *this ).data() ); }
+  const TYPE* data() const { return std::atomic_ref{ m_target }.load(); }
+  /// Resolve a reference with a stable environment and event-store lifetime.
+  /// Concurrent lookups and copies require the store to return fully initialized objects.
+  /// Changing or streaming the reference requires exclusive access.
   const TYPE* target() const {
-    if ( !m_target ) { m_target = dynamic_cast<const TYPE*>( m_base.accessData( m_target ) ); }
-    return m_target;
+    auto        cache  = std::atomic_ref{ m_target };
+    const TYPE* loaded = cache.load();
+    if ( loaded ) return loaded;
+
+    const auto* resolved = dynamic_cast<const TYPE*>( m_base.accessData( loaded ) );
+    if ( !resolved ) return cache.load();
+    if ( cache.compare_exchange_strong( loaded, resolved ) ) return resolved;
+    return loaded;
   }
   /// Access to the object
-  TYPE* target() {
-    if ( !m_target ) { m_target = dynamic_cast<const TYPE*>( m_base.accessData( m_target ) ); }
-    return const_cast<TYPE*>( m_target );
-  }
+  TYPE* target() { return const_cast<TYPE*>( std::as_const( *this ).target() ); }
   /// Return the path of the linked object inside the data store.
   const std::string& path() const { return m_base.path(); }
   /// Equality operator
   bool operator==( const SmartRef<TYPE>& c ) const {
-    if ( m_target && c.m_target ) return m_target == c.m_target;
-    if ( !m_target && !c.m_target ) return m_base.isEqual( m_target, c.m_base );
-    if ( m_target && !c.m_target ) return m_base.isEqualEx( m_target, c.m_base );
-    if ( !m_target && c.m_target ) return c.m_base.isEqualEx( c.m_target, m_base );
-    return false;
+    const auto* lhs = data();
+    const auto* rhs = c.data();
+    if ( lhs && rhs ) return lhs == rhs;
+    if ( lhs ) return m_base.isEqualEx( lhs, c.m_base );
+    if ( rhs ) return c.m_base.isEqualEx( rhs, m_base );
+    return m_base.isEqual( lhs, c.m_base );
   }
   bool operator==( SmartRef<TYPE>& rhs ) { return std::as_const( *this ) == std::as_const( rhs ); }
 
@@ -158,14 +165,14 @@ public:
 
   /// Set the environment (CONST)
   const SmartRef<TYPE>& _setEnvironment( const DataObject* pObj, const ContainedObject* pContd ) const {
-    m_base.m_data  = pObj;
+    m_base.setData( pObj );
     m_base.m_contd = pContd;
     m_base.setObjectType( data() );
     return *this;
   }
   /// Set the environment (CONST)
   SmartRef<TYPE>& _setEnvironment( const DataObject* pObj, const ContainedObject* pContd ) {
-    m_base.m_data  = pObj;
+    m_base.setData( pObj );
     m_base.m_contd = pContd;
     m_base.setObjectType( data() );
     return *this;
@@ -186,10 +193,10 @@ public:
   const SmartRef<TYPE>& operator()( const DataObject* pObj ) const { return _setEnvironment( pObj, nullptr ); }
   /// Assignment
   SmartRef<TYPE>& operator=( const SmartRef<TYPE>& c ) {
-    m_target        = c.m_target;
+    m_target        = c.data();
     m_base.m_hintID = c.m_base.m_hintID;
     m_base.m_linkID = c.m_base.m_linkID;
-    return _setEnvironment( c.m_base.m_data, c.m_base.m_contd );
+    return _setEnvironment( c.m_base.data(), c.m_base.m_contd );
   }
   /// Assignment
   SmartRef<TYPE>& operator=( const TYPE* pObject ) {
@@ -212,7 +219,7 @@ public:
   operator TYPE*() { return SmartRef<TYPE>::target(); }
   /// Write the reference to the stream buffer (needed due to stupid G++ compiler)
   StreamBuffer& writeRef( StreamBuffer& s ) const {
-    m_base.writeObject( m_target, s );
+    m_base.writeObject( data(), s );
     return s;
   }
   /// Read the reference from the stream buffer (needed due to stupid G++ compiler)
