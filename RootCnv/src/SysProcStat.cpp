@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -28,19 +28,19 @@ SysProcStat::SysProcStat() { update(); }
  */
 int SysProcStat::update() {
   FILE* file = fopen( "/proc/self/stat", "r" );
-  int   par  = fscanf( file,
-                       "%d %127s %c %d %d"
-                          "%d %d %d %lu %lu"
-                          "%lu %lu %lu %lu %lu"
-                          "%ld %ld %ld %ld %ld"
-                          "%ld %lu %lu %ld %lu"
-                          "%lu %lu %lu %lu %lu"
-                          "%lu %lu %lu %lu %lu"
-                          "%lu %lu %d %d",
-                       &pid, comm, &state, &ppid, &pgrp, &session, &tty_nr, &tpgid, &flags, &minflt, &cminflt, &majflt,
-                       &cmajflt, &utime, &stime, &cutime, &cstime, &priority, &nice, &num_threads, &itrealvalue, &startime,
-                       &vsize, &rss, &rlim, &startcode, &endcode, &startstack, &kstkesp, &kstkeip, &signal, &blocked,
-                       &sigingore, &sigcatch, &wchan, &nswap, &cnswap, &exit_signal, &processor );
+  int par = fscanf( file,
+                    "%d %127s %c %d %d"
+                    "%d %d %d %lu %lu"
+                    "%lu %lu %lu %lu %lu"
+                    "%ld %ld %ld %ld %ld"
+                    "%ld %lu %lu %ld %lu"
+                    "%lu %lu %lu %lu %lu"
+                    "%lu %lu %lu %lu %lu"
+                    "%lu %lu %d %d",
+                    &pid, comm, &state, &ppid, &pgrp, &session, &tty_nr, &tpgid, &flags, &minflt, &cminflt, &majflt,
+                    &cmajflt, &utime, &stime, &cutime, &cstime, &priority, &nice, &num_threads, &itrealvalue, &startime,
+                    &vsize, &rss, &rlim, &startcode, &endcode, &startstack, &kstkesp, &kstkeip, &signal, &blocked,
+                    &sigingore, &sigcatch, &wchan, &nswap, &cnswap, &exit_signal, &processor );
   fclose( file );
 
   if ( par != 39 ) return -1;

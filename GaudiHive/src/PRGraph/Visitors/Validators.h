@@ -142,7 +142,7 @@ namespace concurrency {
     std::string reply() const;
     bool        passed() const {
       return std::all_of( m_unconditionalProducers.begin(), m_unconditionalProducers.end(),
-                                 []( const auto& pr ) { return pr.second.size() == 1; } );
+                          []( const auto& pr ) { return pr.second.size() == 1; } );
     }
     void reset() override {
       m_foundViolations = false;

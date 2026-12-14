@@ -187,8 +187,8 @@ private:
   Gaudi::Property<bool> m_statCoutFlag{ this, "StatDestinationCout", false,
                                         "define the destination of the table to be printed" };
   Gaudi::Property<int>  m_intStatPrintLevel{ this, "StatPrintLevel", MSG::INFO,
-                                            [this]( auto& ) { m_statPrintLevel = int2level( m_intStatPrintLevel ); },
-                                            "print level" };
+                                             [this]( auto& ) { m_statPrintLevel = int2level( m_intStatPrintLevel ); },
+                                             "print level" };
   Gaudi::Property<bool> m_statOrderFlag{ this, "StatTableToBeOrdered", true, "should the printout be ordered" };
 
   Gaudi::Property<std::string> m_statsOutFileName{

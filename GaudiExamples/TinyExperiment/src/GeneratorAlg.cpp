@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -42,9 +42,9 @@ namespace Gaudi::Example::TinyExperiment {
     };
 
   private:
-    ServiceHandle<IRandomGenSvc>                    m_rndSvc{ this, "RandomGenSvc", "RandomGenSvc",
-                                           "A service providing a thread safe random number generator" };
-    Gaudi::Property<unsigned int>                   m_nbTracksToGenerate{ this, "NbTracksToGenerate", 10 };
+    ServiceHandle<IRandomGenSvc>  m_rndSvc{ this, "RandomGenSvc", "RandomGenSvc",
+                                            "A service providing a thread safe random number generator" };
+    Gaudi::Property<unsigned int> m_nbTracksToGenerate{ this, "NbTracksToGenerate", 10 };
     mutable Gaudi::Accumulators::AveragingCounter<> m_thetas{ this, "Theta values" };
   };
 

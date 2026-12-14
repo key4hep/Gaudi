@@ -34,7 +34,7 @@ namespace Gaudi {
   public:
     using Factory = Gaudi::PluginService::Factory<IAuditor*( const std::string&, ISvcLocator* )>;
 
-    Auditor( std::string name, ISvcLocator* svcloc ) : m_name( std::move( name ) ), m_pSvcLocator( svcloc ){};
+    Auditor( std::string name, ISvcLocator* svcloc ) : m_name( std::move( name ) ), m_pSvcLocator( svcloc ) {};
     Auditor( const Auditor& a )              = delete;
     Auditor& operator=( const Auditor& rhs ) = delete;
 

@@ -32,7 +32,7 @@ const std::string& System::moduleName() {
 #if defined( __linux ) || defined( __APPLE__ )
       std::string mod = ::basename( (char*)( (Dl_info*)moduleHandle() )->dli_fname );
 #elif __hpux
-      std::string mod  = ::basename( ( (HMODULE*)moduleHandle() )->dsc.filename );
+      std::string mod = ::basename( ( (HMODULE*)moduleHandle() )->dsc.filename );
 #endif
       module = mod.substr( 0, mod.rfind( '.' ) );
     }

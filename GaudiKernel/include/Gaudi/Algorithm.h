@@ -494,7 +494,7 @@ namespace Gaudi {
                                              "flag to enforce the registration for Algorithm Context Service" };
 
     Gaudi::Property<int>            m_cardinality{ this, "Cardinality", 0,
-                                        "how many clones to create - 0 means algo is reentrant" };
+                                                   "how many clones to create - 0 means algo is reentrant" };
     Gaudi::Property<AlgResources_t> m_neededResources{
         this, "NeededResources", {}, "named resources needed during event looping" };
 

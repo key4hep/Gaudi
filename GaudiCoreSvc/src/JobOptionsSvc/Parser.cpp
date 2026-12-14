@@ -80,8 +80,8 @@ namespace Gaudi {
         IdentifierGrammar() : IdentifierGrammar::base_type( ident ) {
           ident = rep::qi::iter_pos[op( qi::_val, qi::_1 )] >>
                   str[op( qi::_val, qi::_1 )][op( qi::_val, Node::kIdentifier )];
-          str = -qi::lit( "::" )[qi::_val += "::"] >> inner[qi::_val += qi::_1] >>
-                *( qi::lit( "::" ) >> inner[qi::_val += ( "::" + qi::_1 )] );
+          str   = -qi::lit( "::" )[qi::_val += "::"] >> inner[qi::_val += qi::_1] >>
+                  *( qi::lit( "::" ) >> inner[qi::_val += ( "::" + qi::_1 )] );
           inner = qi::alpha >> *( qi::alnum | qi::char_( '_' ) );
         }
         qi::rule<Iterator, Node(), Skipper>        ident;
@@ -113,8 +113,8 @@ namespace Gaudi {
         UnitsGrammar() : UnitsGrammar::base_type( units ) {
           units = *unit[op( qi::_val, qi::_1 )];
           unit  = rep::qi::iter_pos[op( qi::_val, qi::_1 )] >> val[op( qi::_val, qi::_1 )] >> -qi::lit( '*' ) >>
-                 gunit[op( qi::_val, qi::_1 )] >> qi::lit( '=' ) >>
-                 val[op( qi::_val, qi::_1 )][op( qi::_val, Node::kUnit )];
+                  gunit[op( qi::_val, qi::_1 )] >> qi::lit( '=' ) >>
+                  val[op( qi::_val, qi::_1 )][op( qi::_val, Node::kUnit )];
           ;
           val = qi::raw[qi::double_][op( qi::_val, qi::_1 )][op( qi::_val, Node::kReal )];
         }
@@ -141,17 +141,17 @@ namespace Gaudi {
           print_options    = qi::lit( "#printOptions" ) >> qi::lit( "full" )[op( qi::_val, Node::kPrintOptions )];
           pragma           = qi::lit( "#pragma" ) >> ( pragma_print | pragma_tree | pragma_dump_file );
           pragma_print     = qi::lit( "print" ) >> enc::no_case[qi::lit( "on" )[op( qi::_val, Node::kPrintOn )] |
-                                                            qi::lit( "off" )[op( qi::_val, Node::kPrintOff )]];
+                                                                qi::lit( "off" )[op( qi::_val, Node::kPrintOff )]];
           pragma_tree      = enc::no_case[qi::lit( "printtree" )[op( qi::_val, Node::kPrintTree )]];
           pragma_dump_file = qi::lit( "dumpfile" ) >> gstring[op( qi::_val, qi::_1 )][op( qi::_val, Node::kDumpFile )];
-          assign = property[op( qi::_val, qi::_1 )][op( qi::_val, Node::kAssign )] >> oper[op( qi::_val, qi::_1 )] >>
-                   value[op( qi::_val, qi::_1 )] >> ';';
+          assign   = property[op( qi::_val, qi::_1 )][op( qi::_val, Node::kAssign )] >> oper[op( qi::_val, qi::_1 )] >>
+                     value[op( qi::_val, qi::_1 )] >> ';';
           property = rep::qi::iter_pos[op( qi::_val, qi::_1 )] >>
                      ( gidentifier[op( qi::_val, qi::_1 )] % '.' )[op( qi::_val, Node::kProperty )];
           property_ref %= -qi::lit( '@' ) >> property[op( qi::_val, Node::kPropertyRef )];
-          oper = rep::qi::iter_pos[op( qi::_val, qi::_1 )] >>
-                 ( qi::lit( "=" )[op( qi::_val, Node::kEqual )] | qi::lit( "+=" )[op( qi::_val, Node::kPlusEqual )] |
-                   qi::lit( "-=" )[op( qi::_val, Node::kMinusEqual )] );
+          oper  = rep::qi::iter_pos[op( qi::_val, qi::_1 )] >>
+                  ( qi::lit( "=" )[op( qi::_val, Node::kEqual )] | qi::lit( "+=" )[op( qi::_val, Node::kPlusEqual )] |
+                    qi::lit( "-=" )[op( qi::_val, Node::kMinusEqual )] );
           value = rep::qi::iter_pos[qi::_a = qi::_1] >> ( map_value | vector_value | simple_value | property |
                                                           property_ref )[qi::_val = qi::_1][op( qi::_val, qi::_a )];
           begin_vector =
@@ -160,7 +160,7 @@ namespace Gaudi {
           vector_value = ( begin_vector[qi::_a = qi::_1] >> -( value[op( qi::_val, qi::_1 )] % ',' ) >>
                            end_vector( qi::_a ) )[op( qi::_val, Node::kVector )];
           map_value    = ( enc::char_( '{' ) >> -( pair[op( qi::_val, qi::_1 )] % ',' ) >>
-                        enc::char_( '}' ) )[op( qi::_val, Node::kMap )];
+                           enc::char_( '}' ) )[op( qi::_val, Node::kMap )];
           pair =
               simple_value[op( qi::_val, qi::_1 )] >> ':' >> value[op( qi::_val, qi::_1 )][op( qi::_val, Node::kPair )];
           simple_value = ( gstring[op( qi::_val, qi::_1 )][op( qi::_val, Node::kString )] ) |
@@ -181,7 +181,7 @@ namespace Gaudi {
         ph::function<NodeOperations>                                op;
       };
     } // namespace
-  }   // namespace Parsers
+  } // namespace Parsers
 } // namespace Gaudi
 
 namespace bf  = boost::filesystem;

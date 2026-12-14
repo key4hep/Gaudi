@@ -54,15 +54,15 @@ protected:
 
 private:
   Gaudi::Property<bool>                     m_forceLeaves{ this, "ForceLeaves", false,
-                                       "force creation of default leaves on registerObject" };
+                                                           "force creation of default leaves on registerObject" };
   Gaudi::Property<std::vector<std::string>> m_inhibitPathes{ this, "InhibitPaths", {}, "inhibited leaves" };
 
   Gaudi::Property<bool>        m_enableFaultHdlr{ this, "EnableFaultHandler", false,
-                                           "enable incidents on data creation requests" };
+                                                  "enable incidents on data creation requests" };
   Gaudi::Property<std::string> m_faultName{ this, "DataFaultName", "DataFault", "Name of the data fault incident" };
 
   Gaudi::Property<bool>        m_enableAccessHdlr{ this, "EnableAccessHandler", false,
-                                            "enable incidents on data access requests" };
+                                                   "enable incidents on data access requests" };
   Gaudi::Property<std::string> m_accessName{ this, "DataAccessName", "DataAccess", "Name of the data access incident" };
 
   /// Items to be pre-loaded

@@ -146,8 +146,7 @@ static inline string _tr( string s ) {
   string local = std::move( s );
   auto   p     = std::begin( local );
   if ( local.starts_with( "<local>" ) ) p += 7;
-  std::replace_if(
-      p, std::end( local ), []( const char& c ) { return !isalnum( c ); }, '_' );
+  std::replace_if( p, std::end( local ), []( const char& c ) { return !isalnum( c ); }, '_' );
   return local;
 }
 

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -99,7 +99,7 @@ namespace GaudiTesting {
 
   private:
     Gaudi::Property<int>         m_eventCount{ this, "EventCount", 3,
-                                       "Number of events to let go before breaking the event loop" };
+                                               "Number of events to let go before breaking the event loop" };
     Gaudi::Property<std::string> m_mode{ this, "Mode", "failure",
                                          "Type of interruption ['exception', 'stopRun',  'failure']" };
   };
@@ -140,7 +140,7 @@ namespace GaudiTesting {
 
   private:
     Gaudi::Property<int>         m_eventCount{ this, "EventCount", 3,
-                                       "Number of events to let go before firing the incident." };
+                                               "Number of events to let go before firing the incident." };
     Gaudi::Property<std::string> m_incident{ this, "Incident", "", "Type of incident to fire." };
     /// Incident service.
     SmartIF<IIncidentSvc> m_incidentSvc;
@@ -231,7 +231,7 @@ namespace GaudiTesting {
         this, "Paths", {}, "List of paths in the transient store to load" };
     Gaudi::Property<std::string> m_dataSvc{ this, "DataSvc", "EventDataSvc", "Name of the data service to use" };
     Gaudi::Property<bool>        m_ignoreMissing{ this, "IgnoreMissing", false,
-                                           "if True,  missing objects will not beconsidered an error" };
+                                                  "if True,  missing objects will not beconsidered an error" };
     SmartIF<IDataProviderSvc>    m_dataProvider;
   };
 

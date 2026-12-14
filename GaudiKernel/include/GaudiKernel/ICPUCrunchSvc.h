@@ -16,7 +16,7 @@
 class ICPUCrunchSvc : virtual public IService {
 
 public:
-  virtual ~ICPUCrunchSvc(){};
+  virtual ~ICPUCrunchSvc() {};
 
   DeclareInterfaceID( ICPUCrunchSvc, 1, 0 );
 

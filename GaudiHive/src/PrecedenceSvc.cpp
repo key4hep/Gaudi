@@ -226,11 +226,11 @@ StatusCode PrecedenceSvc::iterate( EventSlot& slot, const Cause& cause ) {
 
   if ( Cause::source::Task == cause.m_source ) {
     ON_VERBOSE verbose() << "Triggering bottom-up traversal at node '" << cause.m_sourceName << "'" << endmsg;
-    auto       visitor = concurrency::DecisionUpdater( slot, cause, m_dumpPrecTrace );
+    auto visitor = concurrency::DecisionUpdater( slot, cause, m_dumpPrecTrace );
     m_PRGraph.getAlgorithmNode( cause.m_sourceName )->accept( visitor );
   } else {
     ON_VERBOSE verbose() << "Triggering top-down traversal at the root node" << endmsg;
-    auto       visitor = concurrency::Supervisor( slot, cause, m_dumpPrecTrace );
+    auto visitor = concurrency::Supervisor( slot, cause, m_dumpPrecTrace );
     m_PRGraph.getHeadNode()->accept( visitor );
   }
 
@@ -259,7 +259,7 @@ StatusCode PrecedenceSvc::simulate( EventSlot& slot ) const {
 
   while ( !CFRulesResolved( slot ) ) {
     cntr += 1;
-    int      prevAlgosNum = visitor.m_nodesSucceeded;
+    int prevAlgosNum = visitor.m_nodesSucceeded;
     ON_DEBUG debug() << "  Proceeding with iteration #" << cntr << endmsg;
     prevNodeDecisions = slot.controlFlowState;
     m_PRGraph.getHeadNode()->accept( visitor );
@@ -329,7 +329,7 @@ void PrecedenceSvc::dumpPrecedenceRules( const EventSlot& slot ) {
   std::string fileName;
   if ( m_dumpPrecRulesFile.empty() ) {
     const auto& eventID = slot.eventContext->eventID();
-    fileName            = "rules_evt-" + std::to_string( eventID.event_number() ) + "_slot-" +
+    fileName = "rules_evt-" + std::to_string( eventID.event_number() ) + "_slot-" +
                std::to_string( slot.eventContext->slot() ) + "_run-" + std::to_string( eventID.run_number() ) +
                ".graphml";
   } else {
@@ -356,7 +356,7 @@ void PrecedenceSvc::dumpPrecedenceTrace( const EventSlot& slot ) {
   std::string fileName;
   if ( m_dumpPrecTraceFile.empty() ) {
     const auto& eventID = slot.eventContext->eventID();
-    fileName            = "trace_evt-" + std::to_string( eventID.event_number() ) + "_slot-" +
+    fileName = "trace_evt-" + std::to_string( eventID.event_number() ) + "_slot-" +
                std::to_string( slot.eventContext->slot() ) + "_run-" + std::to_string( eventID.run_number() ) +
                ".graphml";
   } else {

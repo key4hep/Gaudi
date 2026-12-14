@@ -332,8 +332,7 @@ namespace Gaudi::Accumulators {
       atVar.fetch_add( value, std::memory_order_relaxed );
     } else {
       auto current = BaseValueHandler<Arithmetic, atomicity::full>::getValue( atVar );
-      while ( !atVar.compare_exchange_weak( current, current + value ) )
-        ;
+      while ( !atVar.compare_exchange_weak( current, current + value ) );
     }
   }
 
@@ -401,8 +400,7 @@ namespace Gaudi::Accumulators {
     static constexpr OutputType DefaultValue() { return Initial::value(); }
     static void                 merge( InternalType& a, Arithmetic b ) noexcept {
       Arithmetic prev_value = BaseValueHandler<Arithmetic, atomicity::full>::getValue( a );
-      while ( Compare{}( b, prev_value ) && !a.compare_exchange_weak( prev_value, b ) )
-        ;
+      while ( Compare{}( b, prev_value ) && !a.compare_exchange_weak( prev_value, b ) );
     }
   };
 
@@ -1135,12 +1133,12 @@ namespace Gaudi::Accumulators {
     friend void   mergeAndReset( BinomialCounter& c, BinomialCounter& o ) { c.mergeAndReset( o ); }
     friend void   to_json( nlohmann::json& j, BinomialCounter const& c ) {
       j = { { "type", c.typeString },
-              { "empty", c.nEntries() == 0 },
-              { "nEntries", c.nTrueEntries() + c.nFalseEntries() },
-              { "nTrueEntries", c.nTrueEntries() },
-              { "nFalseEntries", c.nFalseEntries() },
-              { "efficiency", c.efficiency() },
-              { "efficiencyErr", c.efficiencyErr() } };
+            { "empty", c.nEntries() == 0 },
+            { "nEntries", c.nTrueEntries() + c.nFalseEntries() },
+            { "nTrueEntries", c.nTrueEntries() },
+            { "nFalseEntries", c.nFalseEntries() },
+            { "efficiency", c.efficiency() },
+            { "efficiencyErr", c.efficiencyErr() } };
     }
     static BinomialCounter fromJSON( const nlohmann::json& j ) {
       return BinomialAccumulator<Atomicity, Arithmetic>::extractJSONData( j, { "nTrueEntries", "nFalseEntries" } );
@@ -1196,8 +1194,8 @@ namespace Gaudi::Accumulators {
     friend void   mergeAndReset( MsgCounter& c, MsgCounter& o ) { c.mergeAndReset( o ); }
     friend void   to_json( nlohmann::json& j, MsgCounter const& c ) {
       j = { { "type", c.typeString },  { "empty", c.value() == 0 },
-              { "nEntries", c.value() }, { "level", level },
-              { "max", c.max },          { "msg", c.msg } };
+            { "nEntries", c.value() }, { "level", level },
+            { "max", c.max },          { "msg", c.msg } };
     }
     static MsgCounter fromJSON( const nlohmann::json& j ) {
       return { j.at( "msg" ).get<std::string>(), j.at( "max" ).get<unsigned long>(),

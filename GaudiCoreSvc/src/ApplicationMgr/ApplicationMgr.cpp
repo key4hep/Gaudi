@@ -206,20 +206,20 @@ protected:
   SmartIF<DLLClassManager> m_classManager;   ///< Reference to the class manager
 
   Gaudi::Property<int>                      m_SIGo{ this, "Go", 0,
-                               [this]( auto& ) {
+                                                    [this]( auto& ) {
                                  // Re-initialize everything
                                  this->reinitialize().ignore();
                                  // Execute a number of events
                                  this->executeRun( m_evtMax ).ignore();
-                               },
-                               "For SI's \"Go\" command via callback" };
+                                                    },
+                                                    "For SI's \"Go\" command via callback" };
   Gaudi::Property<int>                      m_SIExit{ this, "Exit", 0,
-                                 [this]( auto& ) {
+                                                      [this]( auto& ) {
                                    finalize().ignore();
                                    terminate().ignore();
                                    ::exit( 0 );
-                                 },
-                                 "For SI's \"Exit\" command via callback" };
+                                                      },
+                                                      "For SI's \"Exit\" command via callback" };
   Gaudi::Property<std::vector<std::string>> m_topAlgNameList{ this,
                                                               "TopAlg",
                                                               {},
@@ -276,7 +276,7 @@ protected:
   Gaudi::Property<std::string> m_appVersion{ this, "AppVersion", {}, "The version of the application" };
   Gaudi::Property<bool>        m_actHistory{ this, "ActivateHistory", false, "Activate HistorySvc" };
   Gaudi::Property<int>         m_pluginDebugLevel{ this, "PluginDebugLevel", 0,
-                                           [this]( auto& ) {
+                                                   [this]( auto& ) {
                                              // Setup debug level for the plugin system
                                              if ( m_pluginDebugLevel.value() ) {
                                                MsgStream log( m_messageSvc, this->name() );
@@ -285,8 +285,8 @@ protected:
                                                    << m_pluginDebugLevel.value() << endmsg;
                                              }
                                              Gaudi::PluginService::SetDebug( m_pluginDebugLevel );
-                                           },
-                                           "Debug level for the plugin system" };
+                                                   },
+                                                   "Debug level for the plugin system" };
 
   Gaudi::Property<std::vector<std::string>> m_createSvcNameList{
       this, "CreateSvc", {}, "List of extra services to be created" };
@@ -1276,7 +1276,7 @@ StatusCode ApplicationMgr::decodeDllNameList() {
         newList.push_back( it ); // first instance of this module
       } else {
         ++duplicateList[it];
-      }                // module listed multiple times
+      } // module listed multiple times
       ++dllInList[it]; // increment count for this module
     }
   }

@@ -35,8 +35,8 @@ public:
   /// the finalization of the algorithm
   StatusCode finalize() override;
 
-  GPUCruncher( const std::string& name, // the algorithm instance name
-               ISvcLocator*       pSvc );     // the Service Locator
+  GPUCruncher( const std::string& name,   // the algorithm instance name
+               ISvcLocator*       pSvc ); // the Service Locator
 
   /// virtual & protected destructor
   virtual ~GPUCruncher(); // virtual & protected destructor

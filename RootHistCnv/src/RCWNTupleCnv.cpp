@@ -858,7 +858,7 @@ StatusCode RootHistCnv::RCWNTupleCnv::load( TTree* tree, INTuple*& refpObject )
       }
 
     } // end litr
-  }   // end bitr
+  } // end bitr
 
   log << MSG::DEBUG << "Total buffer size of NTuple: " << totsize << " Bytes." << endmsg;
 

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -395,8 +395,8 @@ namespace {
   // ============================================================================
   template <typename HISTO>
   long _nEntries( const HISTO* histo,
-                  const int    imin, // minimal bin number (included)
-                  const int    imax )   // maximal bin number (not included)
+                  const int    imin,  // minimal bin number (included)
+                  const int    imax ) // maximal bin number (not included)
   {
     if ( !histo ) { return s_long_bad; }                          // RETURN
     if ( imin == imax ) { return 0; }                             // RETURN
@@ -437,8 +437,8 @@ namespace {
   // ============================================================================
   template <typename HISTO>
   double _nEntriesFrac( const HISTO* histo,
-                        const int    imin, // minimal bin number (included)
-                        const int    imax )   // maximal bin number (not included)
+                        const int    imin,  // minimal bin number (included)
+                        const int    imax ) // maximal bin number (not included)
   {
     if ( !histo ) { return s_bad; } // RETURN
     const auto N = histo->allEntries();
@@ -472,8 +472,8 @@ namespace {
   // ============================================================================
   template <typename HISTO>
   double _nEntriesFracErr( const HISTO* histo,
-                           const int    imin, // minimal bin number (included)
-                           const int    imax )   // maximal bin number (not included)
+                           const int    imin,  // minimal bin number (included)
+                           const int    imax ) // maximal bin number (not included)
   {
     if ( !histo ) { return s_bad; } // RETURN
     //
@@ -806,8 +806,8 @@ long Gaudi::Utils::HistoStats::nEntries( const AIDA::IProfile1D* histo, const in
  */
 // ============================================================================
 long Gaudi::Utils::HistoStats::nEntries( const AIDA::IHistogram1D* histo,
-                                         const int                 imin, // minimal bin number (included)
-                                         const int                 imax )                // maximal bin number (not included)
+                                         const int                 imin,  // minimal bin number (included)
+                                         const int                 imax ) // maximal bin number (not included)
 {
   return _nEntries( histo, imin, imax );
 }
@@ -821,8 +821,8 @@ long Gaudi::Utils::HistoStats::nEntries( const AIDA::IHistogram1D* histo,
  */
 // ============================================================================
 long Gaudi::Utils::HistoStats::nEntries( const AIDA::IProfile1D* histo,
-                                         const int               imin, // minimal bin number (included)
-                                         const int               imax )              // maximal bin number (not included)
+                                         const int               imin,  // minimal bin number (included)
+                                         const int               imax ) // maximal bin number (not included)
 {
   return _nEntries( histo, imin, imax );
 }
@@ -860,8 +860,8 @@ double Gaudi::Utils::HistoStats::nEntriesFrac( const AIDA::IProfile1D* histo, co
  */
 // ============================================================================
 double Gaudi::Utils::HistoStats::nEntriesFrac( const AIDA::IHistogram1D* histo,
-                                               const int                 imin, // minimal bin number (included)
-                                               const int                 imax )                // maximal bin number (not included)
+                                               const int                 imin,  // minimal bin number (included)
+                                               const int                 imax ) // maximal bin number (not included)
 {
   return _nEntriesFrac( histo, imin, imax );
 }
@@ -875,8 +875,8 @@ double Gaudi::Utils::HistoStats::nEntriesFrac( const AIDA::IHistogram1D* histo,
  */
 // ============================================================================
 double Gaudi::Utils::HistoStats::nEntriesFrac( const AIDA::IProfile1D* histo,
-                                               const int               imin, // minimal bin number (included)
-                                               const int               imax )              // maximal bin number (not included)
+                                               const int               imin,  // minimal bin number (included)
+                                               const int               imax ) // maximal bin number (not included)
 {
   return _nEntriesFrac( histo, imin, imax );
 }
@@ -914,8 +914,8 @@ double Gaudi::Utils::HistoStats::nEntriesFracErr( const AIDA::IProfile1D* histo,
  */
 // ============================================================================
 double Gaudi::Utils::HistoStats::nEntriesFracErr( const AIDA::IHistogram1D* histo,
-                                                  const int                 imin, // minimal bin number (included)
-                                                  const int                 imax )                // maximal bin number (not included)
+                                                  const int                 imin,  // minimal bin number (included)
+                                                  const int                 imax ) // maximal bin number (not included)
 {
   return _nEntriesFracErr( histo, imin, imax );
 }
@@ -929,8 +929,8 @@ double Gaudi::Utils::HistoStats::nEntriesFracErr( const AIDA::IHistogram1D* hist
  */
 // ============================================================================
 double Gaudi::Utils::HistoStats::nEntriesFracErr( const AIDA::IProfile1D* histo,
-                                                  const int               imin, // minimal bin number (included)
-                                                  const int               imax )              // maximal bin number (not included)
+                                                  const int               imin,  // minimal bin number (included)
+                                                  const int               imax ) // maximal bin number (not included)
 {
   return _nEntriesFracErr( histo, imin, imax );
 }

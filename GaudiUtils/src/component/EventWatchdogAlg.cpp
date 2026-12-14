@@ -130,7 +130,7 @@ namespace Gaudi {
   private:
     Gaudi::CheckedProperty<unsigned int> m_eventTimeout{ this, "EventTimeout", 600,
                                                          "Number of seconds allowed to process a single event." };
-    Gaudi::Property<bool>                m_abortOnTimeout{ this, "AbortOnTimeout", false,
+    Gaudi::Property<bool> m_abortOnTimeout{ this, "AbortOnTimeout", false,
                                             "If set to true, the application is killed when we reach the timeout." };
     Gaudi::Property<bool> m_stackTrace{ this, "StackTrace", false, "Whether to print the stack-trace on timeout." };
   };

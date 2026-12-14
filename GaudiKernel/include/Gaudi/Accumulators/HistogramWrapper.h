@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -150,8 +150,7 @@ namespace Gaudi::Accumulators {
       // properties are used as identifiers in python and thus cannot anything alse than _, letters and numbers
       // we thus replace anything else with '_' in the property names
       std::string name = m_name;
-      std::replace_if(
-          begin( name ), end( name ), []( auto& c ) { return !std::isalnum( c ); }, '_' );
+      std::replace_if( begin( name ), end( name ), []( auto& c ) { return !std::isalnum( c ); }, '_' );
       return name;
     }
     std::string titlePropertyName() const { return std::format( "{}_Title", basePropertyName() ); }

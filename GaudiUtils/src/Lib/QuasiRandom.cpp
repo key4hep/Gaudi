@@ -41,7 +41,7 @@ namespace Gaudi::Utils::QuasiRandom {
       // FIXME: this might do something different on big endian vs. small endian machines...
       std::uint32_t x = std::uint32_t( s[i * 4] ) | std::uint32_t( s[i * 4 + 1] ) << 8 |
                         std::uint32_t( s[i * 4 + 2] ) << 16 | std::uint32_t( s[i * 4 + 3] ) << 24;
-      state = mix32( state, x );
+      state           = mix32( state, x );
     }
     return state;
   }

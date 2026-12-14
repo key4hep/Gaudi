@@ -246,8 +246,8 @@ StatusCode JobOptionsSvc::readOptions( std::string_view file, std::string_view p
   gp::Units         units;
   gp::PragmaOptions pragma;
   gp::Node          ast;
-  StatusCode        sc = gp::ReadOptions( file, path, &messages, &catalog, &units, &pragma, &ast ) ? StatusCode::SUCCESS
-                                                                                                   : StatusCode::FAILURE;
+  StatusCode sc = gp::ReadOptions( file, path, &messages, &catalog, &units, &pragma, &ast ) ? StatusCode::SUCCESS
+                                                                                            : StatusCode::FAILURE;
 
   if ( sc.isSuccess() ) {
     if ( pragma.IsPrintOptions() ) { info() << "Print options" << std::endl << catalog << endmsg; }

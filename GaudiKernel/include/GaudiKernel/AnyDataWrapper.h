@@ -42,7 +42,7 @@ struct AnyDataWrapperBase : DataObject {
     template <typename T>
     Ptr( T const* t ) : m_ptr{ t }, m_type{ typeid( T ) } {}
 
-    operator void const*() const { return m_ptr; }
+                    operator void const*() const { return m_ptr; }
     std::type_index type() const { return m_type; }
 
     template <typename T>

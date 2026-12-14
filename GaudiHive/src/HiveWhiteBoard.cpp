@@ -136,9 +136,9 @@ protected:
   Gaudi::Property<std::string>              m_loader{ this, "DataLoader", "EventPersistencySvc", "" };
   Gaudi::Property<size_t>                   m_slots{ this, "EventSlots", 1, "number of event slots" };
   Gaudi::Property<bool>                     m_forceLeaves{ this, "ForceLeaves", false,
-                                       "force creation of default leaves on registerObject" };
+                                                           "force creation of default leaves on registerObject" };
   Gaudi::Property<bool>                     m_enableFaultHdlr{ this, "EnableFaultHandler", false,
-                                           "enable incidents on data creation requests" };
+                                                               "enable incidents on data creation requests" };
   Gaudi::Property<std::vector<std::string>> m_inhibitPathes{ this, "InhibitPaths", {}, "inhibited leaves" };
 
   /// Pointer to data loader service

@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2025 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -283,9 +283,9 @@ namespace Gaudi::Parsers {
       auto const setY = ph::bind( &ResultT::SetY, qi::_val, qi::_1 );
       auto const setZ = ph::bind( &ResultT::SetZ, qi::_val, qi::_1 );
       list            = -( enc::no_case[qi::lit( "x" ) | qi::lit( "px" )] >> ':' ) >> scalar[setX] >> ',' >>
-             -( enc::no_case[qi::lit( "y" ) | qi::lit( "py" )] >> ':' ) >> scalar[setY] >> ',' >>
-             -( enc::no_case[qi::lit( "z" ) | qi::lit( "pz" )] >> ':' ) >> scalar[setZ];
-      point = list | rep::confix( '(', ')' )[list] | rep::confix( '[', ']' )[list];
+                        -( enc::no_case[qi::lit( "y" ) | qi::lit( "py" )] >> ':' ) >> scalar[setY] >> ',' >>
+                        -( enc::no_case[qi::lit( "z" ) | qi::lit( "pz" )] >> ':' ) >> scalar[setZ];
+      point           = list | rep::confix( '(', ')' )[list] | rep::confix( '[', ']' )[list];
     }
   };
 

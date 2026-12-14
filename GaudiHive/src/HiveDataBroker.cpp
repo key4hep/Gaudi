@@ -147,7 +147,7 @@ public:
 
 private:
   Gaudi::Property<std::string>              m_dataLoader{ this, "DataLoader", "",
-                                             "Attribute any unmet input dependencies to this Algorithm" };
+                                                          "Attribute any unmet input dependencies to this Algorithm" };
   Gaudi::Property<std::vector<std::string>> m_producers{
       this, "DataProducers", {}, "List of algorithms to be used to resolve data dependencies" };
 

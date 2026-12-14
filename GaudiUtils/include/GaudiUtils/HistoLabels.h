@@ -215,5 +215,5 @@ namespace Gaudi {
 
       // --------------------------------------------------------------------------
     } // namespace Histos
-  }   // namespace Utils
+  } // namespace Utils
 } // namespace Gaudi
