@@ -175,7 +175,7 @@ gaudi_add_executable(FunctionalTraits_test
                     SOURCES src/FunctionalAlgorithms/Traits_test.cpp
                     LINK Gaudi::Functional GaudiKernel
                     TEST)
-gaudi_add_pytest(tests/pytest)
+gaudi_add_pytest(tests/pytest DEPENDS GaudiPluginService)
 
 # Reuse the positive control's compiler command for the negative tests, without
 # invoking the build tool or writing into the build tree during CTest.
