@@ -1,13 +1,5 @@
-/***********************************************************************************\
-* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
-*                                                                                   *
-* This software is distributed under the terms of the Apache version 2 licence,     *
-* copied verbatim in the file "LICENSE".                                            *
-*                                                                                   *
-* In applying this licence, CERN does not waive the privileges and immunities       *
-* granted to it by virtue of its status as an Intergovernmental Organization        *
-* or submit itself to any jurisdiction.                                             *
-\***********************************************************************************/
+// SPDX-FileCopyrightText: 1998 CERN for the benefit of the LHCb and ATLAS collaborations
+// SPDX-License-Identifier: Apache-2.0
 #ifdef __ICC
 // disable icc warning #279: controlling expression is constant
 // ... a lot of noise produced by the boost/filesystem/operations.hpp

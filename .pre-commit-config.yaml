@@ -28,16 +28,15 @@ repos:
     -   id: ruff-format
 -   repo: local
     hooks:
-    -   id: copyright-year
-        name: update copyright year
-        language: script
-        entry: utils/update_copyright_year.py
-        types_or: [c++, c, python, cmake, xml, yaml]
+    -   id: check-copyright
+        name: ensure copyright notice
+        language: pygrep
+        args: [--negate]
+        entry: 'SPDX-FileCopyrightText:'
+        types_or: [c++, c, python, cmake]
         exclude: |
             (?x)(
                 ci-utils/preset-.*\.cmake|
-                lhcbproject\.yml|
-                tests/.*\.yaml|
                 \.clang-format
             )
     -   id: merge-conflicts

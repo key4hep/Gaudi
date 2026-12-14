@@ -1,4 +1,6 @@
-// Copyright 2011 alexander.mazurov@gmail.com
+// SPDX-FileCopyrightText: 2011 CERN for the benefit of the LHCb and ATLAS collaborations
+// SPDX-License-Identifier: Apache-2.0
+// Author: alexander.mazurov@gmail.com
 #pragma once
 
 #include "Position.h"

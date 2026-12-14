@@ -1,13 +1,5 @@
-/***********************************************************************************\
-* (c) Copyright 2013-2022 CERN for the benefit of the LHCb and ATLAS collaborations *
-*                                                                                   *
-* This software is distributed under the terms of the Apache version 2 licence,     *
-* copied verbatim in the file "LICENSE".                                            *
-*                                                                                   *
-* In applying this licence, CERN does not waive the privileges and immunities       *
-* granted to it by virtue of its status as an Intergovernmental Organization        *
-* or submit itself to any jurisdiction.                                             *
-\***********************************************************************************/
+// SPDX-FileCopyrightText: 2013 CERN for the benefit of the LHCb and ATLAS collaborations
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Compile-time test for all known PluginService use-cases
  *
@@ -77,7 +69,7 @@ BOOST_AUTO_TEST_CASE( source_location ) {
   Registry&            reg   = Registry::instance();
   Registry::Properties props = reg.getInfo( "Component1" ).properties;
 
-  BOOST_CHECK( props["declaration_location"] == "UseCasesLib.cpp:37" );
+  BOOST_CHECK( props["declaration_location"] == "UseCasesLib.cpp:29" );
 }
 
 BOOST_AUTO_TEST_CASE( custom_factory ) {

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2021 CERN for the benefit of the LHCb and ATLAS collaborations
+# SPDX-License-Identifier: Apache-2.0
 #
 # Configuration file for the Sphinx documentation builder.
 #
@@ -20,7 +22,7 @@ from pathlib import Path
 # -- Project information -----------------------------------------------------
 
 project = "Gaudi"
-copyright = "1998-2023, CERN for the benefit of the LHCb and ATLAS collaborations"
+copyright = "2018, CERN for the benefit of the LHCb and ATLAS collaborations"
 author = "The Gaudi Developers"
 
 # The short X.Y version
