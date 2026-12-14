@@ -93,4 +93,6 @@ def pytest_sessionfinish(session, exitstatus):
         sanitized_value = XSS.escape(sanitize_for_xml(str(value)))
         # workaround for a limitation of CTestXML2HTML
         key = key.replace("/", "_")
+        # the name is an attribute value: quotes in test ids (e.g. 'say "hi"') must be escaped
+        key = XSS.escape(sanitize_for_xml(key), {'"': "&quot;"})
         print(template.format(name=key, value=sanitized_value), end="")
