@@ -6,6 +6,113 @@ Project Coordinators: Marco Clemencic @clemenci, Charles Leggett @leggett, Frank
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
 
+## [v41r1](https://gitlab.cern.ch/gaudi/Gaudi/-/releases/v41r1) - 2026-12-14
+This release modernises the code base and builds (C++20/23, clang-format 22, SPDX
+copyright headers, removal of the range-v3 dependency) and brings several new
+features, including strict enum property declarations, configurable input handles
+with concurrent RNG support in Gaudi::Functional, nested float vector properties,
+RNTuple output for the generic NTuple writer, and the `gaudiexec`/`Gaudi.Exec`
+tool imported from LHCb. DataHandles now use the EventContext, with backwards
+compatibility preserved, and a number of concurrency, ownership and memory bugs
+are fixed. Documentation and CI were also overhauled.
+
+A special thanks to all the people that contributed to this release:
+@alperezc,
+@bstanisl,
+@bvandijk,
+@cburr,
+@clemenci,
+@fwinkl,
+@graven,
+@jcarcell,
+@jonrob,
+@jzhuo,
+@mafila,
+@sponce,
+@thmadlen.
+
+### Changed
+- Replace old copyright notices with SPDX tags using only the first copyright year (gaudi/Gaudi!2166)
+- Update to clang-format 22.1.8 and reformat the code base (gaudi/Gaudi#380, gaudi/Gaudi!2136)
+- Use `std::views::zip` instead of `std::ranges::zip_view` for CUDA compatibility (gaudi/Gaudi!2165)
+- Clean up GaudiMP, GaudiMonitor, Hive, CommonSvc, CoreSvc, Utils, Kernel, examples and PluginService by dropping Boost and dead code, merging headers into sources and adopting modern C++ constructs (gaudi/Gaudi!2060, gaudi/Gaudi!2065, gaudi/Gaudi!2067, gaudi/Gaudi!2068, gaudi/Gaudi!2069, gaudi/Gaudi!2070, gaudi/Gaudi!2075, gaudi/Gaudi!2080, gaudi/Gaudi!2086, gaudi/Gaudi!2087, gaudi/Gaudi!2088, gaudi/Gaudi!2089, gaudi/Gaudi!2098, gaudi/Gaudi!2100, gaudi/Gaudi!2105, gaudi/Gaudi!2115)
+- Allow `DataObjectReadHandle<std::span<const T>>` to read compatible vectors and arrays without copying (gaudi/Gaudi!2131)
+- Modernise the code base using C++20 features such as `std::span` and `requires` expressions (gaudi/Gaudi!2125)
+- Suspend cling header parsing while `RootDataConnection` opens a ROOT file (gaudi/Gaudi!2134)
+- Keep `DataHandles` using `EventContext` fully backwards compatible and move code to source files (gaudi/Gaudi!2153)
+- Remove unneeded link dependencies and make header-only uses compile-only (gaudi/Gaudi!2151)
+- Give internal linkage to helpers used only in one source file (gaudi/Gaudi!2152)
+- Remove the unused and non-thread-safe incident handler timing from `IncidentSvc` (gaudi/Gaudi!2148)
+- Make `DataObjectHandle`s use `EventContext` when accessing the transient event store (gaudi/Gaudi!1888)
+- Replace deprecated `RVersion.h` include with `ROOT/RVersion.hxx` in `GenericNTupleWriter` (gaudi/Gaudi!2144)
+- Remove the `range-v3` dependency (gaudi/Gaudi#364, gaudi/Gaudi!2055)
+- Always use `std::filesystem` in `GaudiPluginService` (gaudi/Gaudi!2109)
+- Remove obsolete workarounds for GCC versions older than 13 (gaudi/Gaudi!2110)
+- Skip build and test jobs when changes only affect documentation (gaudi/Gaudi!2121)
+- Build Doxygen and Sphinx documentation in a single tree without CMake (gaudi/Gaudi!2120)
+- Align Doxygen and Sphinx documentation styling and add dark mode support (gaudi/Gaudi!2118)
+- Remove duplicated API reference entry from the Developers Guide (gaudi/Gaudi!2116)
+- Remove PHP and zip support for serving the Doxygen documentation (gaudi/Gaudi#430, gaudi/Gaudi!2113)
+- Publish Doxygen documentation as SquashFS images served natively by EOSWEB (gaudi/Gaudi!2112)
+- Rewrite the Gaudi developer guide with modern Gaudi features (gaudi/Gaudi!2064)
+- Simplify the implementation of `ProcStats` (gaudi/Gaudi!2047)
+- Strip redundant leading `.*` from `LineSkipper` regexps to avoid quadratic backtracking (gaudi/Gaudi!2061)
+- Remove legacy unused allocator benchmark fixture (gaudi/Gaudi!2032)
+- Drop unused example scripts from GaudiTestSuite and stop installing test scripts (gaudi/Gaudi!2050)
+
+### Added
+- Allow Gaudi properties to use C++ enums with enumerator names in job options and Python (gaudi/Gaudi!2149)
+- Add `gaudiexec`, a replacement for `gaudirun.py` based on LHCb's `lbexec` (gaudi/Gaudi!2126)
+- Support configurable input handles in `Gaudi::Functional`, including concurrent random-number generation (gaudi/Gaudi!2033)
+- Allow custom component factories in `GaudiConfig2` discovery via `ConfigurablesDB` (gaudi/Gaudi!2122)
+- Add `toyexp`, an example experiment with simulation, reconstruction and analysis using generic NTuple I/O (gaudi/Gaudi!2142)
+- Handle algorithm suspension in existing auditors, including active-time reporting for asynchronous algorithms (gaudi/Gaudi!2145)
+- Modernise the generic NTuple writer and add RNTuple output support (gaudi/Gaudi!1942)
+- Add a Doxygen documentation page to the Sphinx website and remove legacy `web_helpers` (gaudi/Gaudi!2114)
+- Document the Gaudi release process in the developer guide (gaudi/Gaudi!2053)
+- Allow nested `std::vector<float>` properties for algorithms (gaudi/Gaudi!2071)
+
+### Fixed
+- Escape quotes in `DartMeasurement` names so CTest XML output is well-formed (gaudi/Gaudi!2172)
+- Fix duplicated owner prefixes in `GaudiConfig2` private-tool handles that caused wrong tool settings to be used (gaudi/Gaudi!2150)
+- Lock event-slot stores reached through `IRegistry::dataSvc()` in `HiveWhiteBoard` (gaudi/Gaudi#424, gaudi/Gaudi!2046)
+- Remove unused `this` lambda capture in `DataHandleMixin::initialize` to fix a Clang warning (gaudi/Gaudi!2158)
+- Make `EventWatchdogAlg` unblock `SIGQUIT` and fall back to `std::abort()` on timeout (gaudi/Gaudi#428, gaudi/Gaudi!2085)
+- Restore `gDirectory` with `TDirectory::TContext` in `RootHistCnv` to avoid dangling pointers (gaudi/Gaudi!2107)
+- Export the configured plugin install directory as default for downstream builds (gaudi/Gaudi#427, gaudi/Gaudi!2155)
+- Fix intermittent CI failures in `CPUCrunchSvc` scaling, shared-working-directory tests and `test_reentalg` (gaudi/Gaudi!2156)
+- Restore `IncidentSvc` dispatch state and preserve exception types when listeners throw (gaudi/Gaudi!2132)
+- Include the component instance name when reporting job-option binding failures (gaudi/Gaudi!2104)
+- Fix GCC 16 build issues with modules by adding a missing include and adjusting declarations (gaudi/Gaudi!2108)
+- Fix `EvtStoreSvc::removePreLoadItem` to remove only the requested preloaded item (gaudi/Gaudi!2124)
+- Fix `EvtStoreSvc` ownership handling, slot accounting and subtree path lookups (gaudi/Gaudi!2129)
+- Fix a read-after-free in `THistSvc::finalize` when freeing shared histogram vectors (gaudi/Gaudi!2139)
+- Fix stale histogram indices in `THistSvc` after removing an object (gaudi/Gaudi!2137)
+- Return failure from `RndmGenSvc::initialize()` when no random engine is available (gaudi/Gaudi!2138)
+- Fix inverted comparison and potential overflow in `CPUCrunchSvc` calibration (gaudi/Gaudi!2140)
+- Disable Clang warnings in `genreflex` to suppress false positives (gaudi/Gaudi!2111)
+- Fix a possible null pointer dereference in `AlgResourcePool` when algorithm creation fails (gaudi/Gaudi!2103)
+- Increase the simple avalanche scheduler test timeout to 180 seconds (gaudi/Gaudi!2102)
+- Declare the whiteboard output stream's writer dependency to fix a ROOT I/O race (gaudi/Gaudi!2082)
+- Filter the `ROOT_OBJECT_AUTO_REGISTRATION=0` notice from test output comparisons (gaudi/Gaudi!2096)
+- Drain remaining subprocess output after process exit in `GaudiTesting` (gaudi/Gaudi!2094)
+- Stop submitting and drain pending events in `HiveSlimEventLoopMgr` after an event failure (gaudi/Gaudi!2081)
+- Wait for `PeriodicAction` calls instead of racing fixed sleeps in the test (gaudi/Gaudi!2062)
+- Update per-slot event status atomically in `AlgExecStateSvc` to prevent races (gaudi/Gaudi#422, gaudi/Gaudi!2049)
+- Make `IODataManager` own connection entries and track duplicate-FID datasets by PFN (gaudi/Gaudi#411, gaudi/Gaudi!2063)
+- Register the fallback `IOpaqueAddress` for never-written NTuples to fix a memory leak (gaudi/Gaudi#418, gaudi/Gaudi!2041)
+- Avoid dangling references to default `EventContext` temporaries in `AuditorGuard` (gaudi/Gaudi#421, gaudi/Gaudi!2045)
+- Run `AvalancheSchedulerSvc::dumpState()` on the scheduler thread to avoid data races (gaudi/Gaudi#425, gaudi/Gaudi!2059)
+- Compute histogram statistics with a numerically stable algorithm (gaudi/Gaudi!2072)
+- Notify `FileSvc` output listeners after all services have initialized (gaudi/Gaudi!2078)
+- Make the `reference_path` pytest fixture always yield `None` or an absolute path (gaudi/Gaudi!2051)
+- Avoid initialising ROOT in `genconf` to reduce start-up time (gaudi/Gaudi!2076)
+- Add a pre-commit check for git merge conflict markers and remove existing ones (gaudi/Gaudi!2074)
+- Increase the default fiber stack size to 16 MiB and make it configurable (gaudi/Gaudi!2044)
+- Increase timeout and reduce CPUCruncher runtime in timeout-prone GaudiHive tests (gaudi/Gaudi!2054)
+- Add missing `<mutex>` includes to `H2D.h`, `H3D.h` and `P1D.h` (gaudi/Gaudi!2066)
+
+
 ## [v41r0](https://gitlab.cern.ch/gaudi/Gaudi/-/releases/v41r0) - 2026-09-28
 This is the first release of the 41 series. It modernises the build and development setup
 (native Pixi/Conda environments, ARM CI, LCG_108c/LCG_110) and adds a number of new features,
