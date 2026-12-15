@@ -56,7 +56,7 @@ namespace Gaudi::TestSuite {
 
   struct ToolConsumer final : Gaudi::Functional::Consumer<void( IMyTool const& ), BaseClass_t> {
     ToolConsumer( const std::string& name, ISvcLocator* svcLoc )
-        : Consumer( name, svcLoc, { "MyTool", "MyExampleTool" } ) {}
+        : Consumer( name, svcLoc, { "MyTool", "Gaudi::TestSuite::MyExampleTool/MyExampleTool" } ) {}
 
     void operator()( IMyTool const& tool ) const override { tool(); }
   };
