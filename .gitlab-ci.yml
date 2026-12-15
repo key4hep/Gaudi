@@ -400,6 +400,14 @@ pre-commit-checks:
     expire_in: 1 week
   interruptible: true
 
+# pixi.lock must match pixi.toml (see the issue about synchronizing the lock)
+pixi-lock-check:
+  rules: *rules_code_changes
+  image: registry.cern.ch/ghcr.io/prefix-dev/pixi:latest
+  script:
+    - pixi lock --check
+  interruptible: true
+
 ### Documentation
 # The Sphinx website is built with Pixi (see "pixi run docs-sphinx" to build it
 # locally)
