@@ -65,10 +65,9 @@ void ChronoAuditor::before( std::string const& evt, std::string const& caller, E
 }
 
 void ChronoAuditor::after( std::string const& evt, std::string const& caller, EventContext const&, const StatusCode& ) {
+  if ( evt == Gaudi::IAuditor::Execute ) { chronoSvc()->chronoStop( i_activeId( caller ) ); }
   chronoSvc()->chronoStop( i_id( evt, caller ) );
-  if ( evt == Gaudi::IAuditor::Execute ) {
-    chronoSvc()->chronoStop( i_activeId( caller ) );
-  } else if ( evt == Gaudi::IAuditor::Suspension ) {
+  if ( evt == Gaudi::IAuditor::Suspension ) {
     if ( auto* active = isActive( caller ) ) active->resume();
   }
 }
