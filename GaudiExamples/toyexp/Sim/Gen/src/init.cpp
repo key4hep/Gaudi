@@ -3,7 +3,7 @@
 #include <Gaudi/Functional/Transformer.h>
 #include <Gaudi/Property.h>
 #include <GaudiKernel/EventContext.h>
-#include <fmt/format.h>
+#include <format>
 #include <string>
 #include <toyexp/mc/gen_header.h>
 
@@ -19,7 +19,7 @@ namespace toyexp::mc::gen {
     StatusCode initialize() override {
       return Transformer::initialize().andThen( [this]() {
         if ( m_base_seed == 0 ) {
-          error() << fmt::format( "the property {}.{} must be explicitly set", name(), m_base_seed.name() ) << endmsg;
+          error() << std::format( "the property {}.{} must be explicitly set", name(), m_base_seed.name() ) << endmsg;
           return StatusCode::FAILURE;
         }
         return StatusCode::SUCCESS;

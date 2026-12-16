@@ -5,7 +5,7 @@
 #include <vector>
 
 // this is needed to format std::vector
-#include <fmt/ranges.h>
+#include <format>
 
 // Catch2 v3
 #include <catch2/catch_template_test_macros.hpp>
@@ -51,8 +51,8 @@ namespace {
 TEMPLATE_TEST_CASE( "fmt property formatting", "", int, double, std::vector<int>, std::string ) {
   test_data<TestType>       data;
   Gaudi::Property<TestType> p{ std::string{ data.name }, data.value };
-  CHECK( fmt::format( "{}", p ) == data.fmt );
-  CHECK( fmt::format( "{:?}", p ) == data.dbg );
+  CHECK( std::format( "{}", p ) == data.fmt );
+  CHECK( std::format( "{:?}", p ) == data.dbg );
 }
 
 // TODO: As of C++20, <format> does not yet support ranges

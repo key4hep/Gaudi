@@ -43,7 +43,7 @@
 #include <boost/tokenizer.hpp>
 
 #include <exception>
-#include <fmt/format.h>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
@@ -627,7 +627,7 @@ void configGenerator::genImport( std::ostream& s, std::string_view frmt, std::st
     // Prepare import string
     mod = m_configurable[component_t::Module].substr( pos, nxtpos - pos );
     std::ostringstream import_cmd;
-    import_cmd << fmt::format( fmt::runtime( frmt ), mod );
+    import_cmd << std::vformat( frmt, std::make_format_args( mod ) );
 
     // append a normal import_cmd or a try/except enclosed one depending
     // on availability of a fall-back module (next in the list)

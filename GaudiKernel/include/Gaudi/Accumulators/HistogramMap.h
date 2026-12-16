@@ -4,7 +4,7 @@
 
 #include <Gaudi/Accumulators/StaticHistogram.h>
 
-#include <fmt/format.h>
+#include <format>
 
 #include <map>
 #include <mutex>
@@ -14,14 +14,14 @@ namespace Gaudi::Accumulators {
   namespace details {
 
     /**
-     * Default formating for histogram names and title, only calling fmt::format
+     * Default formating for histogram names and title, only calling std::format
      * on the text given at construction and passing the key as argument
      */
     template <typename Key>
     struct FormatHistDefaultT {
       std::string text;
       FormatHistDefaultT( std::string_view t ) : text{ t } {}
-      auto operator()( Key k ) { return fmt::format( fmt::runtime( text ), k ); }
+      auto operator()( Key k ) { return std::vformat( text, std::make_format_args( k ) ); }
     };
 
     /**
@@ -105,9 +105,9 @@ namespace Gaudi::Accumulators {
    *   // Titles will be "Title <S> (<N>)"
    *   Gaudi::Accumulators::HistogramMap<std::pair<int, std::string>, Gaudi::Accumulators::Histogram<1>> histoCustom{
    *     &algo,
-   *     []( std::pair<int, std::string> const& p ) { return fmt::format( "GaudiH1D-{}-{}", p.first, p.second ); },
+   *     []( std::pair<int, std::string> const& p ) { return std::format( "GaudiH1D-{}-{}", p.first, p.second ); },
    *     []( std::pair<int, std::string> const& p ) {
-   *       return fmt::format( "Title {} ({})", p.first, p.second );
+   *       return std::format( "Title {} ({})", p.first, p.second );
    *     },
    *     { 21, -10.5, 10.5, "X" } };
    *   ++histoCustom[{3, "three"}][-10.0];

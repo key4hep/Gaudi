@@ -26,7 +26,7 @@
 
 #include "RCWNTupleCnv.h"
 
-#include <fmt/format.h>
+#include <format>
 
 #include <TLeafD.h>
 #include <TLeafF.h>
@@ -436,7 +436,7 @@ StatusCode RootHistCnv::RCWNTupleCnv::bookBuffered( const std::string& desc, INT
   std::lock_guard lock( m_mutex );
   fs::path        dir;
   if ( auto sc = bufferDirectory( dir ); !sc ) return sc;
-  const fs::path path = dir / fmt::format( "{:04}.ntbuf", m_nextBufferId++ );
+  const fs::path path = dir / std::format( "{:04}.ntbuf", m_nextBufferId++ );
 
   Buffered b{ desc, std::move( layout ), nullptr };
   try {
@@ -582,7 +582,7 @@ StatusCode RootHistCnv::RCWNTupleCnv::replay( IOpaqueAddress* pAddr, INTuple* nt
         tree->Fill();
       }
       if ( reader.entries() != entries )
-        throw std::runtime_error( fmt::format( "expected {} entries, found {}", entries, reader.entries() ) );
+        throw std::runtime_error( std::format( "expected {} entries, found {}", entries, reader.entries() ) );
       if ( tree->Write( "", TObject::kOverwrite ) == 0 ) throw std::runtime_error( "TTree::Write failed" );
     }
   } catch ( const std::exception& e ) {
@@ -608,7 +608,7 @@ StatusCode RootHistCnv::RCWNTupleCnv::replay( IOpaqueAddress* pAddr, INTuple* nt
     const double secs = std::chrono::duration<double>( std::chrono::steady_clock::now() - t0 ).count();
     log << MSG::INFO << "Built TTree with ID: " << desc << " \"" << nt->title() << "\" in directory " << pDir->GetPath()
         << " from disk buffer: " << entries << " entries, " << bytes << " bytes (" << stored << " on disk), "
-        << fmt::format( "{:.2f}", secs ) << " s" << endmsg;
+        << std::format( "{:.2f}", secs ) << " s" << endmsg;
   }
   return sc;
 }

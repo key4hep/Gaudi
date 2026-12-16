@@ -18,7 +18,7 @@
 #include <vector>
 
 // FMT include
-#include <fmt/format.h>
+#include <format>
 
 /**
  * @brief A service that keeps track of the execution state of Algorithm
