@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of running the application from saved options, --gdb and --wrap."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -81,6 +82,27 @@ def test_wrap_missing_command():
         f"{EXAMPLES}:do_nothing",
         OPTIONS_FN,
     )
+    assert proc.returncode == 127, proc
+    assert "Failed to start 'this-command-does-not-exist'" in proc.stderr
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root can search any directory")
+def test_wrap_missing_command_unsearchable_path(tmp_path):
+    # A directory in PATH which cannot be searched (e.g. on AFS without a
+    # token) must not turn a missing command into a permission error
+    unsearchable = tmp_path / "unsearchable"
+    unsearchable.mkdir(mode=0)
+    try:
+        proc = run_python(
+            "Gaudi.Exec",
+            "--wrap",
+            "this-command-does-not-exist",
+            f"{EXAMPLES}:do_nothing",
+            OPTIONS_FN,
+            env={**os.environ, "PATH": f"{unsearchable}:{os.environ['PATH']}"},
+        )
+    finally:
+        unsearchable.chmod(0o755)
     assert proc.returncode == 127, proc
     assert "Failed to start 'this-command-does-not-exist'" in proc.stderr
 

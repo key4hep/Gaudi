@@ -8,6 +8,7 @@ import json
 import os
 import pickle
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -375,6 +376,13 @@ def _run_wrapped(opts: dict[str, str], args: argparse.Namespace) -> int:
             cmd = args.wrap + cmd
         sys.stdout.flush()
         sys.stderr.flush()
+
+        # Report a missing command like the shell does. Popen raises
+        # PermissionError rather than FileNotFoundError if any directory in
+        # PATH cannot be searched, while shutil.which skips such directories
+        if os.sep not in cmd[0] and shutil.which(cmd[0]) is None:
+            log_error(f"Failed to start {cmd[0]!r}: command not found")
+            return 127
 
         # Leave Ctrl-C to the debugger or application. If gaudiexec is
         # terminated, stop the command and remove the temporary directory.
