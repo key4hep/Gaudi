@@ -1,5 +1,5 @@
 /***********************************************************************************\
-* (c) Copyright 1998-2024 CERN for the benefit of the LHCb and ATLAS collaborations *
+* (c) Copyright 1998-2026 CERN for the benefit of the LHCb and ATLAS collaborations *
 *                                                                                   *
 * This software is distributed under the terms of the Apache version 2 licence,     *
 * copied verbatim in the file "LICENSE".                                            *
@@ -31,10 +31,12 @@
 #define HEPRNDM_HEPRNDMENGINES_CPP
 
 // STL include files
+#include <algorithm>
 #include <cfloat>
 #include <cmath>
 #include <ctime>
 #include <iostream>
+#include <iterator>
 
 // Framework include files
 #include <GaudiKernel/IIncidentSvc.h>
@@ -50,6 +52,7 @@
 #include <CLHEP/Random/Hurd288Engine.h>
 #include <CLHEP/Random/JamesRandom.h>
 #include <CLHEP/Random/MTwistEngine.h>
+#include <CLHEP/Random/MixMaxRng.h>
 #include <CLHEP/Random/RanecuEngine.h>
 #include <CLHEP/Random/Ranlux64Engine.h>
 #include <CLHEP/Random/RanluxEngine.h>
@@ -190,6 +193,44 @@ namespace HepRndm {
   std::unique_ptr<CLHEP::HepRandomEngine> Engine<MTwistEngine>::createEngine() {
     return m_useTable ? std::make_unique<MTwistEngine>( m_row, m_col ) : std::make_unique<MTwistEngine>( m_seeds[0] );
   }
+  // Specialized create function for MixMaxRng
+  template <>
+  std::unique_ptr<CLHEP::HepRandomEngine> Engine<MixMaxRng>::createEngine() {
+    if ( m_useTable ) {
+      long tableSeeds[2];
+      HepRandom::getTheTableSeeds( tableSeeds, m_row );
+      // out-of-range Row/Column values are reported by initialize()
+      return std::make_unique<MixMaxRng>( tableSeeds[m_col > 0 ? 1 : 0] );
+    }
+    return std::make_unique<MixMaxRng>( m_seeds[0] );
+  }
+  // Specialized setSeeds for MixMaxRng: the second argument of MixMaxRng::setSeeds is the
+  // number of seeds, not the luxury level. MixMax uses every seed it is given, zeros
+  // included, so only trailing zeros (a terminator, or seeds equal to a missing one) are
+  // dropped. MixMax uses at most four seeds and only their low 32 bits, so seeds it would
+  // ignore are refused: they would make different seeds give the same sequence.
+  template <>
+  StatusCode Engine<MixMaxRng>::setSeeds( const std::vector<long>& seed ) {
+    auto end = seed.end();
+    while ( end != seed.begin() && *std::prev( end ) == 0 ) { --end; }
+    std::vector<long> seeds( seed.begin(), end );
+    if ( seeds.empty() ) { return StatusCode::FAILURE; }
+    if ( seeds.size() > 4 ) {
+      error() << "MixMaxRng uses at most 4 seeds, got " << seeds.size() << endmsg;
+      return StatusCode::FAILURE;
+    }
+    for ( const long s : seeds ) {
+      if ( s < 0 || s > 0xFFFFFFFFL ) {
+        error() << "MixMaxRng seeds must be in [0, 2^32 - 1], got " << s << endmsg;
+        return StatusCode::FAILURE;
+      }
+    }
+    const int nSeeds = seeds.size();
+    seeds.push_back( 0 );
+    m_seeds.value() = std::move( seeds );
+    hepEngine()->setSeeds( m_seeds.value().data(), nSeeds );
+    return StatusCode::SUCCESS;
+  }
   // Specialized create function for HepJamesRandom
   template <>
   std::unique_ptr<CLHEP::HepRandomEngine> Engine<HepJamesRandom>::createEngine() {
@@ -220,3 +261,5 @@ typedef HepRndm::Engine<RanluxEngine> e10;
 DECLARE_COMPONENT( e10 )
 typedef HepRndm::Engine<RanshiEngine> e11;
 DECLARE_COMPONENT( e11 )
+typedef HepRndm::Engine<MixMaxRng> e12;
+DECLARE_COMPONENT( e12 )
