@@ -6,6 +6,17 @@ Project Coordinators: Marco Clemencic @clemenci, Charles Leggett @leggett
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
 
+## [v39r5](https://gitlab.cern.ch/gaudi/Gaudi/-/releases/v39r5) - 2026-12-17
+This is a minor release adding the MixMax random engine to HepRndm, the default
+engine of Geant4 and CLHEP.
+
+A special thanks to all the people that contributed to this release:
+@cburr.
+
+### Added
+- Add the MixMax random engine to HepRndm (gaudi/Gaudi!2177)
+
+
 ## [v39r4](https://gitlab.cern.ch/gaudi/Gaudi/-/releases/v39r4) - 2025-03-20
 Another minor release to pick up some bug fixes and minor improvements in preparation
 for 2025 data taking (for LHCb).
