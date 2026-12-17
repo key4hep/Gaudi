@@ -14,7 +14,7 @@ typedef ObjectContainerBase _Container;
 
 /// Setup smart reference
 void SmartRefBase::set( DataObject* pObj, long hint_id, long link_id ) {
-  m_data   = pObj;
+  setData( pObj );
   m_hintID = hint_id;
   m_linkID = link_id;
 }
@@ -22,37 +22,44 @@ void SmartRefBase::set( DataObject* pObj, long hint_id, long link_id ) {
 /// Load on demand: ContainedObject type references
 const ContainedObject* SmartRefBase::accessData( const ContainedObject* ) const {
   if ( m_hintID != StreamBuffer::INVALID && m_linkID != StreamBuffer::INVALID ) {
-    const _Container* cnt = dynamic_cast<const _Container*>( accessData( m_data ) );
+    const _Container* cnt = dynamic_cast<const _Container*>( accessData( static_cast<const DataObject*>( nullptr ) ) );
     if ( cnt ) return cnt->containedObject( m_linkID );
   }
   return nullptr;
 }
 
+const DataObject* SmartRefBase::source() const {
+  auto* object = data();
+  if ( !object && m_contd ) {
+    object = m_contd->parent();
+    if ( object ) setData( object );
+  }
+  return object;
+}
+
 /// Load on demand: DataObject type references
 const DataObject* SmartRefBase::accessData( const DataObject* ) const {
-  if ( !m_data && m_contd ) m_data = m_contd->parent();
-  DataObject* source = const_cast<DataObject*>( m_data );
+  const auto* source = this->source();
   if ( m_hintID == StreamBuffer::INVALID || !source ) return nullptr;
-  LinkManager* mgr = source->linkMgr();
+  const auto* mgr = source->linkMgr();
   if ( !mgr ) return nullptr;
-  LinkManager::Link* link = mgr->link( m_hintID );
+  const auto* link = mgr->link( m_hintID );
   if ( !link ) return nullptr;
-  DataObject* target = link->object();
-  if ( !target ) {
-    IRegistry* reg = source->registry();
-    if ( !reg ) return nullptr;
-    IDataProviderSvc* datasvc = reg->dataSvc();
-    if ( datasvc && datasvc->retrieveObject( link->path(), target ).isSuccess() ) { link->setObject( target ); }
-  }
-  return target;
+  if ( const auto* target = link->object(); target ) return target;
+
+  auto*       registry = source->registry();
+  auto*       dataSvc  = registry ? registry->dataSvc() : nullptr;
+  DataObject* target   = nullptr;
+  if ( dataSvc && dataSvc->retrieveObject( link->path(), target ).isSuccess() ) return link->cacheObject( target );
+  return link->object();
 }
 
 // Extended equality check
 bool SmartRefBase::isEqualEx( const DataObject* pObj, const SmartRefBase& c ) const {
   if ( c.m_hintID != StreamBuffer::INVALID && pObj ) {
-    DataObject* source = const_cast<DataObject*>( c.m_data );
+    const auto* source = c.data();
     if ( source ) {
-      LinkManager* mgr = source->linkMgr();
+      const auto* mgr = source->linkMgr();
       if ( mgr ) {
         const LinkManager::Link* link = mgr->link( c.m_hintID );
         if ( link ) {
@@ -71,12 +78,10 @@ bool SmartRefBase::isEqualEx( const ContainedObject* pObj, const SmartRefBase& c
 }
 
 const std::string& SmartRefBase::path() const {
-  static std::string s_empty_string{};
-  DataObject*        source = nullptr;
-  if ( !m_data && m_contd ) m_data = m_contd->parent();
-  source = const_cast<DataObject*>( m_data );
+  static const std::string s_empty_string{};
+  const auto*              source = this->source();
   if ( m_hintID != StreamBuffer::INVALID && source ) {
-    LinkManager* mgr = source->linkMgr();
+    const auto* mgr = source->linkMgr();
     if ( mgr ) {
       const LinkManager::Link* link = mgr->link( m_hintID );
       if ( link ) return link->path();
