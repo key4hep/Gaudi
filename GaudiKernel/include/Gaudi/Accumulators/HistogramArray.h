@@ -4,7 +4,7 @@
 
 #include <Gaudi/Accumulators/Histogram.h>
 
-#include <fmt/format.h>
+#include <format>
 
 #include <boost/container/static_vector.hpp>
 
@@ -16,13 +16,13 @@ namespace Gaudi::Accumulators {
   namespace details {
 
     /**
-     * Default formating for histogram names and title, only calling fmt::format
+     * Default formating for histogram names and title, only calling std::format
      * on the text given at construction and passing the histo index as argument
      */
     struct FormatHistDefault {
       std::string_view text;
       FormatHistDefault( std::string_view t ) : text{ t } {}
-      auto operator()( size_t n ) { return fmt::format( fmt::runtime( text ), n ); }
+      auto operator()( size_t n ) { return std::vformat( text, std::make_format_args( n ) ); }
     };
 
     /**
@@ -78,9 +78,9 @@ namespace Gaudi::Accumulators {
    *   // Titles will be "Title 1 of 5", "Title 2 of 5", "Title 3 of 5", ...
    *   Gaudi::Accumulators::HistogramArray<Gaudi::Accumulators::Histogram<1>, 5> histoCustom{
    *     &algo,
-   *     []( int n ) { return fmt::format( "GaudiH1D-{}-{}", n, n*n ); },
+   *     []( int n ) { return std::format( "GaudiH1D-{}-{}", n, n*n ); },
    *     [nb = 5]( int n ) {
-   *       return fmt::format( "Title {} of {}", n+1, nb );
+   *       return std::format( "Title {} of {}", n+1, nb );
    *     },
    *     { 21, -10.5, 10.5, "X" } };
    *   ++histoCustom[2][-10.0];

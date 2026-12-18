@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <GaudiKernel/EventContext.h>
 
-#include <fmt/format.h>
 #include <format>
 
 // Catch2 v3
@@ -11,7 +10,7 @@
 
 TEST_CASE( "EventContext formatting" ) {
   // One basic check for fmt library (code is shared)
-  CHECK( fmt::format( "{}", EventContext{ 1, 2 } ) == "s: 2  e: 1" );
+  CHECK( std::format( "{}", EventContext{ 1, 2 } ) == "s: 2  e: 1" );
 
   CHECK( std::format( "{}", EventContext{ 1, 2 } ) == "s: 2  e: 1" );
   CHECK( std::format( "{}", EventContext{ 1, 2, 3 } ) == "s: 2  e: 1 sub: 3" );

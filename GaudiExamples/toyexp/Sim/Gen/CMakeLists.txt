@@ -8,5 +8,4 @@ gaudi_add_module(toyexp_gen_components
     LINK
         Gaudi::Functional
         toyexp_core::toyexp_em
-        fmt::fmt
 )

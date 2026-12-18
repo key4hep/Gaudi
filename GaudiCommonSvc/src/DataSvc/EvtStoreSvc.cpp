@@ -15,7 +15,7 @@
 #include <GaudiKernel/StringKey.h>
 #include <GaudiKernel/System.h>
 #include <atomic>
-#include <fmt/format.h>
+#include <format>
 #include <tbb/enumerable_thread_specific.h>
 
 #include <algorithm>
@@ -314,7 +314,7 @@ class EvtStoreSvc : public extends<Service, IDataProviderSvc, IDataManagerSvc, I
   std::string tuningAdvice() const {
     if ( !m_storeEntries.nEntries() ) return {};
     const auto factor = m_storeMaxLoadFactor.value();
-    return fmt::format( "Largest sampled store: {} entries. For similar input, try StoreBuckets >= {:.0f} at "
+    return std::format( "Largest sampled store: {} entries. For similar input, try StoreBuckets >= {:.0f} at "
                         "StoreMaxLoadFactor={}; allow headroom for larger events. Compare 0.25 for lookup-heavy jobs, "
                         "0.5 for a speed/memory balance, or 1.0 to reduce bucket memory. "
                         "Measure job time and memory; store size alone does not determine the best load factor.",
