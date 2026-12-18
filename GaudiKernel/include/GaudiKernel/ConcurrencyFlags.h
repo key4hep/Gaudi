@@ -6,12 +6,6 @@
 
 #include <GaudiKernel/IInterface.h>
 
-class AthMpEvtLoopMgr;
-
-namespace SG {
-  class HiveMgrSvc;
-}
-
 /** @class ConcurrencyFlags ConcurrencyFlags.h GaudiKernel/ConcurrencyFlags.h
  *
  * Provides information about the level of concurrency of the currently
@@ -31,8 +25,6 @@ namespace Gaudi {
     class ConcurrencyFlags {
 
       friend class ConcurrencyManager;
-      friend class SG::HiveMgrSvc;    // ATLAS
-      friend class ::AthMpEvtLoopMgr; // ATLAS
 
     public:
       /** number of Worker Threads (for MT)
