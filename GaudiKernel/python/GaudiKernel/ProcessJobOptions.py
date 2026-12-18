@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 1998 CERN for the benefit of the LHCb and ATLAS collaborations
 # SPDX-License-Identifier: Apache-2.0
+import importlib.util
 import logging
 import os
 import re
@@ -515,17 +516,18 @@ _import_function_mapping = {
     ".json": _import_json,
 }
 
-try:
+
+def _import_yaml(filename):
     import yaml
 
-    def _import_yaml(filename):
-        with open(filename) as f:
-            _import_dict(yaml.safe_load(f))
+    with open(filename) as f:
+        _import_dict(yaml.safe_load(f))
 
+
+# yaml support is optional. Check for it without importing it
+if importlib.util.find_spec("yaml") is not None:
     _import_function_mapping[".yaml"] = _import_yaml
-    _import_function_mapping[".yml"] = _import_function_mapping[".yaml"]
-except ImportError:
-    pass  # yaml support is optional
+    _import_function_mapping[".yml"] = _import_yaml
 
 
 def importOptions(optsfile):
